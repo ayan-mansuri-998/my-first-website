@@ -1,45 +1,38 @@
-# Ayan Mansuri — 3D Idol Portfolio
+# Ayan Mansuri — 3D Idol Portfolio (Studio Cyclorama Edition)
 
-A gallery-grade dark collector-studio portfolio showcasing an interactive, living 3D masked character idol with floating identity and detail panels on both desktop and mobile screens. Built with plain HTML, CSS, and vanilla JavaScript — zero frameworks, zero build tools.
+A gallery-grade interactive 3D character idol portfolio inspired by seamless studio cyclorama reels. Built with plain HTML, CSS, and vanilla JavaScript — zero frameworks, zero build tools.
 
-Open `index.html` in a browser (or serve this folder locally) to spin the character across all 8 angles with your finger or mouse and customize details live.
+Open `index.html` in a browser (or serve this folder locally) to watch the showreel, switch studio colorways, spin all 8 turntable angles with your finger, or inspect the arms-crossed pose.
 
 ## Folder Structure
 
 ```text
 my-first-website/
-├── index.html   # Semantic structure, 8-angle stage, floating panels, work & contact
-├── styles.css   # Gallery-grade dark/light themes, outfit palettes, glass cards & plinth
-├── script.js    # 60fps living motion, finger-tracked physics, inertia, tilt & particles
-└── assets/      # Aligned 840×1120 RGBA transparent 360° character cutouts
-    ├── idol-front.png       (0°)
-    ├── idol-right.png       (40°)
-    ├── idol-side-right.png  (90°)
-    ├── idol-back-right.png  (140°)
-    ├── idol-back.png        (180°)
-    ├── idol-back-left.png   (220°)
-    ├── idol-side-left.png   (270°)
-    └── idol-left.png        (320°)
+├── index.html   # Semantic structure, cyclorama stage, showreel bar, floating cards & sections
+├── styles.css   # 4 studio cyclorama colorways, camera shots, glass panels & cast shadows
+├── script.js    # 60fps finger physics, showreel sequencer, pose/shot switches & tilt sensor
+└── assets/      # 9 aligned 840×1120 RGBA transparent character frames
+    ├── idol-front.png         (0°)
+    ├── idol-right.png         (40°)
+    ├── idol-side-right.png    (90°)
+    ├── idol-back-right.png    (140°)
+    ├── idol-back.png          (180°)
+    ├── idol-back-left.png     (220°)
+    ├── idol-side-left.png     (270°)
+    ├── idol-left.png          (320°)
+    └── idol-pose-crossed.png  (Arms-crossed confident pose)
 ```
 
-All eight idol renders share the same character height (`1008px`) and foot baseline (`y = 1090`), so continuous spinning stays firmly grounded over the pedestal.
+All nine character frames share the exact same height (`1008px`) and sneaker baseline (`y = 1090`), keeping the figure grounded naturally on the curved studio floor sweep with directional cast shadow.
 
-## 8-Angle Turntable & Living Motion
+## Cyclorama Colorways, Shots & Showreel
 
-- **Direct finger / pointer movement:** Move or drag directly on the character (`#idol-figure`) to make the idol lean, shift in 2D/3D with your finger, and sweep smoothly through all 8 angles with momentum inertia on release.
-- **Tap reaction:** A quick tap gives the idol a gentle spring hop and expands a light ripple across the pedestal (`#pedestal-ripple`).
-- **Continuous living idle:** Gentle breathing, organic levitation float, delicate sway, real-time synced ground shadow, moving specular sheen (`.idol-sheen`), and opposite-phase bobbing on the floating side cards. Automatically pauses when hidden/offscreen and respects `prefers-reduced-motion: reduce`.
-- **Stage controls:** `Front`, `Side` (`90°`), `Back` (`180°`), `Spin` (smooth auto-rotation), and `Tilt` (optional mobile gyroscope parallax with graceful fallback on devices without motion sensors).
-- **Keyboard arrows:** Focus `#idol-stage` and press `ArrowLeft` / `ArrowRight` to step through each of the 8 angles.
+- **4 Studio Colorways:** Tap the circular swatch dots inside the reel bar (`crimson`, `cream`, `navy`, `amber`) to switch the seamless backdrop and automatic high-contrast card tokens.
+- **Cinematic Showreel Mode:** Plays automatically through 6 curated studio beats across colorways, camera framing, and poses. Touching or dragging the character pauses the reel immediately so you take control; tap the play/pause button or click along `#reel-track` to resume or scrub.
+- **Camera Framing:** Switch between **`Full`**, **`Close`** (mask, eyes & lanyard), and **`Shoes`** (low sneaker & cast shadow shot).
+- **Pose & 360° Finger Physics:** Toggle **`Crossed`** to reveal the arms-crossed pose (`assets/idol-pose-crossed.png`), or drag with your finger/mouse anywhere on the character to lean, shift, and spin continuously across all 8 angles with momentum inertia. Quick taps trigger a soft spring bounce and floor ripple.
+- **Living Motion & Tilt:** Organic breathing, float, sway, synced directional cast shadow, interactive dust motes, `Spin` auto-rotation, and optional mobile gyroscope `Tilt`.
 
-## Editing Your Details
+## Customizing Your Details
 
-The identity panel (**name**, **tagline**, **handle**, **location**) and detail panel (**Focus**, **Learning**, **GitHub**, **Status**) float beside the idol even on narrow mobile phones (`320px–480px`).
-
-1. Preview changes live in **Edit your details live** (`#customize`) — edits persist in `localStorage`, along with the four outfit-inspired accent swatches (**crimson**, **amber**, **steel**, **blush**).
-2. Update the matching defaults in `index.html` (`data-owner-*` attributes) and in `script.js` (`DEFAULTS`, plus `#copy-email`'s `data-email`) to make them permanent.
-
-## Plugging In a Real `.glb` 3D Mesh Later
-
-When you're ready to swap the 8 pre-rendered PNG angles for a real-time 3D model, place your `.glb` file in `assets/` (for example, `assets/idol.glb`) and replace the contents of `#idol-figure` with a `<model-viewer>` element or Three.js `<canvas>` using the same `idol-rig` framing, pedestal, floating side panels, and accent palette.
-
+The floating name card (`#stage-signature` cursive watermark + left panel) and character detail chips (right panel) remain framed beside the idol on both desktop and mobile (`320px–480px`). Use **Edit your details live** (`#customize`) to preview changes saved in `localStorage`, then update the matching defaults in `index.html` and `DEFAULTS` in `script.js` to make them permanent.

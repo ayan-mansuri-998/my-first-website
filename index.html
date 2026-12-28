@@ -6,7 +6,7 @@
   No frameworks or build step required — open index.html directly or
   serve the folder locally to explore the interactive 3D turntable.
 -->
-<html lang="en" data-theme="dark" data-accent="crimson">
+<html lang="en" data-theme="dark" data-accent="crimson" data-stage-bg="crimson" data-shot="full" data-pose="turntable">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,11 +18,11 @@
     content="Interactive 3D character idol portfolio for Ayan Mansuri (@ayan-mansuri-998). Rotate the masked studio figure, customize details live, and explore web experiments."
   >
 
-  <!-- Google Fonts: Instrument Serif (editorial display), Plus Jakarta Sans (body), JetBrains Mono (index meta/code) -->
+  <!-- Google Fonts: Instrument Serif (display), Caveat (signature), Plus Jakarta Sans (body), JetBrains Mono (index meta/code) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
     rel="stylesheet"
   >
 
@@ -87,10 +87,18 @@
        Main Content
        ===================================================================== -->
   <main id="main-content">
-    <!-- Centerpiece 3D Character Idol Stage -->
+    <!-- Centerpiece 3D Character Idol Stage: Seamless Studio Cyclorama -->
     <section class="hero-stage" id="stage" aria-labelledby="hero-title">
+      <!-- Seamless curved studio wall-to-floor sweep -->
+      <div class="stage-cyclorama" aria-hidden="true">
+        <div class="cyclo-floor"></div>
+      </div>
+
       <!-- Subtle drifting dust motes rendered behind the character -->
       <canvas class="stage-particles" id="stage-particles" aria-hidden="true"></canvas>
+
+      <!-- Oversized hand-signed cursive watermark sweeping behind the idol -->
+      <div class="stage-signature" id="stage-signature" aria-hidden="true" data-owner-name>Ayan Mansuri</div>
 
       <div class="container">
         <!--
@@ -213,20 +221,26 @@
                   decoding="async"
                   loading="eager"
                 >
+                <img
+                  src="assets/idol-pose-crossed.png"
+                  alt="3D character idol — arms crossed confident pose"
+                  class="idol-img idol-pose-img"
+                  data-pose-frame="crossed"
+                  width="840"
+                  height="1120"
+                  loading="eager"
+                  decoding="async"
+                  draggable="false"
+                >
               </div>
 
               <!-- Subtle directional light sheen swept dynamically during finger drag & tilt -->
               <div class="idol-sheen" aria-hidden="true"></div>
 
-              <!-- Grounded contact shadow and architectural 3D CSS collector pedestal -->
+              <!-- Elongated directional studio cast shadow, tight sneaker contact shadow, and floor tap ripple -->
+              <div class="idol-cast-shadow" id="idol-cast-shadow" aria-hidden="true"></div>
               <div class="idol-shadow" aria-hidden="true"></div>
-              <div class="idol-pedestal" aria-hidden="true">
-                <div class="pedestal-ripple" id="pedestal-ripple"></div>
-                <div class="pedestal-ring pedestal-ring-outer"></div>
-                <div class="pedestal-ring pedestal-ring-inner"></div>
-                <div class="pedestal-disc"></div>
-                <div class="pedestal-base"></div>
-              </div>
+              <div class="floor-ripple" id="floor-ripple" aria-hidden="true"></div>
             </div>
           </div>
 
@@ -258,34 +272,98 @@
           </aside>
         </div>
 
-        <!-- Stage footer bar: live degree readout, compact 5-button controls, and mobile CTAs -->
+        <!-- Stage footer bar: minimal showreel scrub bar, studio swatches, camera shots, and mobile CTAs -->
         <div class="stage-footer-bar">
-          <p class="stage-hint" id="stage-hint">
-            Move or spin with your finger · <span id="angle-readout">0°</span>
-          </p>
+          <!-- Row 1: Showreel Play/Pause, thin progress bar, 4 studio color dots, and degree readout -->
+          <div class="reel-bar">
+            <button
+              type="button"
+              class="reel-play-btn"
+              id="reel-toggle"
+              aria-pressed="true"
+              aria-label="Pause showreel"
+            >
+              <span class="reel-icon" aria-hidden="true"></span>
+              <span class="sr-only reel-label">Pause</span>
+            </button>
 
-          <div class="angle-controls" id="angle-controls" role="group" aria-label="Rotate character angle">
+            <div
+              class="reel-track"
+              id="reel-track"
+              role="progressbar"
+              aria-label="Showreel progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div class="reel-progress" id="reel-progress"></div>
+            </div>
+
+            <div class="stage-swatches" role="group" aria-label="Studio backdrop color">
+              <button
+                type="button"
+                class="stage-swatch"
+                data-stage-bg-choice="crimson"
+                id="bg-crimson"
+                aria-label="Crimson studio"
+                aria-pressed="true"
+              ></button>
+              <button
+                type="button"
+                class="stage-swatch"
+                data-stage-bg-choice="cream"
+                id="bg-cream"
+                aria-label="Cream studio"
+                aria-pressed="false"
+              ></button>
+              <button
+                type="button"
+                class="stage-swatch"
+                data-stage-bg-choice="navy"
+                id="bg-navy"
+                aria-label="Navy studio"
+                aria-pressed="false"
+              ></button>
+              <button
+                type="button"
+                class="stage-swatch"
+                data-stage-bg-choice="amber"
+                id="bg-amber"
+                aria-label="Amber studio"
+                aria-pressed="false"
+              ></button>
+            </div>
+
+            <span class="stage-readout" id="angle-readout">0°</span>
+          </div>
+
+          <!-- Row 2: Compact camera shot, pose, auto-spin, and tilt sensor controls -->
+          <div class="angle-controls" id="angle-controls" role="group" aria-label="Camera shots and character controls">
             <button
               type="button"
               class="angle-btn is-active"
-              id="angle-front"
-              data-set-angle="front"
-              aria-pressed="true"
-            >Front</button>
+              data-set-shot="full"
+              id="shot-full"
+            >Full</button>
             <button
               type="button"
               class="angle-btn"
-              id="angle-side"
-              data-set-angle="side-right"
-              aria-pressed="false"
-            >Side</button>
+              data-set-shot="close"
+              id="shot-close"
+            >Close</button>
             <button
               type="button"
               class="angle-btn"
-              id="angle-back"
-              data-set-angle="back"
+              data-set-shot="low"
+              id="shot-low"
+            >Shoes</button>
+            <button
+              type="button"
+              class="angle-btn"
+              data-toggle-pose="crossed"
+              id="pose-toggle"
               aria-pressed="false"
-            >Back</button>
+            >Crossed</button>
             <button
               type="button"
               class="angle-btn angle-spin-btn"
@@ -299,6 +377,8 @@
               aria-pressed="false"
             >Tilt</button>
           </div>
+
+          <p class="stage-hint" id="stage-hint">Drag with your finger to move &amp; spin · Tap character to bounce</p>
 
           <!-- Compact action buttons displayed below controls on mobile screens -->
           <div class="cta-row hero-ctas-mobile">
@@ -458,25 +538,25 @@
           <article class="project-card reveal" data-category="lab">
             <div class="project-media">
               <img
-                src="assets/idol-back.png"
-                alt="Back studio render of the masked 3D character idol showing hoodie details"
+                src="assets/idol-pose-crossed.png"
+                alt="Arms-crossed studio pose of the masked 3D character idol"
                 width="840"
                 height="1120"
                 loading="lazy"
               >
             </div>
             <div class="project-body">
-              <p class="project-meta">Lab · Study</p>
-              <h3 class="project-title">Back View Detail Study</h3>
+              <p class="project-meta">Lab · Pose Study</p>
+              <h3 class="project-title">Arms Crossed Pose Study</h3>
               <p class="project-desc">
-                Full 360-degree silhouette check highlighting the hoodie stripes, mask
-                proportion, and studio rim lighting from behind.
+                Confident alternate silhouette matching the exact sneaker baseline, ready
+                to cut directly inside the cyclorama showreel or view on demand.
               </p>
               <button
                 type="button"
                 class="btn btn-secondary"
-                data-jump-angle="back"
-              >Inspect back view</button>
+                data-jump-pose="crossed"
+              >View crossed pose</button>
             </div>
           </article>
         </div>
