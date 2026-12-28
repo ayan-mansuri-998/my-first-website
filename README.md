@@ -1,38 +1,38 @@
-# My First Website
+# Ayan Mansuri — 3D Idol Portfolio
 
-Welcome! This is a clean, friendly personal starter website built with plain HTML, CSS, and JavaScript — no frameworks, no build tools, and nothing hidden behind complex setup.
+A dark collector-studio personal portfolio showcasing an interactive 3D masked character idol with floating identity and detail cards on both desktop and mobile screens. Built with plain HTML, CSS, and vanilla JavaScript — zero frameworks, zero build tools.
 
-Open `index.html` in your browser to explore it right away.
+Open `index.html` in a browser (or serve this folder locally) to spin the character and customize details live.
 
 ## Folder Structure
 
 ```text
 my-first-website/
-├── index.html   # Page structure, text, links, forms, and image tags
-├── styles.css   # Colors, fonts, light/dark themes, spacing, and layout
-├── script.js    # Live customizer, project filters, theme toggle, and form checks
-└── assets/      # Warm editorial illustrations used on the page
-    ├── hero-workspace.png
-    ├── project-journal.png
-    ├── project-photography.png
-    └── project-music.png
+├── index.html   # Semantic structure, 3D stage markup, floating cards, work & contact
+├── styles.css   # Dark/light studio themes, outfit accent palettes, 3D pedestal & mobile grid
+├── script.js    # Turntable drag/swipe/keys, parallax, dust motes, customizer & forms
+└── assets/      # Aligned 840×1120 RGBA transparent character cutouts
+    ├── idol-front.png
+    ├── idol-left.png
+    ├── idol-right.png
+    └── idol-back.png
 ```
 
-## 3 Quick Edits to Try First
+All four idol images share the same character height (`1008px`) and foot baseline (`y = 1090`), so switching angles keeps the figure grounded cleanly on the rotating pedestal.
 
-1. **Make the intro yours in `index.html`**
-   Search for `Alex Rivera`, `Bengaluru, India`, and the tagline inside the hero section (`id="top"`) and about section (`id="about"`). Swap in your own name, city, and a sentence about what you love making. You can also test changes live in the **Make this site yours** section on the page before editing the file.
+## 3D Turntable Controls
 
-2. **Swap a default theme or accent color**
-   Near the top of `index.html`, find:
-   ```html
-   <html lang="en" data-theme="light" data-accent="terracotta">
-   ```
-   Try changing `data-theme="light"` to `"dark"`, or `data-accent="terracotta"` to `"sage"`, `"ocean"`, or `"amber"`. Open `styles.css` to see the CSS custom properties behind each palette and invent your own.
+- **Drag or swipe** left/right directly across the character stage (`#idol-stage`) to rotate between angles with live 3D tilt. Vertical page scrolling stays smooth on mobile phones.
+- **Angle buttons** (`Front`, `Left`, `Right`, `Back`) jump straight to a view, and **`Spin`** toggles automatic turntable rotation.
+- **Keyboard arrows** (`ArrowLeft` / `ArrowRight`) cycle angles whenever the stage has focus.
+- **Jump button** on the **Back View Detail Study** card scrolls smoothly back to `#stage` and turns the idol around.
 
-3. **Replace a project card or image**
-   In the **Projects** section (`id="projects"`), each `<article class="project-card">` has a title (`.project-title`), description (`.project-desc`), category (`data-category`), and image inside `assets/`. Replace the text with your own favorite project, or drop your own image into `assets/` and update the matching `src` path.
+## Floating Detail Cards & Live Editing
 
-## Next Step
+The identity panel (**name**, **tagline**, **handle**, **location**) and detail panel (**Focus**, **Learning**, **GitHub**, **Status**) stay floated beside the character even on mobile viewports (`360px–480px`).
 
-Once you've personalized the defaults, remember to also update the matching defaults inside `script.js` (and replace `hello@example.com` on the copy button) so **Reset defaults** restores *your* version of the site.
+To update them permanently:
+
+1. Use the **Edit your details live** section (`#customize`) to preview changes immediately in your browser (`localStorage`), including switching between the four outfit-inspired accent swatches: **crimson**, **amber**, **steel**, and **blush**.
+2. Edit the matching defaults in `index.html` (`data-owner-name`, `data-owner-tagline`, `data-owner-location`, `data-owner-handle`, `data-owner-focus`, `data-owner-learning`, `data-owner-status`).
+3. Update the `DEFAULTS` object in `script.js` (and `data-email="hello@example.com"` on `#copy-email`) so **Reset defaults** restores your permanent profile.

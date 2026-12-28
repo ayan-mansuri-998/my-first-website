@@ -1,35 +1,35 @@
 <!DOCTYPE html>
 <!--
-  My First Website — Beginner-Friendly Personal Starter Template
-  =============================================================
-  HTML gives your page structure and meaning.
-  Every visible section lives inside <main>, while <header> holds
-  navigation and <footer> sits quietly at the bottom.
+  Ayan Mansuri — 3D Character Idol Portfolio
+  ==========================================
+  Built with plain, semantic HTML5, CSS3, and vanilla JavaScript.
+  No frameworks or build step required — open index.html directly or
+  serve the folder locally to explore the interactive 3D turntable.
 -->
-<html lang="en" data-theme="light" data-accent="terracotta">
+<html lang="en" data-theme="dark" data-accent="crimson">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Page title (shown in browser tabs and search results) -->
-  <title>Alex Rivera — My First Website</title>
+  <!-- Page title and description for browser tabs and search engines -->
+  <title>Ayan Mansuri — 3D Idol Portfolio</title>
   <meta
     name="description"
-    content="A warm, beginner-friendly personal starter website built with clean HTML, CSS, and JavaScript. Explore small projects, customize text and colors live, and get in touch."
+    content="Interactive 3D character idol portfolio for Ayan Mansuri (@ayan-mansuri-998). Rotate the masked studio figure, customize details live, and explore web experiments."
   >
 
-  <!-- Google Fonts: Fraunces for headings, Plus Jakarta Sans for body, JetBrains Mono for code -->
+  <!-- Google Fonts: Space Grotesk (display), Plus Jakarta Sans (body), JetBrains Mono (labels/code) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..600&family=JetBrains+Mono:wght@400..500&family=Plus+Jakarta+Sans:wght@400..600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   >
 
-  <!-- Stylesheet controls colors, typography, spacing, and responsive layout -->
+  <!-- Studio stylesheet (themes, accents, 3D stage, and responsive layout) -->
   <link rel="stylesheet" href="styles.css">
 
-  <!-- JavaScript adds interactivity; "defer" waits until the HTML is ready -->
+  <!-- Interactive script (turntable, parallax, live editor, filters, forms) -->
   <script src="script.js" defer></script>
 </head>
 <body>
@@ -37,14 +37,16 @@
   <a class="sr-only" href="#main-content">Skip to main content</a>
 
   <!-- =====================================================================
-       Site Header: brand link, responsive navigation, and theme toggle
+       Site Header: brand mark, navigation drawer, and light/dark toggle
        ===================================================================== -->
   <header class="site-header" id="site-header">
     <div class="container">
-      <!-- Any element with data-owner-name updates live when you edit your name -->
-      <a class="brand" href="#top" id="brand-name" data-owner-name>Alex Rivera</a>
+      <a class="brand" href="#stage" id="brand-name">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span data-owner-name>Ayan Mansuri</span>
+      </a>
 
-      <!-- Mobile menu button (shown on smaller screens) -->
+      <!-- Mobile menu button (visible on narrow viewports) -->
       <button
         type="button"
         class="nav-toggle"
@@ -58,107 +60,262 @@
         <span aria-hidden="true"></span>
       </button>
 
-      <!-- Primary navigation links pointing to sections on this page -->
+      <!-- Primary section navigation -->
       <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a href="#stage">3D Idol</a>
         <a href="#about">About</a>
-        <a href="#projects">Projects</a>
+        <a href="#work">Work</a>
         <a href="#customize">Customize</a>
         <a href="#contact">Contact</a>
       </nav>
 
-      <!-- Light / dark mode toggle button -->
+      <!-- Dark/light studio theme toggle (starts in dark studio mode) -->
       <button
         type="button"
         class="icon-btn theme-toggle"
         id="theme-toggle"
-        aria-label="Toggle dark mode"
-        aria-pressed="false"
+        aria-label="Switch to light mode"
+        aria-pressed="true"
       >
         <span class="theme-icon" aria-hidden="true"></span>
-        <span class="theme-label">Dark</span>
+        <span class="theme-label">Light</span>
       </button>
     </div>
   </header>
 
   <!-- =====================================================================
-       Main Content: all unique page sections live inside <main>
+       Main Content
        ===================================================================== -->
   <main id="main-content">
-    <!-- Hero Section: first impression, main heading (only one <h1> per page), and artwork -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <div class="container">
-        <div class="hero-copy reveal">
-          <p class="eyebrow">First Website Starter</p>
-          <h1 id="hero-title">Hello, I'm <span data-owner-name>Alex Rivera</span>.</h1>
-          <p class="hero-lead" id="hero-lead" data-owner-tagline>Curious builder, coffee drinker, and lifelong learner crafting my corner of the web.</p>
+    <!-- Centerpiece 3D Character Idol Stage -->
+    <section class="hero-stage" id="stage" aria-labelledby="hero-title">
+      <!-- Subtle drifting dust motes rendered behind the character -->
+      <canvas class="stage-particles" id="stage-particles" aria-hidden="true"></canvas>
 
-          <div class="cta-row">
-            <a href="#projects" class="btn btn-primary" id="hero-cta-projects">See my projects</a>
-            <a href="#customize" class="btn btn-secondary" id="hero-cta-customize">Make this site yours</a>
+      <div class="container">
+        <!--
+          Three-column studio stage on desktop (identity | 3D idol | details).
+          On mobile phones, the idol stands on the left while identity and
+          detail panels stay neatly floated directly beside the character.
+        -->
+        <div class="stage-layout" id="stage-layout">
+          <!-- Left floating panel: name, role, handle, and desktop actions -->
+          <aside class="float-panel float-identity" data-depth="1.2" aria-label="Identity">
+            <p class="eyebrow">Portfolio · 01</p>
+            <h1 class="hero-name" id="hero-title" data-owner-name>Ayan Mansuri</h1>
+            <p class="hero-role" id="hero-lead" data-owner-tagline>Creative Builder &amp; Aspiring Web Developer</p>
+            <p class="hero-meta">
+              <span data-owner-handle>@ayan-mansuri-998</span> · <span data-owner-location>India</span>
+            </p>
+            <div class="cta-row hero-ctas-desktop">
+              <a href="#work" class="btn btn-primary" id="hero-cta-work">View Work</a>
+              <a href="#customize" class="btn btn-secondary" id="hero-cta-customize">Edit Details</a>
+            </div>
+          </aside>
+
+          <!-- Center 3D Turntable: stacked aligned transparent PNG cutouts -->
+          <div
+            class="idol-stage"
+            id="idol-stage"
+            role="region"
+            aria-label="Interactive 3D character idol. Drag left or right to rotate."
+            tabindex="0"
+          >
+            <div class="stage-halo" aria-hidden="true"></div>
+
+            <div class="idol-rig" id="idol-rig">
+              <div class="idol-figure" id="idol-figure">
+                <img
+                  class="idol-img is-active"
+                  src="assets/idol-front.png"
+                  alt="Ayan Mansuri 3D character idol facing front"
+                  data-angle="front"
+                  width="840"
+                  height="1120"
+                  draggable="false"
+                  loading="eager"
+                >
+                <img
+                  class="idol-img"
+                  src="assets/idol-left.png"
+                  alt="Ayan Mansuri 3D character idol left profile view"
+                  data-angle="left"
+                  width="840"
+                  height="1120"
+                  draggable="false"
+                  loading="eager"
+                >
+                <img
+                  class="idol-img"
+                  src="assets/idol-right.png"
+                  alt="Ayan Mansuri 3D character idol right profile view"
+                  data-angle="right"
+                  width="840"
+                  height="1120"
+                  draggable="false"
+                  loading="eager"
+                >
+                <img
+                  class="idol-img"
+                  src="assets/idol-back.png"
+                  alt="Ayan Mansuri 3D character idol back view"
+                  data-angle="back"
+                  width="840"
+                  height="1120"
+                  draggable="false"
+                  loading="eager"
+                >
+              </div>
+
+              <!-- Grounded contact shadow and rotating 3D CSS collector pedestal -->
+              <div class="idol-shadow" aria-hidden="true"></div>
+              <div class="idol-pedestal" aria-hidden="true">
+                <div class="pedestal-ring pedestal-ring-outer"></div>
+                <div class="pedestal-ring pedestal-ring-inner"></div>
+                <div class="pedestal-disc"></div>
+                <div class="pedestal-base"></div>
+              </div>
+            </div>
           </div>
+
+          <!-- Right floating panel: compact character detail chips -->
+          <aside class="float-panel float-details" data-depth="1.5" aria-label="Character details">
+            <div class="detail-chip">
+              <span class="detail-label">Focus</span>
+              <span class="detail-value" data-owner-focus>Frontend &amp; 3D Web</span>
+            </div>
+            <div class="detail-chip">
+              <span class="detail-label">Learning</span>
+              <span class="detail-value" data-owner-learning>HTML, CSS, JS &amp; 3D UI</span>
+            </div>
+            <div class="detail-chip">
+              <span class="detail-label">GitHub</span>
+              <a
+                class="detail-value detail-link"
+                id="github-link"
+                href="https://github.com/ayan-mansuri-998"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-owner-handle
+              >@ayan-mansuri-998</a>
+            </div>
+            <div class="detail-chip">
+              <span class="detail-label">Status</span>
+              <span class="detail-value" data-owner-status>Open to learning &amp; collabs</span>
+            </div>
+          </aside>
         </div>
 
-        <figure class="hero-media reveal">
-          <img
-            src="assets/hero-workspace.png"
-            alt="Sunlit wooden desk with notebook, laptop, ceramic mug, and leafy plant"
-            width="1280"
-            height="720"
-            loading="eager"
-          >
-          <figcaption class="sr-only">Workspace hero illustration</figcaption>
-        </figure>
+        <!-- Stage footer bar: angle readout, turntable buttons, and mobile CTAs -->
+        <div class="stage-footer-bar">
+          <p class="stage-hint" id="stage-hint">
+            Drag or swipe to rotate · <span id="angle-readout">0°</span>
+          </p>
+
+          <div class="angle-controls" id="angle-controls" role="group" aria-label="Rotate character angle">
+            <button
+              type="button"
+              class="angle-btn is-active"
+              id="angle-front"
+              data-set-angle="front"
+              aria-pressed="true"
+            >Front</button>
+            <button
+              type="button"
+              class="angle-btn"
+              id="angle-left"
+              data-set-angle="left"
+              aria-pressed="false"
+            >Left</button>
+            <button
+              type="button"
+              class="angle-btn"
+              id="angle-right"
+              data-set-angle="right"
+              aria-pressed="false"
+            >Right</button>
+            <button
+              type="button"
+              class="angle-btn"
+              id="angle-back"
+              data-set-angle="back"
+              aria-pressed="false"
+            >Back</button>
+            <button
+              type="button"
+              class="angle-btn angle-spin-btn"
+              id="angle-spin"
+              aria-pressed="false"
+            >Spin</button>
+          </div>
+
+          <!-- Compact action buttons displayed below controls on mobile screens -->
+          <div class="cta-row hero-ctas-mobile">
+            <a href="#work" class="btn btn-primary">View Work</a>
+            <a href="#customize" class="btn btn-secondary">Edit Details</a>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- About Section: two-column editorial intro and quick facts -->
+    <!-- About Section: persona story and quick facts -->
     <section class="section" id="about" aria-labelledby="about-heading">
       <div class="container">
         <div class="about-grid">
           <div class="reveal">
             <p class="eyebrow">About</p>
-            <h2 id="about-heading">A calm starting point on the web</h2>
+            <h2 id="about-heading">Built around a signature character</h2>
             <p>
-              Building a first website should feel approachable, not overwhelming.
-              This starter page keeps everything in four straightforward files so you
-              can open the code, change a word or color, and see what happens right
-              away in your browser.
+              This portfolio replaces a flat banner with a collectible studio stage.
+              The masked 3D idol brings four aligned turntable angles together with
+              floating identity and detail panels, so the page feels like a display
+              case you can actually spin from a phone or laptop.
             </p>
             <p>
-              Replace the story here with a short note about who you are, what you
-              enjoy making, and what visitors will find on your page. Simple words
-              and honest curiosity always read best.
+              Everything runs on plain HTML, CSS, and vanilla JavaScript — easy to
+              read, quick to load on mobile data, and simple to update whenever a new
+              project or detail is ready to share.
             </p>
           </div>
 
-          <!-- Definition list (<dl>) pairs a label (<dt>) with its value (<dd>) -->
           <dl class="about-facts reveal">
             <div>
               <dt>Location</dt>
-              <dd data-owner-location>Bengaluru, India</dd>
+              <dd data-owner-location>India</dd>
             </div>
             <div>
-              <dt>Currently learning</dt>
-              <dd>HTML, CSS &amp; JavaScript</dd>
+              <dt>GitHub</dt>
+              <dd>
+                <a
+                  href="https://github.com/ayan-mansuri-998"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-owner-handle
+                >@ayan-mansuri-998</a>
+              </dd>
             </div>
             <div>
-              <dt>Favorite part</dt>
-              <dd>Turning ideas into real pages</dd>
+              <dt>Focus</dt>
+              <dd data-owner-focus>Frontend &amp; 3D Web</dd>
+            </div>
+            <div>
+              <dt>Built With</dt>
+              <dd>HTML, CSS &amp; Vanilla JS</dd>
             </div>
           </dl>
         </div>
       </div>
     </section>
 
-    <!-- Projects Section: filterable gallery using role="tablist" and data-category -->
-    <section class="section" id="projects" aria-labelledby="projects-heading">
+    <!-- Work Section: filterable studio cards -->
+    <section class="section" id="work" aria-labelledby="work-heading">
       <div class="container">
         <div class="reveal">
-          <p class="eyebrow">Projects</p>
-          <h2 id="projects-heading">Small things I'm making</h2>
+          <p class="eyebrow">Selected Work</p>
+          <h2 id="work-heading">Studio builds &amp; experiments</h2>
           <p>
-            A handful of weekend experiments across writing, film photography, and
-            music. Use the buttons below to filter by category.
+            A focused set of pieces covering web foundations, interactive 3D presentation,
+            and character detail studies. Filter by track below.
           </p>
         </div>
 
@@ -177,101 +334,114 @@
             class="filter-btn"
             role="tab"
             aria-selected="false"
-            data-filter="writing"
-            id="filter-writing"
-          >Writing</button>
+            data-filter="web"
+            id="filter-web"
+          >Web</button>
           <button
             type="button"
             class="filter-btn"
             role="tab"
             aria-selected="false"
-            data-filter="photo"
-            id="filter-photo"
-          >Photography</button>
+            data-filter="3d"
+            id="filter-3d"
+          >3D</button>
           <button
             type="button"
             class="filter-btn"
             role="tab"
             aria-selected="false"
-            data-filter="audio"
-            id="filter-audio"
-          >Music</button>
+            data-filter="lab"
+            id="filter-lab"
+          >Lab</button>
         </div>
 
-        <!-- Responsive grid of project cards -->
+        <!-- Responsive 3-column showcase grid -->
         <div class="project-grid" id="project-grid">
-          <article class="project-card reveal" data-category="writing">
+          <article class="project-card reveal" data-category="3d">
             <div class="project-media">
               <img
-                src="assets/project-journal.png"
-                alt="Linen-bound notebook, brass fountain pen, pressed leaf, and pour-over coffee on a warm stone table"
-                width="1152"
-                height="864"
+                src="assets/idol-front.png"
+                alt="Front studio render of the masked 3D character idol"
+                width="840"
+                height="1120"
                 loading="lazy"
               >
             </div>
             <div class="project-body">
-              <p class="project-meta">Writing</p>
-              <h3 class="project-title">Morning Field Notes</h3>
+              <p class="project-meta">3D · Turntable</p>
+              <h3 class="project-title">Interactive Idol Stage</h3>
               <p class="project-desc">
-                Short weekly notes on quiet routines, neighborhood walks, and small
-                observations collected over a cup of coffee.
+                Four transparent PNG renders aligned to the exact same foot baseline,
+                mounted over a rotating CSS pedestal with drag, swipe, and keyboard spin.
               </p>
+              <a class="project-link" href="#stage">Explore 3D stage</a>
             </div>
           </article>
 
-          <article class="project-card reveal" data-category="photo">
+          <article class="project-card reveal" data-category="web">
             <div class="project-media">
               <img
-                src="assets/project-photography.png"
-                alt="Vintage silver film camera resting on woven linen cloth beside prints of sunlit coastal cliffs"
-                width="1152"
-                height="864"
+                src="assets/idol-right.png"
+                alt="Right profile studio render of the masked 3D character idol"
+                width="840"
+                height="1120"
                 loading="lazy"
               >
             </div>
             <div class="project-body">
-              <p class="project-meta">Photography</p>
-              <h3 class="project-title">Coastal Film Roll</h3>
+              <p class="project-meta">Web · Portfolio</p>
+              <h3 class="project-title">My First Website</h3>
               <p class="project-desc">
-                A thirty-six frame study of sunlit cliffs and calm harbors, shot on
-                35mm film to practice slowing down and framing carefully.
+                Zero-framework personal site crafted for speed on mobile phones, with
+                semantic HTML5, custom CSS palettes, and live browser personalization.
               </p>
+              <a
+                class="project-link"
+                href="https://github.com/ayan-mansuri-998/my-first-website"
+                target="_blank"
+                rel="noopener noreferrer"
+              >View on GitHub</a>
             </div>
           </article>
 
-          <article class="project-card reveal" data-category="audio">
+          <article class="project-card reveal" data-category="lab">
             <div class="project-media">
               <img
-                src="assets/project-music.png"
-                alt="Minimalist wooden turntable spinning a vinyl record next to a warm table lamp and trailing plant"
-                width="1152"
-                height="864"
+                src="assets/idol-back.png"
+                alt="Back studio render of the masked 3D character idol showing hoodie details"
+                width="840"
+                height="1120"
                 loading="lazy"
               >
             </div>
             <div class="project-body">
-              <p class="project-meta">Music</p>
-              <h3 class="project-title">Late Night Vinyl</h3>
+              <p class="project-meta">Lab · Study</p>
+              <h3 class="project-title">Back View Detail Study</h3>
               <p class="project-desc">
-                An ongoing listening shelf of warm acoustic albums and ambient
-                records that make evening study sessions feel unhurried.
+                Full 360-degree silhouette check highlighting the hoodie stripes, mask
+                proportion, and studio rim lighting from behind.
               </p>
+              <button
+                type="button"
+                class="btn btn-secondary"
+                data-jump-angle="back"
+              >Inspect back view</button>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Customize Section: live editor so beginners can personalize the page immediately -->
+    <!-- Customize Section: live profile editor & accent swatches -->
     <section class="section section-tinted" id="customize" aria-labelledby="customize-heading">
       <div class="container">
         <div class="reveal">
-          <p class="eyebrow">Live Playground</p>
-          <h2 id="customize-heading">Make this site yours</h2>
+          <p class="eyebrow">Live Customizer</p>
+          <h2 id="customize-heading">Edit your details live</h2>
           <p>
-            Try updating your name, tagline, location, or accent color. Every change
-            updates the page immediately and stays saved in your browser.
+            Update the fields below to watch the floating name card, character detail
+            chips, GitHub link, and accent palette respond immediately. Changes persist
+            in your browser via <code>localStorage</code>.
           </p>
         </div>
 
@@ -283,7 +453,7 @@
                 type="text"
                 id="input-name"
                 name="name"
-                value="Alex Rivera"
+                value="Ayan Mansuri"
                 autocomplete="name"
               >
             </div>
@@ -293,8 +463,8 @@
               <textarea
                 id="input-tagline"
                 name="tagline"
-                rows="3"
-              >Curious builder, coffee drinker, and lifelong learner crafting my corner of the web.</textarea>
+                rows="2"
+              >Creative Builder &amp; Aspiring Web Developer</textarea>
             </div>
 
             <div class="field">
@@ -303,7 +473,37 @@
                 type="text"
                 id="input-location"
                 name="location"
-                value="Bengaluru, India"
+                value="India"
+              >
+            </div>
+
+            <div class="field">
+              <label for="input-handle">GitHub handle</label>
+              <input
+                type="text"
+                id="input-handle"
+                name="handle"
+                value="@ayan-mansuri-998"
+              >
+            </div>
+
+            <div class="field">
+              <label for="input-focus">Focus</label>
+              <input
+                type="text"
+                id="input-focus"
+                name="focus"
+                value="Frontend &amp; 3D Web"
+              >
+            </div>
+
+            <div class="field">
+              <label for="input-status">Status</label>
+              <input
+                type="text"
+                id="input-status"
+                name="status"
+                value="Open to learning &amp; collabs"
               >
             </div>
 
@@ -313,29 +513,11 @@
                 <button
                   type="button"
                   class="accent-swatch"
-                  data-accent-choice="terracotta"
-                  id="accent-terracotta"
+                  data-accent-choice="crimson"
+                  id="accent-crimson"
                   aria-pressed="true"
-                  aria-label="Terracotta accent color"
-                  title="Terracotta"
-                ></button>
-                <button
-                  type="button"
-                  class="accent-swatch"
-                  data-accent-choice="sage"
-                  id="accent-sage"
-                  aria-pressed="false"
-                  aria-label="Sage accent color"
-                  title="Sage"
-                ></button>
-                <button
-                  type="button"
-                  class="accent-swatch"
-                  data-accent-choice="ocean"
-                  id="accent-ocean"
-                  aria-pressed="false"
-                  aria-label="Ocean accent color"
-                  title="Ocean"
+                  aria-label="Crimson accent color"
+                  title="Crimson"
                 ></button>
                 <button
                   type="button"
@@ -346,52 +528,77 @@
                   aria-label="Amber accent color"
                   title="Amber"
                 ></button>
+                <button
+                  type="button"
+                  class="accent-swatch"
+                  data-accent-choice="steel"
+                  id="accent-steel"
+                  aria-pressed="false"
+                  aria-label="Steel accent color"
+                  title="Steel"
+                ></button>
+                <button
+                  type="button"
+                  class="accent-swatch"
+                  data-accent-choice="blush"
+                  id="accent-blush"
+                  aria-pressed="false"
+                  aria-label="Blush accent color"
+                  title="Blush"
+                ></button>
               </div>
             </div>
 
             <button type="button" class="btn btn-secondary" id="reset-site">Reset defaults</button>
           </form>
 
-          <!-- Beginner-friendly code explanation paired with a live preview snippet -->
+          <!-- Live preview snippet showing how HTML attributes drive CSS theme tokens -->
           <div class="code-note reveal">
-            <h3>How HTML, CSS, and JavaScript work together</h3>
+            <h3>How the live studio state works</h3>
             <p>
-              <strong>HTML</strong> lays out the headings, links, forms, and images
-              you see here. <strong>CSS</strong> reads attributes like
-              <code>data-theme</code> and <code>data-accent</code> on the
-              <code>&lt;html&gt;</code> tag to swap colors and typography without
-              rewriting the page. <strong>JavaScript</strong> listens for clicks and
-              typing, updates those values live, and remembers them in
-              <code>localStorage</code>.
+              Every palette is pulled directly from the character's outfit — lanyard
+              <strong>crimson</strong>, hoodie stripe <strong>amber</strong>, rim-light
+              <strong>steel</strong>, and mask-ear <strong>blush</strong>. Switching
+              swatches updates <code>data-accent</code> on <code>&lt;html&gt;</code>,
+              while your text edits sync across every matching <code>data-owner-*</code>
+              element on the stage.
             </p>
-            <pre class="code-preview"><code id="live-css-preview">&lt;html lang="en" data-theme="light" data-accent="terracotta"&gt;
-/* Owner: Alex Rivera */
+            <pre class="code-preview"><code id="live-css-preview">&lt;html lang="en" data-theme="dark" data-accent="crimson"&gt;
+/* Owner: Ayan Mansuri (@ayan-mansuri-998) */
 :root {
-  color-scheme: light;
-  /* Accent palette: terracotta */
+  color-scheme: dark;
+  /* Accent palette: crimson */
 }</code></pre>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Contact Section: copyable email button and accessible demo message form -->
+    <!-- Contact Section: copy email, GitHub link, and validated demo message form -->
     <section class="section" id="contact" aria-labelledby="contact-heading">
       <div class="container">
         <div class="contact-grid">
           <div class="reveal">
             <p class="eyebrow">Contact</p>
-            <h2 id="contact-heading">Say hello</h2>
+            <h2 id="contact-heading">Let's connect</h2>
             <p>
-              Have a question about this starter site, or want to share the first
-              page you built? Copy the email below or try out the demo contact form.
+              Want to collaborate, swap frontend tips, or talk about interactive 3D
+              pages? Copy the email, visit GitHub, or send a note through the demo form.
             </p>
-            <button
-              type="button"
-              class="btn btn-secondary"
-              id="copy-email"
-              data-email="hello@example.com"
-            >Copy hello@example.com</button>
+            <div class="cta-row">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                id="copy-email"
+                data-email="hello@example.com"
+              >Copy hello@example.com</button>
+              <a
+                class="btn btn-secondary"
+                href="https://github.com/ayan-mansuri-998"
+                target="_blank"
+                rel="noopener noreferrer"
+              >GitHub Profile</a>
+            </div>
           </div>
 
           <form class="contact-form reveal" id="contact-form" novalidate>
@@ -435,7 +642,6 @@
 
             <button type="submit" class="btn btn-primary" id="contact-submit">Send message</button>
 
-            <!-- Status box revealed by script.js after submitting the form -->
             <div class="form-status" id="contact-status" role="status" aria-live="polite" hidden></div>
           </form>
         </div>
@@ -444,17 +650,17 @@
   </main>
 
   <!-- =====================================================================
-       Site Footer: copyright notice (year updated by JS) and back-to-top link
+       Site Footer
        ===================================================================== -->
   <footer class="site-footer">
     <div class="container">
-      <p>&copy; <span id="footer-year">2026</span> <span data-owner-name>Alex Rivera</span></p>
-      <p>Built as my first website.</p>
-      <a href="#top">Back to top</a>
+      <p>&copy; <span id="footer-year">2026</span> <span data-owner-name>Ayan Mansuri</span></p>
+      <p>3D Character Idol Portfolio · Built with HTML, CSS &amp; JS.</p>
+      <a href="#stage">Back to top</a>
     </div>
   </footer>
 
-  <!-- Temporary notification toast controlled by script.js -->
+  <!-- Toast notification bar controlled by script.js -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
