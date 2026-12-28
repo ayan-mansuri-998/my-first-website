@@ -18,11 +18,11 @@
     content="Interactive 3D character idol portfolio for Ayan Mansuri (@ayan-mansuri-998). Rotate the masked studio figure, customize details live, and explore web experiments."
   >
 
-  <!-- Google Fonts: Space Grotesk (display), Plus Jakarta Sans (body), JetBrains Mono (labels/code) -->
+  <!-- Google Fonts: Instrument Serif (editorial display), Plus Jakarta Sans (body), JetBrains Mono (index meta/code) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
     rel="stylesheet"
   >
 
@@ -113,12 +113,12 @@
             </div>
           </aside>
 
-          <!-- Center 3D Turntable: stacked aligned transparent PNG cutouts -->
+          <!-- Center 3D Turntable: 8 aligned transparent RGBA PNGs for silky 360° finger spin -->
           <div
             class="idol-stage"
             id="idol-stage"
             role="region"
-            aria-label="Interactive 3D character idol. Drag left or right to rotate."
+            aria-label="Interactive 3D character idol. Move or swipe with your finger to spin."
             tabindex="0"
           >
             <div class="stage-halo" aria-hidden="true"></div>
@@ -133,26 +133,40 @@
                   width="840"
                   height="1120"
                   draggable="false"
-                  loading="eager"
-                >
-                <img
-                  class="idol-img"
-                  src="assets/idol-left.png"
-                  alt="Ayan Mansuri 3D character idol left profile view"
-                  data-angle="left"
-                  width="840"
-                  height="1120"
-                  draggable="false"
+                  decoding="async"
                   loading="eager"
                 >
                 <img
                   class="idol-img"
                   src="assets/idol-right.png"
-                  alt="Ayan Mansuri 3D character idol right profile view"
+                  alt="Ayan Mansuri 3D character idol front-right angle"
                   data-angle="right"
                   width="840"
                   height="1120"
                   draggable="false"
+                  decoding="async"
+                  loading="eager"
+                >
+                <img
+                  class="idol-img"
+                  src="assets/idol-side-right.png"
+                  alt="Ayan Mansuri 3D character idol right side profile"
+                  data-angle="side-right"
+                  width="840"
+                  height="1120"
+                  draggable="false"
+                  decoding="async"
+                  loading="eager"
+                >
+                <img
+                  class="idol-img"
+                  src="assets/idol-back-right.png"
+                  alt="Ayan Mansuri 3D character idol back-right angle"
+                  data-angle="back-right"
+                  width="840"
+                  height="1120"
+                  draggable="false"
+                  decoding="async"
                   loading="eager"
                 >
                 <img
@@ -163,13 +177,51 @@
                   width="840"
                   height="1120"
                   draggable="false"
+                  decoding="async"
+                  loading="eager"
+                >
+                <img
+                  class="idol-img"
+                  src="assets/idol-back-left.png"
+                  alt="Ayan Mansuri 3D character idol back-left angle"
+                  data-angle="back-left"
+                  width="840"
+                  height="1120"
+                  draggable="false"
+                  decoding="async"
+                  loading="eager"
+                >
+                <img
+                  class="idol-img"
+                  src="assets/idol-side-left.png"
+                  alt="Ayan Mansuri 3D character idol left side profile"
+                  data-angle="side-left"
+                  width="840"
+                  height="1120"
+                  draggable="false"
+                  decoding="async"
+                  loading="eager"
+                >
+                <img
+                  class="idol-img"
+                  src="assets/idol-left.png"
+                  alt="Ayan Mansuri 3D character idol front-left angle"
+                  data-angle="left"
+                  width="840"
+                  height="1120"
+                  draggable="false"
+                  decoding="async"
                   loading="eager"
                 >
               </div>
 
-              <!-- Grounded contact shadow and rotating 3D CSS collector pedestal -->
+              <!-- Subtle directional light sheen swept dynamically during finger drag & tilt -->
+              <div class="idol-sheen" aria-hidden="true"></div>
+
+              <!-- Grounded contact shadow and architectural 3D CSS collector pedestal -->
               <div class="idol-shadow" aria-hidden="true"></div>
               <div class="idol-pedestal" aria-hidden="true">
+                <div class="pedestal-ripple" id="pedestal-ripple"></div>
                 <div class="pedestal-ring pedestal-ring-outer"></div>
                 <div class="pedestal-ring pedestal-ring-inner"></div>
                 <div class="pedestal-disc"></div>
@@ -206,10 +258,10 @@
           </aside>
         </div>
 
-        <!-- Stage footer bar: angle readout, turntable buttons, and mobile CTAs -->
+        <!-- Stage footer bar: live degree readout, compact 5-button controls, and mobile CTAs -->
         <div class="stage-footer-bar">
           <p class="stage-hint" id="stage-hint">
-            Drag or swipe to rotate · <span id="angle-readout">0°</span>
+            Move or spin with your finger · <span id="angle-readout">0°</span>
           </p>
 
           <div class="angle-controls" id="angle-controls" role="group" aria-label="Rotate character angle">
@@ -223,17 +275,10 @@
             <button
               type="button"
               class="angle-btn"
-              id="angle-left"
-              data-set-angle="left"
+              id="angle-side"
+              data-set-angle="side-right"
               aria-pressed="false"
-            >Left</button>
-            <button
-              type="button"
-              class="angle-btn"
-              id="angle-right"
-              data-set-angle="right"
-              aria-pressed="false"
-            >Right</button>
+            >Side</button>
             <button
               type="button"
               class="angle-btn"
@@ -247,6 +292,12 @@
               id="angle-spin"
               aria-pressed="false"
             >Spin</button>
+            <button
+              type="button"
+              class="angle-btn angle-motion-btn"
+              id="motion-toggle"
+              aria-pressed="false"
+            >Tilt</button>
           </div>
 
           <!-- Compact action buttons displayed below controls on mobile screens -->
@@ -263,13 +314,13 @@
       <div class="container">
         <div class="about-grid">
           <div class="reveal">
-            <p class="eyebrow">About</p>
-            <h2 id="about-heading">Built around a signature character</h2>
+            <p class="eyebrow">About · 02</p>
+            <h2 id="about-heading">Built around a <em>living</em> character</h2>
             <p>
-              This portfolio replaces a flat banner with a collectible studio stage.
-              The masked 3D idol brings four aligned turntable angles together with
-              floating identity and detail panels, so the page feels like a display
-              case you can actually spin from a phone or laptop.
+              This portfolio replaces a flat banner with a quiet collector's stage.
+              The masked 3D idol brings eight aligned turntable angles together with
+              finger-tracked motion and floating detail panels — crafted like a display
+              piece you can spin naturally from a phone or laptop.
             </p>
             <p>
               Everything runs on plain HTML, CSS, and vanilla JavaScript — easy to
@@ -311,8 +362,8 @@
     <section class="section" id="work" aria-labelledby="work-heading">
       <div class="container">
         <div class="reveal">
-          <p class="eyebrow">Selected Work</p>
-          <h2 id="work-heading">Studio builds &amp; experiments</h2>
+          <p class="eyebrow">Selected Work · 03</p>
+          <h2 id="work-heading">Studio builds &amp; <em>experiments</em></h2>
           <p>
             A focused set of pieces covering web foundations, interactive 3D presentation,
             and character detail studies. Filter by track below.
@@ -371,8 +422,8 @@
               <p class="project-meta">3D · Turntable</p>
               <h3 class="project-title">Interactive Idol Stage</h3>
               <p class="project-desc">
-                Four transparent PNG renders aligned to the exact same foot baseline,
-                mounted over a rotating CSS pedestal with drag, swipe, and keyboard spin.
+                Eight transparent PNG renders aligned to the same foot baseline,
+                brought to life with finger-tracked movement, inertia spin, and breathing motion.
               </p>
               <a class="project-link" href="#stage">Explore 3D stage</a>
             </div>
@@ -436,8 +487,8 @@
     <section class="section section-tinted" id="customize" aria-labelledby="customize-heading">
       <div class="container">
         <div class="reveal">
-          <p class="eyebrow">Live Customizer</p>
-          <h2 id="customize-heading">Edit your details live</h2>
+          <p class="eyebrow">Live Customizer · 04</p>
+          <h2 id="customize-heading">Edit your details <em>live</em></h2>
           <p>
             Update the fields below to watch the floating name card, character detail
             chips, GitHub link, and accent palette respond immediately. Changes persist
@@ -579,8 +630,8 @@
       <div class="container">
         <div class="contact-grid">
           <div class="reveal">
-            <p class="eyebrow">Contact</p>
-            <h2 id="contact-heading">Let's connect</h2>
+            <p class="eyebrow">Contact · 05</p>
+            <h2 id="contact-heading">Let's <em>connect</em></h2>
             <p>
               Want to collaborate, swap frontend tips, or talk about interactive 3D
               pages? Copy the email, visit GitHub, or send a note through the demo form.

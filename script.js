@@ -1,16 +1,14 @@
 /* ==========================================================================
    Ayan Mansuri — 3D Character Idol Portfolio (script.js)
-   Clean, zero-dependency, well-commented vanilla ES6 JavaScript.
-   Every DOM lookup is safely guarded so missing sections never throw errors.
+   Phase 3: 60fps physics-driven 8-angle living 3D character engine.
+   Zero dependencies, pure ES6 IIFE, strict mode, all DOM queries guarded.
    ========================================================================== */
 
 (() => {
   "use strict";
 
   /* ------------------------------------------------------------------------
-     1. Progressive Enhancement Flag
-     Add "js-enabled" immediately so CSS only hides .reveal elements when
-     JavaScript is running (preventing invisible content if JS fails).
+     1. Progressive Enhancement & Motion Preference
      ------------------------------------------------------------------------ */
   const root = document.documentElement;
   root.classList.add("js-enabled");
@@ -21,27 +19,33 @@
   const prefersReducedMotion = () =>
     Boolean(reducedMotionQuery && reducedMotionQuery.matches);
 
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const wrapDeg = (deg) => ((deg % 360) + 360) % 360;
+  const shortestDeltaDeg = (from, to) => {
+    const diff = wrapDeg(to - from);
+    return diff > 180 ? diff - 360 : diff;
+  };
+
   /* ------------------------------------------------------------------------
-     2. Defaults, Constants & Safe localStorage Persistence
+     2. Defaults, Theme Tokens & Safe localStorage Persistence
      ------------------------------------------------------------------------ */
   const STORAGE_KEY = "ayan-3d-idol-prefs";
-
   const VALID_THEMES = new Set(["dark", "light"]);
   const VALID_ACCENTS = new Set(["crimson", "amber", "steel", "blush"]);
 
   const ACCENT_FALLBACKS = {
-    crimson: { dark: "hsl(5, 72%, 56%)", light: "hsl(4, 66%, 46%)" },
-    amber: { dark: "hsl(25, 76%, 56%)", light: "hsl(24, 72%, 42%)" },
-    steel: { dark: "hsl(195, 62%, 54%)", light: "hsl(198, 58%, 36%)" },
-    blush: { dark: "hsl(350, 62%, 72%)", light: "hsl(348, 48%, 48%)" },
+    crimson: { dark: "#d94f43", light: "#b83a30" },
+    amber: { dark: "#d69b5c", light: "#a86e2e" },
+    steel: { dark: "#7cb2c4", light: "#3f7487" },
+    blush: { dark: "#de9aa5", light: "#a85d6b" },
   };
 
-  // Curated RGB triples so the ambient canvas dust motes tint cleanly in both themes.
   const ACCENT_RGB = {
-    crimson: { dark: "224, 78, 62", light: "195, 48, 38" },
-    amber: { dark: "229, 134, 58", light: "184, 92, 30" },
-    steel: { dark: "74, 178, 212", light: "38, 120, 145" },
-    blush: { dark: "228, 142, 158", light: "181, 64, 88" },
+    crimson: { dark: "217, 79, 67", light: "184, 58, 48" },
+    amber: { dark: "214, 155, 92", light: "168, 110, 46" },
+    steel: { dark: "124, 178, 196", light: "63, 116, 135" },
+    blush: { dark: "222, 154, 165", light: "168, 93, 107" },
   };
 
   const DEFAULTS = Object.freeze({
@@ -61,7 +65,6 @@
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return initial;
-
       const parsed = JSON.parse(raw);
       if (!parsed || typeof parsed !== "object") return initial;
 
@@ -96,7 +99,7 @@
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
     } catch {
-      // Ignore storage errors (private browsing or quota limits).
+      // Ignore storage errors (private mode / quota).
     }
   }
 
@@ -117,7 +120,6 @@
 
   /* ------------------------------------------------------------------------
      Helper: Toast Notification (#toast)
-     Clears previous timers so repeated triggers restart the countdown cleanly.
      ------------------------------------------------------------------------ */
   const toastEl = document.getElementById("toast");
   let toastHideTimer = null;
@@ -149,12 +151,15 @@
   }
 
   /* ------------------------------------------------------------------------
-     3. Theme Toggle (#theme-toggle)
+     3. Theme Toggle (#theme-toggle) & Accent Picker ([data-accent-choice])
      ------------------------------------------------------------------------ */
   const themeToggleBtn = document.getElementById("theme-toggle");
   const themeLabelEl = themeToggleBtn
     ? themeToggleBtn.querySelector(".theme-label")
     : null;
+  const accentButtons = Array.from(
+    document.querySelectorAll(".accent-swatch, [data-accent-choice]")
+  );
 
   function applyTheme(theme) {
     const safeTheme = VALID_THEMES.has(theme) ? theme : DEFAULTS.theme;
@@ -163,7 +168,6 @@
 
     if (themeToggleBtn) {
       const isLight = safeTheme === "light";
-      // Default studio mode is dark, so aria-pressed="true" indicates light mode is active.
       themeToggleBtn.setAttribute("aria-pressed", String(isLight));
       themeToggleBtn.setAttribute(
         "aria-label",
@@ -172,17 +176,9 @@
     }
 
     if (themeLabelEl) {
-      // Label names the mode the button will switch *to*.
       themeLabelEl.textContent = safeTheme === "dark" ? "Light" : "Dark";
     }
   }
-
-  /* ------------------------------------------------------------------------
-     4. Accent Color Picker ([data-accent-choice])
-     ------------------------------------------------------------------------ */
-  const accentButtons = Array.from(
-    document.querySelectorAll(".accent-swatch, [data-accent-choice]")
-  );
 
   function applyAccent(accent) {
     const safeAccent = VALID_ACCENTS.has(accent) ? accent : DEFAULTS.accent;
@@ -190,13 +186,15 @@
     root.setAttribute("data-accent", safeAccent);
 
     accentButtons.forEach((btn) => {
-      const choice = btn.dataset.accentChoice;
-      btn.setAttribute("aria-pressed", String(choice === safeAccent));
+      btn.setAttribute(
+        "aria-pressed",
+        String(btn.dataset.accentChoice === safeAccent)
+      );
     });
   }
 
   /* ------------------------------------------------------------------------
-     5. Live Personalizer & CSS Preview
+     4. Live Personalizer & CSS Preview
      ------------------------------------------------------------------------ */
   const customizeForm = document.getElementById("customize-form");
   const inputName = document.getElementById("input-name");
@@ -236,7 +234,6 @@
       ACCENT_FALLBACKS.crimson.dark;
     const accentValue = computedAccent || fallbackAccent;
 
-    // textContent keeps user input safely escaped (no HTML injection).
     liveCssPreview.textContent = [
       `/* Personalized for ${displayName} (${displayHandle}) */`,
       `<html data-theme="${state.theme}" data-accent="${state.accent}">`,
@@ -297,7 +294,6 @@
     if (inputStatus) inputStatus.value = state.status;
   }
 
-  // Apply initial state immediately on load.
   applyTheme(state.theme);
   applyAccent(state.accent);
   applyOwnerDetails();
@@ -305,39 +301,145 @@
   updateLivePreview();
 
   /* ------------------------------------------------------------------------
-     6. Interactive 3D Character Idol Turntable
-     Supports angle buttons, pointer drag / touch swipe, keyboard arrows,
-     auto-spin toggle, jump-to-angle links, and subtle mouse 3D parallax.
+     5. 8-Angle 360° Living 3D Character Engine + Interactive Particles
+     Single unified requestAnimationFrame loop driving:
+       - Continuous 8-angle yaw turntable with shortest-arc easing & inertia
+       - 1:1 finger tracking (dragX/dragY + velocity lean + spring return)
+       - Continuous living idle float, breathing, sway, ground shadow sync
+       - Opposite-phase floating side panels & dynamic light/sheen follow
+       - Tap hop spring impulse & pedestal ripple
+       - Optional mobile gyroscope tilt
+       - 32 interactive studio dust motes that gently swirl around pointer
      ------------------------------------------------------------------------ */
+  const ANGLES = [
+    { name: "front", deg: 0 },
+    { name: "right", deg: 40 },
+    { name: "side-right", deg: 90 },
+    { name: "back-right", deg: 140 },
+    { name: "back", deg: 180 },
+    { name: "back-left", deg: 220 },
+    { name: "side-left", deg: 270 },
+    { name: "left", deg: 320 },
+  ];
+
+  const ANGLE_MAP = Object.fromEntries(ANGLES.map((a) => [a.name, a.deg]));
+
   const stageSection = document.getElementById("stage");
   const stageLayout = document.getElementById("stage-layout");
   const idolStage = document.getElementById("idol-stage");
   const idolRig = document.getElementById("idol-rig");
+  const idolFigure = document.getElementById("idol-figure");
+  const idolShadow = document.querySelector(".idol-shadow");
+  const stageHalo = document.querySelector(".stage-halo");
+  const idolSheen = document.querySelector(".idol-sheen");
+  const pedestalRipple = document.getElementById("pedestal-ripple");
+  const floatIdentity = document.querySelector(".float-identity");
+  const floatDetails = document.querySelector(".float-details");
   const idolImgs = Array.from(document.querySelectorAll(".idol-img"));
   const angleButtons = Array.from(
     document.querySelectorAll("[data-set-angle]")
   );
   const angleSpinBtn = document.getElementById("angle-spin");
+  const motionToggleBtn = document.getElementById("motion-toggle");
   const angleReadout = document.getElementById("angle-readout");
   const jumpAngleButtons = Array.from(
     document.querySelectorAll("[data-jump-angle]")
   );
+  const particlesCanvas = document.getElementById("stage-particles");
 
-  const ANGLE_ORDER = ["front", "right", "back", "left"];
-  const ANGLE_DEGREES = {
-    front: 0,
-    right: 40,
-    back: 180,
-    left: 320,
-  };
-  const DRAG_STEP_PX = 55;
-  const AUTO_SPIN_MS = 1800;
+  // Physics state
+  let yaw = 0; // continuous 0..360°
+  let yawVel = 0; // deg per 60Hz frame
+  let targetYaw = null; // shortest-arc spring target when set via UI
+  let activeAngleName = "";
+  let lastReadoutText = "";
 
-  let currentAngle = "front";
-  let spinTimer = null;
-  let yawResetTimer = null;
+  let isSpinning = false;
+  const SPIN_DEG_PER_SEC = 52;
 
-  function updateSpinButtonUI(isSpinning) {
+  // Finger / drag displacement & spring return
+  let dragTargetX = 0;
+  let dragTargetY = 0;
+  let dragX = 0;
+  let dragY = 0;
+
+  // Tap hop spring
+  let hopY = 0;
+  let hopVel = 0;
+
+  // Pointer parallax & stage-space coordinates for light/particles
+  let parallaxTargetX = 0;
+  let parallaxTargetY = 0;
+  let parallaxX = 0;
+  let parallaxY = 0;
+  let lightTargetX = 50; // %
+  let lightTargetY = 44; // %
+  let lightX = 50;
+  let lightY = 44;
+  let pointerStageX = null; // px in canvas coords
+  let pointerStageY = null;
+  let isDragging = false;
+
+  // Gyroscope tilt state
+  let gyroActive = false;
+  let gyroSensorConfirmed = false;
+  let gyroCheckTimer = null;
+  let gyroTargetRotX = 0;
+  let gyroTargetRotY = 0;
+  let gyroRotX = 0;
+  let gyroRotY = 0;
+
+  // Loop lifecycle
+  let mainRaf = null;
+  let lastTimestamp = 0;
+  let simTime = 0;
+  let stageInView = true;
+
+  // Particle state
+  let dustMotes = [];
+  let canvasWidth = 0;
+  let canvasHeight = 0;
+  const PARTICLE_COUNT = 32;
+
+  function findNearestAngle(deg) {
+    const wrapped = wrapDeg(deg);
+    let best = ANGLES[0];
+    let bestDist = Infinity;
+    for (let i = 0; i < ANGLES.length; i += 1) {
+      const dist = Math.abs(shortestDeltaDeg(wrapped, ANGLES[i].deg));
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = ANGLES[i];
+      }
+    }
+    return best;
+  }
+
+  function syncAngleUI(force = false) {
+    const nearest = findNearestAngle(yaw);
+    if (force || nearest.name !== activeAngleName) {
+      activeAngleName = nearest.name;
+      idolImgs.forEach((img) => {
+        img.classList.toggle("is-active", img.dataset.angle === nearest.name);
+      });
+      angleButtons.forEach((btn) => {
+        const isActive = btn.dataset.setAngle === nearest.name;
+        btn.classList.toggle("is-active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+      });
+    }
+
+    if (angleReadout) {
+      const rounded = Math.round(wrapDeg(yaw)) % 360;
+      const text = `${rounded}°`;
+      if (force || text !== lastReadoutText) {
+        lastReadoutText = text;
+        angleReadout.textContent = text;
+      }
+    }
+  }
+
+  function updateSpinButtonUI() {
     if (!angleSpinBtn) return;
     angleSpinBtn.setAttribute("aria-pressed", String(isSpinning));
     angleSpinBtn.classList.toggle("is-active", isSpinning);
@@ -349,305 +451,70 @@
     }
   }
 
-  function stopAutoSpin() {
-    if (spinTimer !== null) {
-      window.clearInterval(spinTimer);
-      spinTimer = null;
+  function setSpinning(next) {
+    isSpinning = Boolean(next);
+    if (isSpinning) {
+      targetYaw = null;
+      yawVel = 0;
     }
-    updateSpinButtonUI(false);
+    updateSpinButtonUI();
   }
 
-  function triggerRigSpring(direction) {
-    if (!idolRig || prefersReducedMotion()) return;
-    window.clearTimeout(yawResetTimer);
-    const impulseDeg = direction >= 0 ? -9 : 9;
-    idolRig.style.setProperty("--rig-yaw", `${impulseDeg}deg`);
-    yawResetTimer = window.setTimeout(() => {
-      idolRig.style.setProperty("--rig-yaw", "0deg");
-    }, 60);
-  }
-
-  function setAngle(nextAngle, { direction = 1, stopSpin = false, spring = true } = {}) {
-    if (!ANGLE_DEGREES.hasOwnProperty(nextAngle)) return;
-
-    if (stopSpin) {
-      stopAutoSpin();
-    }
-
-    const changed = nextAngle !== currentAngle;
-    currentAngle = nextAngle;
-
-    idolImgs.forEach((img) => {
-      img.classList.toggle("is-active", img.dataset.angle === nextAngle);
-    });
-
-    angleButtons.forEach((btn) => {
-      const isActive = btn.dataset.setAngle === nextAngle;
-      btn.classList.toggle("is-active", isActive);
-      btn.setAttribute("aria-pressed", String(isActive));
-    });
-
-    if (angleReadout) {
-      angleReadout.textContent = `${ANGLE_DEGREES[nextAngle]}°`;
-    }
-
-    if (changed && spring) {
-      triggerRigSpring(direction);
+  function easeToAngle(angleName, { stopSpin = true } = {}) {
+    if (!Object.prototype.hasOwnProperty.call(ANGLE_MAP, angleName)) return;
+    if (stopSpin) setSpinning(false);
+    yawVel = 0;
+    const goal = ANGLE_MAP[angleName];
+    if (prefersReducedMotion()) {
+      yaw = goal;
+      targetYaw = null;
+      syncAngleUI(true);
+    } else {
+      targetYaw = goal;
     }
   }
 
-  function stepAngle(delta, { stopSpin = true } = {}) {
-    const idx = ANGLE_ORDER.indexOf(currentAngle);
-    const nextIdx =
-      (idx + delta + ANGLE_ORDER.length * 4) % ANGLE_ORDER.length;
-    setAngle(ANGLE_ORDER[nextIdx], { direction: delta, stopSpin });
+  function stepAngle(delta) {
+    setSpinning(false);
+    const base = targetYaw !== null ? targetYaw : yaw;
+    const current = findNearestAngle(base);
+    const idx = ANGLES.findIndex((a) => a.name === current.name);
+    const nextIdx = (idx + delta + ANGLES.length * 4) % ANGLES.length;
+    easeToAngle(ANGLES[nextIdx].name, { stopSpin: true });
   }
 
-  function startAutoSpin() {
-    if (spinTimer !== null) return;
-    updateSpinButtonUI(true);
-    spinTimer = window.setInterval(() => {
-      stepAngle(1, { stopSpin: false });
-    }, AUTO_SPIN_MS);
+  let rippleResetTimer = null;
+  function triggerPedestalRipple() {
+    if (!pedestalRipple || prefersReducedMotion()) return;
+    window.clearTimeout(rippleResetTimer);
+    pedestalRipple.classList.remove("is-rippling");
+    // Force reflow so rapid taps replay the CSS ring animation cleanly.
+    void pedestalRipple.offsetWidth;
+    pedestalRipple.classList.add("is-rippling");
+    rippleResetTimer = window.setTimeout(() => {
+      pedestalRipple.classList.remove("is-rippling");
+    }, 900);
   }
 
-  // Initialize angle state on load.
-  setAngle("front", { spring: false });
-
-  // Angle preset buttons (#angle-front, #angle-left, #angle-right, #angle-back).
-  angleButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const target = btn.dataset.setAngle;
-      if (!target) return;
-      const oldIdx = ANGLE_ORDER.indexOf(currentAngle);
-      const newIdx = ANGLE_ORDER.indexOf(target);
-      const diff = (newIdx - oldIdx + 4) % 4;
-      const direction = diff === 3 ? -1 : 1;
-      setAngle(target, { direction, stopSpin: true });
-    });
-  });
-
-  // Auto-spin toggle (#angle-spin).
-  if (angleSpinBtn) {
-    angleSpinBtn.addEventListener("click", () => {
-      if (spinTimer !== null) {
-        stopAutoSpin();
-      } else {
-        startAutoSpin();
-      }
-    });
-  }
-
-  // Pause auto-spin cleanly when the browser tab is hidden.
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && spinTimer !== null) {
-      stopAutoSpin();
+  function triggerTapHop() {
+    if (!prefersReducedMotion()) {
+      hopVel = -140;
     }
-  });
-
-  // Pointer drag / touch swipe horizontally on #idol-stage.
-  if (idolStage) {
-    let pointerId = null;
-    let startX = 0;
-    let startY = 0;
-    let lastStepX = 0;
-    let isDragging = false;
-    let gestureDecided = false;
-
-    const endDrag = (event) => {
-      if (pointerId === null) return;
-      if (event && event.pointerId !== undefined && event.pointerId !== pointerId) {
-        return;
-      }
-
-      if (idolStage.hasPointerCapture && pointerId !== null) {
-        try {
-          if (idolStage.hasPointerCapture(pointerId)) {
-            idolStage.releasePointerCapture(pointerId);
-          }
-        } catch {
-          // Ignore release errors.
-        }
-      }
-
-      pointerId = null;
-      isDragging = false;
-      gestureDecided = false;
-      idolStage.classList.remove("is-dragging");
-
-      if (idolRig) {
-        idolRig.style.setProperty("--tilt-y", "0deg");
-      }
-    };
-
-    idolStage.addEventListener("pointerdown", (event) => {
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-
-      pointerId = event.pointerId;
-      startX = event.clientX;
-      startY = event.clientY;
-      lastStepX = event.clientX;
-      isDragging = false;
-      gestureDecided = false;
-
-      if (event.pointerType === "mouse") {
-        // Mouse users intend to drag immediately.
-        gestureDecided = true;
-        isDragging = true;
-        idolStage.classList.add("is-dragging");
-        stopAutoSpin();
-        try {
-          idolStage.setPointerCapture(event.pointerId);
-        } catch {
-          // Ignore capture errors on unsupported browsers.
-        }
-      }
-    });
-
-    idolStage.addEventListener("pointermove", (event) => {
-      if (pointerId === null || event.pointerId !== pointerId) return;
-
-      const totalDx = event.clientX - startX;
-      const totalDy = event.clientY - startY;
-
-      if (!gestureDecided) {
-        if (Math.abs(totalDx) < 6 && Math.abs(totalDy) < 6) return;
-        gestureDecided = true;
-
-        // If the gesture is primarily vertical, let the page scroll normally.
-        if (Math.abs(totalDy) > Math.abs(totalDx)) {
-          endDrag(event);
-          return;
-        }
-
-        isDragging = true;
-        idolStage.classList.add("is-dragging");
-        stopAutoSpin();
-        try {
-          idolStage.setPointerCapture(event.pointerId);
-        } catch {
-          // Ignore capture errors.
-        }
-      }
-
-      if (!isDragging) return;
-
-      const stepDelta = event.clientX - lastStepX;
-
-      if (idolRig && !prefersReducedMotion()) {
-        const clampedTilt = Math.max(-12, Math.min(12, stepDelta * 0.22));
-        idolRig.style.setProperty("--tilt-y", `${clampedTilt.toFixed(2)}deg`);
-      }
-
-      if (Math.abs(stepDelta) >= DRAG_STEP_PX) {
-        const steps = Math.trunc(stepDelta / DRAG_STEP_PX);
-        // Dragging left turns the turntable forward (front -> right -> back -> left).
-        stepAngle(steps < 0 ? 1 : -1, { stopSpin: true });
-        lastStepX += steps * DRAG_STEP_PX;
-      }
-    });
-
-    idolStage.addEventListener("pointerup", endDrag);
-    idolStage.addEventListener("pointercancel", endDrag);
-
-    // Keyboard rotation when #idol-stage is focused.
-    idolStage.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        stepAngle(1, { stopSpin: true });
-      } else if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        stepAngle(-1, { stopSpin: true });
-      }
-    });
+    triggerPedestalRipple();
   }
 
-  // Jump-to-angle links/buttons from project cards (e.g. [data-jump-angle="back"]).
-  jumpAngleButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const targetAngle = btn.dataset.jumpAngle;
-      if (!targetAngle) return;
-
-      if (stageSection) {
-        stageSection.scrollIntoView({
-          behavior: prefersReducedMotion() ? "auto" : "smooth",
-          block: "start",
-        });
-      }
-
-      setAngle(targetAngle, { stopSpin: true });
-    });
-  });
-
-  // Subtle mouse-move 3D parallax across the desktop hero stage.
-  if (stageSection && stageLayout) {
-    let parallaxRaf = null;
-    let targetPX = 0;
-    let targetPY = 0;
-
-    const commitParallax = () => {
-      parallaxRaf = null;
-      stageLayout.style.setProperty("--parallax-x", targetPX.toFixed(3));
-      stageLayout.style.setProperty("--parallax-y", targetPY.toFixed(3));
-      if (idolRig && !prefersReducedMotion()) {
-        idolRig.style.setProperty(
-          "--tilt-x",
-          `${(-targetPY * 4.5).toFixed(2)}deg`
-        );
-      }
-    };
-
-    const scheduleParallax = (px, py) => {
-      targetPX = px;
-      targetPY = py;
-      if (parallaxRaf === null) {
-        parallaxRaf = window.requestAnimationFrame(commitParallax);
-      }
-    };
-
-    stageSection.addEventListener(
-      "pointermove",
-      (event) => {
-        if (event.pointerType !== "mouse" || prefersReducedMotion()) return;
-        const rect = stageSection.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) return;
-
-        const normX = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-        const normY = ((event.clientY - rect.top) / rect.height) * 2 - 1;
-        scheduleParallax(
-          Math.max(-1, Math.min(1, normX)),
-          Math.max(-1, Math.min(1, normY))
-        );
-      },
-      { passive: true }
-    );
-
-    stageSection.addEventListener("pointerleave", () => {
-      scheduleParallax(0, 0);
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     7. Ambient Studio Dust Motes Canvas (#stage-particles)
-     Lightweight DPR-aware canvas (~28 motes), pauses when hidden/offscreen,
-     and skips rendering completely under prefers-reduced-motion.
-     ------------------------------------------------------------------------ */
-  const particlesCanvas = document.getElementById("stage-particles");
-  let particlesRaf = null;
-  let stageInView = true;
-  let dustMotes = [];
-  let canvasWidth = 0;
-  let canvasHeight = 0;
-
-  function createDustMote(width, height) {
+  /* --- Particles helpers --- */
+  function createDustMote(w, h) {
     return {
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 0.9 + Math.random() * 1.9,
-      vx: (Math.random() - 0.5) * 0.22,
-      vy: -0.08 - Math.random() * 0.2,
-      alpha: 0.14 + Math.random() * 0.3,
-      isAccent: Math.random() < 0.38,
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: 0.8 + Math.random() * 1.9,
+      vx: (Math.random() - 0.5) * 0.24,
+      vy: -0.08 - Math.random() * 0.22,
+      ox: 0,
+      oy: 0,
+      alpha: 0.14 + Math.random() * 0.28,
+      isAccent: Math.random() < 0.36,
       phase: Math.random() * Math.PI * 2,
       twinkleSpeed: 0.008 + Math.random() * 0.012,
     };
@@ -669,8 +536,7 @@
     }
 
     if (dustMotes.length === 0) {
-      const moteCount = 28;
-      dustMotes = Array.from({ length: moteCount }, () =>
+      dustMotes = Array.from({ length: PARTICLE_COUNT }, () =>
         createDustMote(canvasWidth, canvasHeight)
       );
     } else {
@@ -681,105 +547,641 @@
     }
   }
 
-  function stopParticlesLoop() {
-    if (particlesRaf !== null) {
-      window.cancelAnimationFrame(particlesRaf);
-      particlesRaf = null;
-    }
-  }
-
-  function renderParticlesFrame() {
-    particlesRaf = null;
-    if (!particlesCanvas || prefersReducedMotion() || document.hidden || !stageInView) {
-      return;
-    }
-
+  function renderParticles(dtFrames) {
+    if (!particlesCanvas || prefersReducedMotion()) return;
     const ctx = particlesCanvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx || canvasWidth <= 0 || canvasHeight <= 0) return;
 
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-    const accentPalette = ACCENT_RGB[state.accent] || ACCENT_RGB.crimson;
-    const accentRgb = accentPalette[state.theme] || accentPalette.dark;
-    const neutralRgb = state.theme === "dark" ? "242, 238, 230" : "42, 48, 60";
+    const palette = ACCENT_RGB[state.accent] || ACCENT_RGB.crimson;
+    const accentRgb = palette[state.theme] || palette.dark;
+    const neutralRgb = state.theme === "dark" ? "244, 239, 230" : "24, 28, 38";
+    const damp = Math.pow(0.92, dtFrames);
 
-    dustMotes.forEach((m) => {
-      m.x += m.vx;
-      m.y += m.vy;
-      m.phase += m.twinkleSpeed;
+    for (let i = 0; i < dustMotes.length; i += 1) {
+      const m = dustMotes[i];
 
-      if (m.y < -8) {
-        m.y = canvasHeight + 8;
+      // Subtle interactive swirl/repulsion near finger or cursor
+      if (pointerStageX !== null && pointerStageY !== null) {
+        const dx = m.x - pointerStageX;
+        const dy = m.y - pointerStageY;
+        const distSq = dx * dx + dy * dy;
+        const radius = 120;
+        if (distSq > 4 && distSq < radius * radius) {
+          const dist = Math.sqrt(distSq);
+          const push = (1 - dist / radius) * 0.45 * dtFrames;
+          // Push slightly outward with a gentle tangential swirl
+          m.ox += (dx / dist) * push - (dy / dist) * push * 0.35;
+          m.oy += (dy / dist) * push + (dx / dist) * push * 0.35;
+        }
+      }
+
+      m.ox *= damp;
+      m.oy *= damp;
+
+      m.x += (m.vx + m.ox) * dtFrames;
+      m.y += (m.vy + m.oy) * dtFrames;
+      m.phase += m.twinkleSpeed * dtFrames;
+
+      if (m.y < -10) {
+        m.y = canvasHeight + 10;
         m.x = Math.random() * canvasWidth;
       }
-      if (m.x < -8) m.x = canvasWidth + 8;
-      if (m.x > canvasWidth + 8) m.x = -8;
+      if (m.x < -10) m.x = canvasWidth + 10;
+      if (m.x > canvasWidth + 10) m.x = -10;
 
-      const twinkle = 0.65 + 0.35 * Math.sin(m.phase);
-      const alpha = Math.min(0.45, m.alpha * twinkle);
+      const twinkle = 0.62 + 0.38 * Math.sin(m.phase);
+      const alpha = Math.min(0.44, m.alpha * twinkle);
       const rgb = m.isAccent ? accentRgb : neutralRgb;
 
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
       ctx.fillStyle = `rgba(${rgb}, ${alpha.toFixed(3)})`;
       ctx.fill();
-    });
-
-    particlesRaf = window.requestAnimationFrame(renderParticlesFrame);
-  }
-
-  function startParticlesLoop() {
-    if (!particlesCanvas || prefersReducedMotion() || document.hidden || !stageInView) {
-      return;
-    }
-    if (particlesRaf === null) {
-      particlesRaf = window.requestAnimationFrame(renderParticlesFrame);
     }
   }
 
-  if (particlesCanvas && stageSection) {
-    if (prefersReducedMotion()) {
+  /* --- Unified Physics Tick --- */
+  function applyReducedMotionStaticFrame() {
+    if (idolRig) {
+      idolRig.style.setProperty("--rig-x", "0px");
+      idolRig.style.setProperty("--rig-y", "0px");
+      idolRig.style.setProperty("--rig-scale-x", "1");
+      idolRig.style.setProperty("--rig-scale-y", "1");
+      idolRig.style.setProperty("--rig-rot-x", "0deg");
+      idolRig.style.setProperty("--rig-rot-y", "0deg");
+      idolRig.style.setProperty("--rig-rot-z", "0deg");
+    }
+    if (idolShadow) {
+      idolShadow.style.setProperty("--shadow-x", "0px");
+      idolShadow.style.setProperty("--shadow-scale", "1");
+      idolShadow.style.setProperty("--shadow-opacity", "0.62");
+    }
+    if (floatIdentity) {
+      floatIdentity.style.setProperty("--float-x", "0px");
+      floatIdentity.style.setProperty("--float-y", "0px");
+      floatIdentity.style.setProperty("--float-bob-y", "0px");
+    }
+    if (floatDetails) {
+      floatDetails.style.setProperty("--float-x", "0px");
+      floatDetails.style.setProperty("--float-y", "0px");
+      floatDetails.style.setProperty("--float-bob-y", "0px");
+    }
+    if (particlesCanvas) {
       const ctx = particlesCanvas.getContext("2d");
       if (ctx) ctx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
-    } else {
-      resizeParticlesCanvas();
-      startParticlesLoop();
+    }
+    syncAngleUI(true);
+  }
 
-      let resizeTimer = null;
-      window.addEventListener(
-        "resize",
-        () => {
-          window.clearTimeout(resizeTimer);
-          resizeTimer = window.setTimeout(resizeParticlesCanvas, 120);
-        },
-        { passive: true }
-      );
+  function tick(timestamp) {
+    mainRaf = null;
+    if (document.hidden || !stageInView || prefersReducedMotion()) {
+      return;
+    }
 
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden) {
-          stopParticlesLoop();
+    if (!lastTimestamp) lastTimestamp = timestamp;
+    const dtSec = Math.min(0.05, Math.max(0.001, (timestamp - lastTimestamp) / 1000));
+    const dtFrames = dtSec * 60;
+    lastTimestamp = timestamp;
+    simTime += dtSec;
+
+    // 1. Continuous 360° yaw update (auto-spin, shortest-arc target, or inertia)
+    if (!isDragging) {
+      if (isSpinning) {
+        yaw = wrapDeg(yaw + SPIN_DEG_PER_SEC * dtSec);
+      } else if (targetYaw !== null) {
+        const diff = shortestDeltaDeg(yaw, targetYaw);
+        if (Math.abs(diff) < 0.25) {
+          yaw = wrapDeg(targetYaw);
+          targetYaw = null;
         } else {
-          startParticlesLoop();
+          const ease = 1 - Math.pow(0.84, dtFrames);
+          yaw = wrapDeg(yaw + diff * ease);
         }
-      });
-
-      if ("IntersectionObserver" in window) {
-        const stageObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              stageInView = entry.isIntersecting;
-              if (stageInView) {
-                startParticlesLoop();
-              } else {
-                stopParticlesLoop();
-              }
-            });
-          },
-          { threshold: 0.05 }
-        );
-        stageObserver.observe(stageSection);
+      } else if (Math.abs(yawVel) > 0.02) {
+        yaw = wrapDeg(yaw + yawVel * dtFrames);
+        yawVel *= Math.pow(0.93, dtFrames);
+      } else {
+        yawVel = 0;
       }
     }
+
+    syncAngleUI(false);
+
+    // 2. Spring-smooth drag offset, parallax, light & gyro
+    const dragSmooth = isDragging
+      ? 1 - Math.pow(0.55, dtFrames)
+      : 1 - Math.pow(0.84, dtFrames);
+    dragX = lerp(dragX, isDragging ? dragTargetX : 0, dragSmooth);
+    dragY = lerp(dragY, isDragging ? dragTargetY : 0, dragSmooth);
+
+    const pSmooth = 1 - Math.pow(0.88, dtFrames);
+    parallaxX = lerp(parallaxX, parallaxTargetX, pSmooth);
+    parallaxY = lerp(parallaxY, parallaxTargetY, pSmooth);
+    lightX = lerp(lightX, lightTargetX, pSmooth);
+    lightY = lerp(lightY, lightTargetY, pSmooth);
+    gyroRotX = lerp(gyroRotX, gyroActive ? gyroTargetRotX : 0, pSmooth);
+    gyroRotY = lerp(gyroRotY, gyroActive ? gyroTargetRotY : 0, pSmooth);
+
+    // 3. Tap hop damped harmonic spring (pop up then cushion softly down)
+    const springK = 140;
+    const springC = 14;
+    const hopAcc = -springK * hopY - springC * hopVel;
+    hopVel += hopAcc * dtSec;
+    hopY += hopVel * dtSec;
+    if (Math.abs(hopY) < 0.05 && Math.abs(hopVel) < 0.4) {
+      hopY = 0;
+      hopVel = 0;
+    }
+
+    // 4. Continuous living idle motion (float, breathing, gentle sway)
+    const idleFloatY = Math.sin(simTime * 1.45) * 6;
+    const breathWave = Math.sin(simTime * 1.45 - 0.5);
+    const scaleY = 1 + breathWave * 0.011;
+    const scaleX = 1 - breathWave * 0.004;
+    const idleRotZ = Math.sin(simTime * 0.9) * 1.4;
+    const idleRotY = Math.sin(simTime * 0.65) * 3.5;
+
+    const rigX = dragX + parallaxX * 7;
+    const rigY = idleFloatY + dragY + hopY + parallaxY * 4;
+    const rotX = clamp(-dragY * 0.32 - parallaxY * 4.2 + gyroRotX, -14, 14);
+    const rotY = clamp(
+      idleRotY + dragX * 0.25 + yawVel * 0.9 + parallaxX * 6 + gyroRotY,
+      -18,
+      18
+    );
+    const rotZ = clamp(idleRotZ + dragX * 0.08 + yawVel * 0.2 + gyroRotY * 0.14, -9, 9);
+
+    if (idolRig) {
+      idolRig.style.setProperty("--rig-x", `${rigX.toFixed(2)}px`);
+      idolRig.style.setProperty("--rig-y", `${rigY.toFixed(2)}px`);
+      idolRig.style.setProperty("--rig-scale-x", scaleX.toFixed(4));
+      idolRig.style.setProperty("--rig-scale-y", scaleY.toFixed(4));
+      idolRig.style.setProperty("--rig-rot-x", `${rotX.toFixed(2)}deg`);
+      idolRig.style.setProperty("--rig-rot-y", `${rotY.toFixed(2)}deg`);
+      idolRig.style.setProperty("--rig-rot-z", `${rotZ.toFixed(2)}deg`);
+    }
+
+    // 5. Real-time ground shadow sync (inverse to float height & following X)
+    if (idolShadow) {
+      const liftNorm = clamp(-rigY / 28, -0.5, 1.3);
+      const shadowScale = clamp(1 - liftNorm * 0.14, 0.72, 1.12);
+      const shadowOpacity = clamp(0.66 - liftNorm * 0.22, 0.24, 0.82);
+      idolShadow.style.setProperty("--shadow-x", `${(rigX * 0.68).toFixed(2)}px`);
+      idolShadow.style.setProperty("--shadow-scale", shadowScale.toFixed(3));
+      idolShadow.style.setProperty("--shadow-opacity", shadowOpacity.toFixed(3));
+    }
+
+    // 6. Dynamic key-light follow on halo, sheen & stage-layout
+    const lxStr = `${lightX.toFixed(1)}%`;
+    const lyStr = `${lightY.toFixed(1)}%`;
+    if (stageLayout) {
+      stageLayout.style.setProperty("--light-x", lxStr);
+      stageLayout.style.setProperty("--light-y", lyStr);
+      stageLayout.style.setProperty("--parallax-x", parallaxX.toFixed(3));
+      stageLayout.style.setProperty("--parallax-y", parallaxY.toFixed(3));
+    }
+    if (stageHalo) {
+      stageHalo.style.setProperty("--light-x", lxStr);
+      stageHalo.style.setProperty("--light-y", lyStr);
+    }
+    if (idolSheen) {
+      idolSheen.style.setProperty("--light-x", lxStr);
+      idolSheen.style.setProperty("--light-y", lyStr);
+    }
+
+    // 7. Opposite-phase floating side panels (Name left, Details right)
+    const bobLeft = Math.sin(simTime * 1.15 + 0.6) * 5;
+    const bobRight = Math.sin(simTime * 1.15 + 3.2) * 6;
+    const panelGyroX = gyroRotY * 0.45;
+    const panelGyroY = gyroRotX * 0.35;
+
+    if (floatIdentity) {
+      floatIdentity.style.setProperty(
+        "--float-x",
+        `${(parallaxX * -10 - panelGyroX).toFixed(2)}px`
+      );
+      floatIdentity.style.setProperty(
+        "--float-y",
+        `${(parallaxY * -6 - panelGyroY).toFixed(2)}px`
+      );
+      floatIdentity.style.setProperty("--float-bob-y", `${bobLeft.toFixed(2)}px`);
+    }
+    if (floatDetails) {
+      floatDetails.style.setProperty(
+        "--float-x",
+        `${(parallaxX * 12 + panelGyroX).toFixed(2)}px`
+      );
+      floatDetails.style.setProperty(
+        "--float-y",
+        `${(parallaxY * 8 + panelGyroY).toFixed(2)}px`
+      );
+      floatDetails.style.setProperty("--float-bob-y", `${bobRight.toFixed(2)}px`);
+    }
+
+    // 8. Interactive studio dust motes
+    renderParticles(dtFrames);
+
+    mainRaf = window.requestAnimationFrame(tick);
+  }
+
+  function startLoop() {
+    if (prefersReducedMotion()) {
+      applyReducedMotionStaticFrame();
+      return;
+    }
+    if (document.hidden || !stageInView || mainRaf !== null) return;
+    lastTimestamp = 0;
+    mainRaf = window.requestAnimationFrame(tick);
+  }
+
+  function stopLoop() {
+    if (mainRaf !== null) {
+      window.cancelAnimationFrame(mainRaf);
+      mainRaf = null;
+    }
+  }
+
+  // Initialize angle & start living loop
+  syncAngleUI(true);
+  if (particlesCanvas && stageSection) {
+    resizeParticlesCanvas();
+    let resizeTimer = null;
+    window.addEventListener(
+      "resize",
+      () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(resizeParticlesCanvas, 120);
+      },
+      { passive: true }
+    );
+  }
+  startLoop();
+
+  if (reducedMotionQuery && reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener("change", () => {
+      if (prefersReducedMotion()) {
+        stopLoop();
+        applyReducedMotionStaticFrame();
+      } else {
+        resizeParticlesCanvas();
+        startLoop();
+      }
+    });
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      stopLoop();
+      if (isSpinning) setSpinning(false);
+    } else {
+      startLoop();
+    }
+  });
+
+  if (stageSection && "IntersectionObserver" in window) {
+    const stageObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          stageInView = entry.isIntersecting;
+          if (stageInView) {
+            startLoop();
+          } else {
+            stopLoop();
+          }
+        });
+      },
+      { threshold: 0.04 }
+    );
+    stageObserver.observe(stageSection);
+  }
+
+  /* --- Pointer Drag / Touch Finger Tracking / Tap Ripple --- */
+  if (idolStage) {
+    let activePointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let startTime = 0;
+    let lastX = 0;
+    let lastMoveTime = 0;
+    let smoothVx = 0; // px per ms
+    let gestureDecided = false;
+
+    const setDraggingClasses = (active) => {
+      idolStage.classList.toggle("is-dragging", active);
+      if (idolFigure) idolFigure.classList.toggle("is-dragging", active);
+    };
+
+    const updatePointerStagePos = (clientX, clientY) => {
+      if (!stageSection) return;
+      const rect = stageSection.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const rx = clientX - rect.left;
+      const ry = clientY - rect.top;
+      pointerStageX = rx;
+      pointerStageY = ry;
+      lightTargetX = clamp((rx / rect.width) * 100, 8, 92);
+      lightTargetY = clamp((ry / rect.height) * 100, 8, 86);
+    };
+
+    const beginDrag = (pointerId) => {
+      gestureDecided = true;
+      isDragging = true;
+      targetYaw = null;
+      yawVel = 0;
+      setSpinning(false);
+      setDraggingClasses(true);
+      try {
+        idolStage.setPointerCapture(pointerId);
+      } catch {
+        // Ignore capture errors.
+      }
+    };
+
+    const finishPointer = (event) => {
+      if (activePointerId === null) return;
+      if (event && event.pointerId !== undefined && event.pointerId !== activePointerId) {
+        return;
+      }
+
+      const endX = event && typeof event.clientX === "number" ? event.clientX : lastX;
+      const endY = event && typeof event.clientY === "number" ? event.clientY : startY;
+      const totalDist = Math.hypot(endX - startX, endY - startY);
+      const elapsed = performance.now() - startTime;
+      const wasTap = totalDist < 7 && elapsed < 280;
+
+      if (idolStage.hasPointerCapture && activePointerId !== null) {
+        try {
+          if (idolStage.hasPointerCapture(activePointerId)) {
+            idolStage.releasePointerCapture(activePointerId);
+          }
+        } catch {
+          // Ignore release errors.
+        }
+      }
+
+      if (isDragging && !wasTap && !prefersReducedMotion()) {
+        // Convert recent horizontal finger speed into smooth inertia spin.
+        const dtSinceMove = performance.now() - lastMoveTime;
+        const freshVelocity = dtSinceMove < 120 ? smoothVx : 0;
+        const degPerFrame = -freshVelocity * 16.67 * 0.85;
+        yawVel = clamp(degPerFrame, -16, 16);
+      }
+
+      activePointerId = null;
+      isDragging = false;
+      gestureDecided = false;
+      dragTargetX = 0;
+      dragTargetY = 0;
+      smoothVx = 0;
+      setDraggingClasses(false);
+
+      if (wasTap) {
+        triggerTapHop();
+      }
+    };
+
+    idolStage.addEventListener("pointerdown", (event) => {
+      if (event.pointerType === "mouse" && event.button !== 0) return;
+
+      activePointerId = event.pointerId;
+      startX = event.clientX;
+      startY = event.clientY;
+      lastX = event.clientX;
+      startTime = performance.now();
+      lastMoveTime = startTime;
+      smoothVx = 0;
+      isDragging = false;
+      gestureDecided = false;
+
+      updatePointerStagePos(event.clientX, event.clientY);
+
+      const touchedFigure =
+        idolFigure &&
+        event.target instanceof Node &&
+        idolFigure.contains(event.target);
+
+      // Direct finger touch on character OR any mouse click engages 1:1 drag right away.
+      if (event.pointerType === "mouse" || touchedFigure) {
+        beginDrag(event.pointerId);
+      }
+    });
+
+    idolStage.addEventListener("pointermove", (event) => {
+      if (activePointerId === null || event.pointerId !== activePointerId) return;
+
+      const totalDx = event.clientX - startX;
+      const totalDy = event.clientY - startY;
+
+      if (!gestureDecided) {
+        if (Math.abs(totalDx) < 5 && Math.abs(totalDy) < 5) return;
+        if (Math.abs(totalDy) > Math.abs(totalDx)) {
+          // Vertical scroll gesture outside the figure -> yield to browser scroll.
+          activePointerId = null;
+          isDragging = false;
+          gestureDecided = false;
+          return;
+        }
+        beginDrag(event.pointerId);
+      }
+
+      if (!isDragging) return;
+
+      const now = performance.now();
+      const dtMs = Math.max(1, now - lastMoveTime);
+      const stepDx = event.clientX - lastX;
+      lastX = event.clientX;
+      lastMoveTime = now;
+
+      const instantVx = stepDx / dtMs;
+      smoothVx = lerp(smoothVx, instantVx, 0.45);
+
+      // 1:1 clamped displacement so the character physically moves with your finger.
+      dragTargetX = clamp(totalDx * 0.42, -38, 38);
+      dragTargetY = clamp(totalDy * 0.34, -24, 24);
+
+      // Continuous 360° turntable spin (~0.85° per px dragged).
+      yaw = wrapDeg(yaw - stepDx * 0.85);
+      syncAngleUI(false);
+      updatePointerStagePos(event.clientX, event.clientY);
+    });
+
+    idolStage.addEventListener("pointerup", finishPointer);
+    idolStage.addEventListener("pointercancel", finishPointer);
+
+    // Keyboard rotation on focused #idol-stage.
+    idolStage.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        stepAngle(1);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        stepAngle(-1);
+      } else if (event.key === " " || event.key === "Enter") {
+        event.preventDefault();
+        triggerTapHop();
+      }
+    });
+  }
+
+  // Stage-wide desktop mouse parallax & particle cursor awareness.
+  if (stageSection) {
+    stageSection.addEventListener(
+      "pointermove",
+      (event) => {
+        const rect = stageSection.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+
+        const rx = event.clientX - rect.left;
+        const ry = event.clientY - rect.top;
+        pointerStageX = rx;
+        pointerStageY = ry;
+
+        if (event.pointerType === "mouse") {
+          const normX = (rx / rect.width) * 2 - 1;
+          const normY = (ry / rect.height) * 2 - 1;
+          parallaxTargetX = clamp(normX, -1, 1);
+          parallaxTargetY = clamp(normY, -1, 1);
+          lightTargetX = clamp((rx / rect.width) * 100, 10, 90);
+          lightTargetY = clamp((ry / rect.height) * 100, 10, 84);
+        }
+      },
+      { passive: true }
+    );
+
+    stageSection.addEventListener("pointerleave", () => {
+      parallaxTargetX = 0;
+      parallaxTargetY = 0;
+      lightTargetX = 50;
+      lightTargetY = 44;
+      pointerStageX = null;
+      pointerStageY = null;
+    });
+  }
+
+  // Angle preset buttons (#angle-front, #angle-side, #angle-back)
+  angleButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.setAngle;
+      if (target) easeToAngle(target, { stopSpin: true });
+    });
+  });
+
+  // Auto-spin button (#angle-spin)
+  if (angleSpinBtn) {
+    angleSpinBtn.addEventListener("click", () => {
+      setSpinning(!isSpinning);
+    });
+  }
+
+  // Jump-to-angle links/buttons ([data-jump-angle="back"])
+  jumpAngleButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.jumpAngle;
+      if (!target) return;
+      if (stageSection) {
+        stageSection.scrollIntoView({
+          behavior: prefersReducedMotion() ? "auto" : "smooth",
+          block: "start",
+        });
+      }
+      easeToAngle(target, { stopSpin: true });
+    });
+  });
+
+  /* --- Optional Phone Gyroscope Tilt (#motion-toggle) --- */
+  function updateMotionButtonUI(active) {
+    if (!motionToggleBtn) return;
+    motionToggleBtn.setAttribute("aria-pressed", String(active));
+    motionToggleBtn.classList.toggle("is-active", active);
+  }
+
+  function handleDeviceOrientation(event) {
+    if (event.gamma === null && event.beta === null) return;
+    gyroSensorConfirmed = true;
+    window.clearTimeout(gyroCheckTimer);
+    gyroCheckTimer = null;
+
+    const gamma = clamp(event.gamma || 0, -35, 35);
+    const betaOffset = clamp((event.beta || 45) - 45, -30, 30);
+    gyroTargetRotY = gamma * 0.42;
+    gyroTargetRotX = -betaOffset * 0.32;
+  }
+
+  function disableGyro({ showFallbackToast = false } = {}) {
+    gyroActive = false;
+    gyroSensorConfirmed = false;
+    gyroTargetRotX = 0;
+    gyroTargetRotY = 0;
+    window.clearTimeout(gyroCheckTimer);
+    gyroCheckTimer = null;
+    window.removeEventListener("deviceorientation", handleDeviceOrientation);
+    updateMotionButtonUI(false);
+    if (showFallbackToast) {
+      showToast(
+        "Tilt sensor not available on this device — drag with your finger instead."
+      );
+    }
+  }
+
+  function enableGyroListener() {
+    gyroActive = true;
+    gyroSensorConfirmed = false;
+    updateMotionButtonUI(true);
+    window.addEventListener("deviceorientation", handleDeviceOrientation, {
+      passive: true,
+    });
+
+    // Desktop browsers often expose DeviceOrientationEvent without a real sensor.
+    window.clearTimeout(gyroCheckTimer);
+    gyroCheckTimer = window.setTimeout(() => {
+      if (gyroActive && !gyroSensorConfirmed) {
+        disableGyro({ showFallbackToast: true });
+      }
+    }, 900);
+  }
+
+  if (motionToggleBtn) {
+    motionToggleBtn.addEventListener("click", async () => {
+      if (gyroActive) {
+        disableGyro();
+        showToast("Tilt motion paused.");
+        return;
+      }
+
+      if (typeof window.DeviceOrientationEvent === "undefined") {
+        showToast(
+          "Tilt sensor not available on this device — drag with your finger instead."
+        );
+        return;
+      }
+
+      if (
+        typeof window.DeviceOrientationEvent.requestPermission === "function"
+      ) {
+        try {
+          const result =
+            await window.DeviceOrientationEvent.requestPermission();
+          if (result === "granted") {
+            enableGyroListener();
+            showToast("Tilt motion enabled — gently tilt your phone.");
+          } else {
+            showToast(
+              "Tilt sensor not available on this device — drag with your finger instead."
+            );
+          }
+        } catch {
+          showToast(
+            "Tilt sensor not available on this device — drag with your finger instead."
+          );
+        }
+        return;
+      }
+
+      enableGyroListener();
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -787,8 +1189,7 @@
      ------------------------------------------------------------------------ */
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener("click", () => {
-      const nextTheme = state.theme === "dark" ? "light" : "dark";
-      applyTheme(nextTheme);
+      applyTheme(state.theme === "dark" ? "light" : "dark");
       updateLivePreview();
       savePrefs(state);
     });
@@ -830,22 +1231,20 @@
   if (resetSiteBtn) {
     resetSiteBtn.addEventListener("click", () => {
       Object.assign(state, DEFAULTS);
-
       applyTheme(DEFAULTS.theme);
       applyAccent(DEFAULTS.accent);
       applyOwnerDetails();
       syncCustomizerInputs();
       updateLivePreview();
-      setAngle("front", { stopSpin: true });
+      easeToAngle("front", { stopSpin: true });
+      disableGyro();
       clearPrefs();
-
       showToast("Reset to defaults.");
     });
   }
 
   /* ------------------------------------------------------------------------
-     8. Project Filter Tabs (.filter-btn, .project-card)
-     Supports click and ArrowLeft / ArrowRight / Home / End keyboard nav.
+     6. Project Filter Tabs (.filter-btn, .project-card)
      ------------------------------------------------------------------------ */
   const filterTabs = Array.from(document.querySelectorAll(".filter-btn"));
   const projectCards = Array.from(document.querySelectorAll(".project-card"));
@@ -862,13 +1261,10 @@
 
     projectCards.forEach((card) => {
       const category = card.dataset.category || "";
-      const matches = selectedFilter === "all" || category === selectedFilter;
-      card.hidden = !matches;
+      card.hidden = selectedFilter !== "all" && category !== selectedFilter;
     });
 
-    if (moveFocus) {
-      targetTab.focus();
-    }
+    if (moveFocus) targetTab.focus();
   }
 
   if (filterTabs.length > 0) {
@@ -882,13 +1278,10 @@
     });
 
     filterTabs.forEach((tab, index) => {
-      tab.addEventListener("click", () => {
-        activateFilterTab(tab);
-      });
+      tab.addEventListener("click", () => activateFilterTab(tab));
 
       tab.addEventListener("keydown", (event) => {
         let nextIndex = null;
-
         if (event.key === "ArrowRight") {
           nextIndex = (index + 1) % filterTabs.length;
         } else if (event.key === "ArrowLeft") {
@@ -898,7 +1291,6 @@
         } else if (event.key === "End") {
           nextIndex = filterTabs.length - 1;
         }
-
         if (nextIndex !== null) {
           event.preventDefault();
           activateFilterTab(filterTabs[nextIndex], { moveFocus: true });
@@ -908,7 +1300,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     9. Mobile Navigation (#nav-toggle, #site-nav) & Sticky Header
+     7. Mobile Navigation (#nav-toggle, #site-nav) & Sticky Header
      ------------------------------------------------------------------------ */
   const siteHeader = document.getElementById("site-header");
   const navToggle = document.getElementById("nav-toggle");
@@ -926,18 +1318,14 @@
     });
 
     siteNav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => {
-        setNavOpen(false);
-      });
+      link.addEventListener("click", () => setNavOpen(false));
     });
 
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && siteNav.classList.contains("is-open")) {
-        const focusWasInsideNav = siteNav.contains(document.activeElement);
+        const focusWasInside = siteNav.contains(document.activeElement);
         setNavOpen(false);
-        if (focusWasInsideNav) {
-          navToggle.focus();
-        }
+        if (focusWasInside) navToggle.focus();
       }
     });
   }
@@ -951,7 +1339,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     10. Scroll Reveal (.reveal)
+     8. Scroll Reveal (.reveal)
      ------------------------------------------------------------------------ */
   const revealEls = document.querySelectorAll(".reveal");
 
@@ -979,7 +1367,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     11. Copy Email Button (#copy-email)
+     9. Copy Email Button (#copy-email)
      ------------------------------------------------------------------------ */
   const copyEmailBtn = document.getElementById("copy-email");
 
@@ -1030,7 +1418,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     12. Contact Form Validation (#contact-form)
+     10. Contact Form Validation (#contact-form)
      ------------------------------------------------------------------------ */
   const contactForm = document.getElementById("contact-form");
   const contactName = document.getElementById("contact-name");
@@ -1153,7 +1541,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     13. Dynamic Footer Year (#footer-year)
+     11. Dynamic Footer Year (#footer-year)
      ------------------------------------------------------------------------ */
   const footerYearEl = document.getElementById("footer-year");
   if (footerYearEl) {
