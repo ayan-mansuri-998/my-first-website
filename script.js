@@ -1,8 +1,9 @@
 /* ==========================================================================
    AYAN MANSURI — Clean Single-Page Idol Card (script.js)
-   Phase 7: Locked-60fps traveling liquid water-wave name, living top-center
+   Phase 8: Locked-60fps traveling liquid water-wave name, living top-center
    3D avatar with direct 8-angle 360° finger rotation & inertia spin (zero
-   UI clutter), synced shadows, tap ripple, and subtle ambient dust motes.
+   rotator clutter), Akram's Genius Academy showcase reveal, scroll progress,
+   skill bars, quick-jump dock, and one-tap copy phone toast.
    Zero dependencies, pure ES6 IIFE, strict mode, all DOM queries guarded.
    ========================================================================== */
 
@@ -10,8 +11,10 @@
   "use strict";
 
   /* ------------------------------------------------------------------------
-     1. Helpers & Motion Preference
+     1. Progressive Enhancement, Helpers & Motion Preference
      ------------------------------------------------------------------------ */
+  document.documentElement.classList.add("js-enabled");
+
   const reducedMotionQuery = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : null;
@@ -726,4 +729,267 @@
   }
 
   startLoop();
+
+  /* ------------------------------------------------------------------------
+     10. Progressive Reveal & Animated Skill Bars (.reveal, .skills-section)
+     ------------------------------------------------------------------------ */
+  const revealEls = Array.from(document.querySelectorAll(".reveal"));
+  const skillsSection = document.querySelector(".skills-section");
+
+  function fillSkillBars(container) {
+    if (!container) return;
+    container.querySelectorAll(".skill-item[data-level]").forEach((item) => {
+      const fill = item.querySelector(".skill-fill");
+      if (!fill) return;
+      const raw = Number(item.dataset.level);
+      const level = Number.isFinite(raw) ? clamp(raw, 0, 100) : 0;
+      fill.style.transform = `scaleX(${(level / 100).toFixed(2)})`;
+    });
+  }
+
+  function markRevealed(el) {
+    el.classList.add("is-visible");
+    if (el === skillsSection || el.classList.contains("skills-section")) {
+      fillSkillBars(el);
+    } else if (skillsSection && el.contains(skillsSection)) {
+      fillSkillBars(skillsSection);
+    }
+  }
+
+  if (revealEls.length > 0) {
+    if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
+      revealEls.forEach(markRevealed);
+      fillSkillBars(skillsSection);
+    } else {
+      let pendingReveals = revealEls.slice();
+      const revealObserver = new IntersectionObserver(
+        (entries, obs) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              markRevealed(entry.target);
+              obs.unobserve(entry.target);
+            }
+          });
+          pendingReveals = pendingReveals.filter(
+            (el) => !el.classList.contains("is-visible")
+          );
+        },
+        {
+          threshold: 0.01,
+          rootMargin: "0px 0px 140px 0px",
+        }
+      );
+
+      revealEls.forEach((el) => revealObserver.observe(el));
+
+      const revealVisibleInViewport = () => {
+        if (pendingReveals.length === 0) {
+          window.removeEventListener("scroll", onRevealScroll);
+          window.removeEventListener("resize", onRevealScroll);
+          return;
+        }
+        const limitY = window.innerHeight + 100;
+        for (let i = pendingReveals.length - 1; i >= 0; i -= 1) {
+          const el = pendingReveals[i];
+          if (el.getBoundingClientRect().top < limitY) {
+            markRevealed(el);
+            revealObserver.unobserve(el);
+            pendingReveals.splice(i, 1);
+          }
+        }
+      };
+
+      let revealTicking = false;
+      function onRevealScroll() {
+        if (revealTicking) return;
+        revealTicking = true;
+        window.requestAnimationFrame(() => {
+          revealTicking = false;
+          revealVisibleInViewport();
+        });
+      }
+
+      revealVisibleInViewport();
+      window.addEventListener("scroll", onRevealScroll, { passive: true });
+      window.addEventListener("resize", onRevealScroll, { passive: true });
+    }
+  } else if (skillsSection) {
+    fillSkillBars(skillsSection);
+  }
+
+  /* ------------------------------------------------------------------------
+     11. Scroll Progress Bar (#scroll-progress) & Quick-Jump Dock (#quick-dock)
+     ------------------------------------------------------------------------ */
+  const scrollProgressEl = document.getElementById("scroll-progress");
+  const quickDock = document.getElementById("quick-dock");
+  const dockLinks = quickDock
+    ? Array.from(quickDock.querySelectorAll(".dock-link"))
+    : [];
+
+  const dockTargets = dockLinks
+    .map((link) => {
+      const href = link.getAttribute("href") || "";
+      if (!href.startsWith("#") || href.length < 2) return null;
+      const target = document.getElementById(href.slice(1));
+      return target ? { link, target } : null;
+    })
+    .filter(Boolean);
+
+  let activeDockLink = null;
+  let scrollUiTicking = false;
+
+  function updateScrollUI() {
+    scrollUiTicking = false;
+
+    if (scrollProgressEl) {
+      const docEl = document.documentElement;
+      const maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
+      const ratio = maxScroll > 0 ? clamp(window.scrollY / maxScroll, 0, 1) : 0;
+      setTransform(
+        scrollProgressEl,
+        `scaleX(${ratio.toFixed(4)})`,
+        "scrollProg"
+      );
+    }
+
+    if (dockTargets.length > 0) {
+      const docEl = document.documentElement;
+      const nearBottom =
+        window.scrollY + window.innerHeight >= docEl.scrollHeight - 24;
+      let nextActive = dockTargets[0].link;
+
+      if (nearBottom) {
+        nextActive = dockTargets[dockTargets.length - 1].link;
+      } else {
+        const probeY = window.innerHeight * 0.36;
+        for (let i = 0; i < dockTargets.length; i += 1) {
+          const rect = dockTargets[i].target.getBoundingClientRect();
+          if (rect.top <= probeY) {
+            nextActive = dockTargets[i].link;
+          }
+        }
+      }
+
+      if (nextActive !== activeDockLink) {
+        activeDockLink = nextActive;
+        dockLinks.forEach((link) => {
+          const isCurrent = link === nextActive;
+          link.classList.toggle("is-active", isCurrent);
+          if (isCurrent) {
+            link.setAttribute("aria-current", "location");
+          } else {
+            link.removeAttribute("aria-current");
+          }
+        });
+      }
+    }
+  }
+
+  function scheduleScrollUI() {
+    if (scrollUiTicking) return;
+    scrollUiTicking = true;
+    window.requestAnimationFrame(updateScrollUI);
+  }
+
+  if (scrollProgressEl || dockTargets.length > 0) {
+    updateScrollUI();
+    window.addEventListener("scroll", scheduleScrollUI, { passive: true });
+    window.addEventListener("resize", scheduleScrollUI, { passive: true });
+  }
+
+  dockTargets.forEach(({ link, target }) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      target.scrollIntoView({
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+        block: "start",
+      });
+    });
+  });
+
+  /* ------------------------------------------------------------------------
+     12. One-Tap Copy Phone (#copy-phone) & Mini Toast (#toast)
+     ------------------------------------------------------------------------ */
+  const copyPhoneBtn = document.getElementById("copy-phone");
+  const toastEl = document.getElementById("toast");
+  let toastHideTimer = null;
+  let toastRemoveTimer = null;
+  let copyLabelTimer = null;
+
+  function showToast(message, duration = 2600) {
+    if (!toastEl) return;
+
+    window.clearTimeout(toastHideTimer);
+    window.clearTimeout(toastRemoveTimer);
+
+    toastEl.textContent = message;
+    toastEl.hidden = false;
+
+    window.requestAnimationFrame(() => {
+      toastEl.classList.add("is-visible");
+    });
+
+    toastHideTimer = window.setTimeout(() => {
+      toastEl.classList.remove("is-visible");
+      if (prefersReducedMotion()) {
+        toastEl.hidden = true;
+      } else {
+        toastRemoveTimer = window.setTimeout(() => {
+          toastEl.hidden = true;
+        }, 260);
+      }
+    }, duration);
+  }
+
+  function fallbackCopyText(text) {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.top = "-9999px";
+    textarea.style.left = "-9999px";
+    document.body.appendChild(textarea);
+    textarea.select();
+
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } catch {
+      copied = false;
+    }
+
+    document.body.removeChild(textarea);
+    return copied;
+  }
+
+  if (copyPhoneBtn) {
+    const originalLabel = copyPhoneBtn.textContent || "Copy";
+
+    copyPhoneBtn.addEventListener("click", async () => {
+      const value = copyPhoneBtn.dataset.copy || "9022878043";
+      let copied = false;
+
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(value);
+          copied = true;
+        } catch {
+          copied = fallbackCopyText(value);
+        }
+      } else {
+        copied = fallbackCopyText(value);
+      }
+
+      if (copied) {
+        window.clearTimeout(copyLabelTimer);
+        copyPhoneBtn.textContent = "Copied";
+        copyLabelTimer = window.setTimeout(() => {
+          copyPhoneBtn.textContent = originalLabel;
+        }, 1800);
+        showToast(`Copied ${value}`);
+      } else {
+        showToast(`Couldn't copy — please copy ${value}`);
+      }
+    });
+  }
 })();

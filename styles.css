@@ -179,14 +179,29 @@ a {
    4. Centered Single-Column Page Shell
    -------------------------------------------------------------------------- */
 
+/* Top 2px scroll progress hairline */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 40;
+  transform-origin: left;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, rgba(253, 250, 245, 0.55), #fdfaf5);
+  pointer-events: none;
+  will-change: transform;
+}
+
 .page-shell {
   position: relative;
   z-index: 2;
   width: 100%;
-  max-width: 640px;
+  max-width: 720px;
   min-height: 100svh;
   margin-inline: auto;
-  padding: clamp(1.35rem, 4vw, 2.75rem) 1.15rem 2.25rem;
+  padding: clamp(1.35rem, 4vw, 2.75rem) 1.15rem 5.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -498,6 +513,47 @@ a {
   background-color: var(--card-bg-hover);
 }
 
+.contact-item-split {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.contact-item-split .contact-row {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-inline: -0.45rem 0;
+}
+
+.copy-chip {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0.3rem 0.72rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+.copy-chip:hover,
+.copy-chip:focus-visible {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: var(--card-border-strong);
+}
+
+.copy-chip:active {
+  transform: scale(0.96);
+}
+
 .row-label {
   font-family: var(--font-mono);
   font-size: 0.72rem;
@@ -570,7 +626,378 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   8. Minimal Footer
+   8. Editorial Section Divider & Headings
+   -------------------------------------------------------------------------- */
+
+.section-divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1.6rem 0 1.25rem;
+}
+
+.section-divider::before,
+.section-divider::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  background-color: var(--divider);
+}
+
+.section-divider span {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 1px;
+  background-color: rgba(253, 250, 245, 0.56);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.section-head {
+  width: 100%;
+  margin-bottom: 0.85rem;
+  padding-inline: 0.15rem;
+}
+
+.section-head .card-label {
+  margin-bottom: 0.35rem;
+}
+
+.section-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 5vw, 2.35rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.section-title em {
+  font-style: italic;
+  font-weight: 400;
+}
+
+.section-title-sm {
+  font-size: clamp(1.45rem, 4.2vw, 1.85rem);
+  margin-bottom: 1.1rem;
+}
+
+/* --------------------------------------------------------------------------
+   9. Featured Portfolio Showcase (Browser Mockup Frame)
+   -------------------------------------------------------------------------- */
+
+.portfolio-section,
+.skills-section,
+.journey-section {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.skills-section,
+.journey-section {
+  margin-top: 0.95rem;
+}
+
+.project-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.browser-frame {
+  width: 100%;
+  border-radius: 14px;
+  background-color: #0b1120;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  box-shadow: 0 20px 44px rgba(14, 4, 8, 0.36);
+}
+
+.browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.38rem;
+  height: 32px;
+  padding-inline: 0.8rem;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.browser-bar > span:not(.browser-url) {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.24);
+  flex-shrink: 0;
+}
+
+.browser-url {
+  margin-left: 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: rgba(253, 250, 245, 0.68);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.browser-screen {
+  width: 100%;
+  overflow: hidden;
+  background-color: #0b1120;
+}
+
+.browser-screen img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 621;
+  object-fit: cover;
+  display: block;
+  transition: transform 420ms var(--ease-out);
+}
+
+.project-showcase:hover .browser-screen img {
+  transform: scale(1.025);
+}
+
+.project-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.project-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+}
+
+.project-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 4.4vw, 2rem);
+  font-weight: 400;
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.project-desc {
+  font-size: 0.93rem;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+.tech-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+  margin-top: 0.25rem;
+}
+
+.tech-list li {
+  padding: 0.28rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--card-border);
+  background-color: rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.project-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.45rem;
+}
+
+.btn-solid,
+.btn-glass {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  white-space: nowrap;
+  transition: transform var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out),
+    border-color var(--t-fast) var(--ease-out),
+    opacity var(--t-fast) var(--ease-out);
+}
+
+.btn-solid {
+  background-color: #fdfaf5;
+  color: #5e0c14;
+  border: 1px solid #fdfaf5;
+}
+
+.btn-solid:hover,
+.btn-solid:focus-visible {
+  background-color: #ffffff;
+  opacity: 0.94;
+}
+
+.btn-glass {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--ink);
+  border: 1px solid var(--card-border-strong);
+}
+
+.btn-glass:hover,
+.btn-glass:focus-visible {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.btn-solid:active,
+.btn-glass:active {
+  transform: translateY(1px);
+}
+
+/* --------------------------------------------------------------------------
+   10. Craft & Stack Skill Bars
+   -------------------------------------------------------------------------- */
+
+.skill-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+}
+
+.skill-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.skill-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.skill-pct {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--ink-subtle);
+  flex-shrink: 0;
+}
+
+.skill-track {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.skill-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(253, 250, 245, 0.65), #fdfaf5);
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 900ms var(--ease-out);
+  will-change: transform;
+}
+
+/* Progressive fallback when JS is disabled */
+html:not(.js-enabled) .skill-fill {
+  transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   11. Builder Journey Milestones
+   -------------------------------------------------------------------------- */
+
+.journey-list {
+  margin: 0;
+  padding: 0 0 0 1.15rem;
+  list-style: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+.journey-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.24rem;
+}
+
+.journey-item::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.15rem - 4px);
+  top: 0.42rem;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--ink);
+  border: 2px solid var(--cyclo-horizon);
+}
+
+.journey-step {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-subtle);
+}
+
+.journey-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+  min-width: 0;
+}
+
+.journey-title,
+.journey-item h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.32rem;
+  font-weight: 400;
+  line-height: 1.18;
+  color: var(--ink);
+}
+
+.journey-desc,
+.journey-item p {
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.62;
+  color: var(--ink-muted);
+}
+
+/* --------------------------------------------------------------------------
+   12. Minimal Footer, Floating Quick-Jump Dock & Toast
    -------------------------------------------------------------------------- */
 
 .minimal-footer {
@@ -586,8 +1013,105 @@ a {
   color: var(--ink-subtle);
 }
 
+.quick-dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(0.85rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.28rem;
+  max-width: calc(100vw - 1.5rem);
+  background-color: rgba(20, 6, 10, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  box-shadow: 0 16px 36px -12px rgba(12, 2, 4, 0.62);
+}
+
+.dock-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  transition: background-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out);
+}
+
+.dock-link:hover,
+.dock-link:focus-visible {
+  color: var(--ink);
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.dock-link.is-active {
+  background-color: #fdfaf5;
+  color: #5e0c14;
+}
+
+/* Mini toast positioned cleanly above the quick-jump dock */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(0.85rem, env(safe-area-inset-bottom)) + 3.45rem);
+  z-index: 45;
+  max-width: calc(100vw - 2rem);
+  padding: 0.58rem 1.15rem;
+  border-radius: 999px;
+  background-color: #fdfaf5;
+  color: #5e0c14;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  box-shadow: 0 14px 32px -10px rgba(12, 2, 4, 0.55);
+  opacity: 0;
+  transform: translate(-50%, 10px);
+  pointer-events: none;
+  transition: opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+[hidden] {
+  display: none !important;
+}
+
 /* --------------------------------------------------------------------------
-   9. Reduced Motion & Narrow Phone Refinements
+   13. Progressive Scroll Reveal
+   -------------------------------------------------------------------------- */
+
+.js-enabled .reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 420ms ease-out,
+    transform 420ms var(--ease-out);
+  will-change: opacity, transform;
+}
+
+.js-enabled .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* --------------------------------------------------------------------------
+   14. Reduced Motion & Narrow Phone Refinements
    -------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -607,6 +1131,18 @@ a {
   .idol-rig {
     transform: none !important;
   }
+
+  .js-enabled .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .project-actions .btn-solid,
+  .project-actions .btn-glass {
+    flex: 1 1 100%;
+  }
 }
 
 @media (max-width: 420px) {
@@ -620,9 +1156,21 @@ a {
   }
 }
 
+@media (max-width: 360px) {
+  .quick-dock {
+    padding: 0.24rem;
+    gap: 0.12rem;
+  }
+
+  .dock-link {
+    padding: 0.35rem 0.62rem;
+    font-size: 0.63rem;
+  }
+}
+
 @media (max-width: 359px) {
   .page-shell {
-    padding-inline: 0.85rem;
+    padding-inline: 0.9rem;
   }
 
   .wave-name {

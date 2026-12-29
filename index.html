@@ -36,6 +36,9 @@
   <script src="script.js" defer></script>
 </head>
 <body>
+  <!-- Thin scroll progress hairline driven by script.js -->
+  <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+
   <!-- Rich crimson curved studio cyclorama backdrop -->
   <div class="studio-cyclorama" aria-hidden="true">
     <div class="cyclo-floor"></div>
@@ -194,7 +197,7 @@
               <span class="row-value">ayan-mansuri-998</span>
             </a>
           </li>
-          <li>
+          <li class="contact-item-split">
             <a
               class="contact-row"
               id="phone-link"
@@ -203,6 +206,13 @@
               <span class="row-label">Phone</span>
               <span class="row-value">9022878043</span>
             </a>
+            <button
+              type="button"
+              class="copy-chip"
+              id="copy-phone"
+              data-copy="9022878043"
+              aria-label="Copy phone number 9022878043"
+            >Copy</button>
           </li>
           <li>
             <a
@@ -243,9 +253,161 @@
       </article>
     </section>
 
+    <!-- Subtle editorial divider between personal card and portfolio work -->
+    <div class="section-divider" aria-hidden="true"><span></span></div>
+
+    <!-- 4. Featured Portfolio Section: Akram's Genius Academy -->
+    <section class="portfolio-section reveal" id="portfolio" aria-label="Featured portfolio work">
+      <div class="section-head">
+        <p class="card-label">PORTFOLIO · 01</p>
+        <h2 class="section-title">Featured <em>Project</em></h2>
+      </div>
+
+      <article class="detail-card project-showcase">
+        <div class="browser-frame">
+          <div class="browser-bar" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span class="browser-url">genius-tuition-classes.vercel.app</span>
+          </div>
+          <div class="browser-screen">
+            <img
+              src="assets/akram-genius-preview.png"
+              alt="Akram's Genius Academy live website preview showing hero headline, navigation, study desk books, and feature cards"
+              width="1200"
+              height="621"
+              loading="lazy"
+              decoding="async"
+            >
+          </div>
+        </div>
+
+        <div class="project-body">
+          <p class="project-kicker">EDUCATION PLATFORM · KORADI, NAGPUR</p>
+          <h3 class="project-title">Akram's Genius Academy</h3>
+          <p class="project-desc">Official web platform for Akram Sir's offline coaching institute in Koradi, Nagpur. Built with structured batch filters (Class 5th–12th), faculty profiles, academic results &amp; prelim milestones, demo-class booking with WhatsApp admission inquiry, FAQ accordion, and an admin portal.</p>
+
+          <ul class="tech-list" aria-label="Technologies used">
+            <li>Next.js 16</li>
+            <li>React 19</li>
+            <li>TypeScript</li>
+            <li>Tailwind v4</li>
+            <li>PostgreSQL</li>
+          </ul>
+
+          <div class="project-actions">
+            <a
+              class="btn-solid"
+              id="akram-live-link"
+              href="https://genius-tuition-classes.vercel.app"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Visit Live Site ↗</a>
+            <a
+              class="btn-glass"
+              id="akram-repo-link"
+              href="https://github.com/harrypeter07/genius-tuition-classes"
+              target="_blank"
+              rel="noopener noreferrer"
+            >GitHub Repo ↗</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 5. Craft & Stack Section -->
+    <section class="skills-section reveal" id="skills" aria-label="Skills and workflow">
+      <article class="detail-card">
+        <p class="card-label">CRAFT &amp; STACK</p>
+        <h2 class="section-title section-title-sm">What goes into every <em>build</em></h2>
+
+        <ul class="skill-bars">
+          <li class="skill-item" data-level="88">
+            <div class="skill-head">
+              <span>HTML5 &amp; Semantic Structure</span>
+              <span class="skill-pct">88%</span>
+            </div>
+            <div class="skill-track"><div class="skill-fill"></div></div>
+          </li>
+          <li class="skill-item" data-level="85">
+            <div class="skill-head">
+              <span>CSS3, Motion &amp; Responsive UI</span>
+              <span class="skill-pct">85%</span>
+            </div>
+            <div class="skill-track"><div class="skill-fill"></div></div>
+          </li>
+          <li class="skill-item" data-level="82">
+            <div class="skill-head">
+              <span>JavaScript &amp; Interactive 3D</span>
+              <span class="skill-pct">82%</span>
+            </div>
+            <div class="skill-track"><div class="skill-fill"></div></div>
+          </li>
+          <li class="skill-item" data-level="78">
+            <div class="skill-head">
+              <span>Next.js, React &amp; TypeScript</span>
+              <span class="skill-pct">78%</span>
+            </div>
+            <div class="skill-track"><div class="skill-fill"></div></div>
+          </li>
+          <li class="skill-item" data-level="92">
+            <div class="skill-head">
+              <span>Mobile-First Shipping via GitHub</span>
+              <span class="skill-pct">92%</span>
+            </div>
+            <div class="skill-track"><div class="skill-fill"></div></div>
+          </li>
+        </ul>
+      </article>
+    </section>
+
+    <!-- 6. Milestones / Journey Card -->
+    <section class="journey-section reveal" id="journey" aria-label="Builder milestones">
+      <article class="detail-card">
+        <p class="card-label">JOURNEY</p>
+        <h2 class="section-title section-title-sm">How it comes <em>together</em></h2>
+
+        <ol class="journey-list">
+          <li class="journey-item">
+            <span class="journey-step">01</span>
+            <div class="journey-copy">
+              <h3 class="journey-title">Built From Mobile</h3>
+              <p class="journey-desc">Turning a smartphone into a full web workshop — writing clean HTML, CSS, and JavaScript and shipping directly through GitHub.</p>
+            </div>
+          </li>
+          <li class="journey-item">
+            <span class="journey-step">02</span>
+            <div class="journey-copy">
+              <h3 class="journey-title">Akram's Genius Academy</h3>
+              <p class="journey-desc">Launching a full-stack coaching institute website with Next.js 16, batch discovery, admission inquiries, and live production hosting.</p>
+            </div>
+          </li>
+          <li class="journey-item">
+            <span class="journey-step">03</span>
+            <div class="journey-copy">
+              <h3 class="journey-title">Living 3D Identity</h3>
+              <p class="journey-desc">Crafting a signature personal corner with a water-wave title, 8-angle finger-rotatable character avatar, and gallery-grade motion.</p>
+            </div>
+          </li>
+        </ol>
+      </article>
+    </section>
+
     <footer class="minimal-footer">
-      <p>&copy; <span id="footer-year">2026</span> Ayan Mansuri</p>
+      <p>&copy; <span id="footer-year">2026</span> Ayan Mansuri · Crafted from mobile</p>
     </footer>
   </main>
+
+  <!-- Floating bottom quick-jump pill dock -->
+  <nav class="quick-dock" id="quick-dock" aria-label="Section shortcuts">
+    <a class="dock-link is-active" href="#wave-header">Avatar</a>
+    <a class="dock-link" href="#profile-details">Details</a>
+    <a class="dock-link" href="#portfolio">Portfolio</a>
+    <a class="dock-link" href="#skills">Craft</a>
+  </nav>
+
+  <!-- One-tap copy notification toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
