@@ -281,59 +281,108 @@
     <!-- Subtle editorial divider between personal card and portfolio work -->
     <div class="section-divider" aria-hidden="true"><span></span></div>
 
-    <!-- 4. Featured Portfolio Section: Akram's Genius Academy (Live Site Only) -->
+    <!-- 4. Featured Portfolio Section: Akram's Genius Academy & ARIS Gurukul (Live Sites Only) -->
     <section class="portfolio-section reveal" id="portfolio" aria-label="Featured portfolio work">
       <div class="section-head">
-        <p class="card-label">PORTFOLIO · 01</p>
-        <h2 class="section-title">Featured <em>Project</em></h2>
+        <p class="card-label">PORTFOLIO · 02</p>
+        <h2 class="section-title">Featured <em>Projects</em></h2>
       </div>
 
-      <article class="detail-card project-showcase">
-        <div class="browser-frame">
-          <div class="browser-bar" aria-hidden="true">
-            <div class="browser-dots">
-              <span class="dot-red"></span>
-              <span class="dot-yellow"></span>
-              <span class="dot-green"></span>
+      <div class="projects-grid">
+        <article class="detail-card project-showcase">
+          <div class="browser-frame">
+            <div class="browser-bar" aria-hidden="true">
+              <div class="browser-dots">
+                <span class="dot-red"></span>
+                <span class="dot-yellow"></span>
+                <span class="dot-green"></span>
+              </div>
+              <span class="browser-url">genius-tuition-classes.vercel.app</span>
             </div>
-            <span class="browser-url">genius-tuition-classes.vercel.app</span>
+            <div class="browser-screen">
+              <img
+                src="assets/akram-genius-preview.png"
+                alt="Akram's Genius Academy live website preview showing hero headline, navigation, study desk books, and feature cards"
+                width="1200"
+                height="621"
+                loading="lazy"
+                decoding="async"
+              >
+            </div>
           </div>
-          <div class="browser-screen">
-            <img
-              src="assets/akram-genius-preview.png"
-              alt="Akram's Genius Academy live website preview showing hero headline, navigation, study desk books, and feature cards"
-              width="1200"
-              height="621"
-              loading="lazy"
-              decoding="async"
-            >
+
+          <div class="project-body">
+            <p class="project-kicker">EDUCATION PLATFORM · KORADI, NAGPUR</p>
+            <h3 class="project-title">Akram's Genius Academy</h3>
+            <p class="project-desc">Official web platform for Akram Sir's offline coaching institute in Koradi, Nagpur. Built with structured batch filters (Class 5th–12th), faculty profiles, academic results &amp; prelim milestones, demo-class booking with WhatsApp admission inquiry, FAQ accordion, and an admin portal.</p>
+
+            <ul class="tech-list" aria-label="Technologies used">
+              <li>Next.js 16</li>
+              <li>React 19</li>
+              <li>TypeScript</li>
+              <li>Tailwind v4</li>
+              <li>PostgreSQL</li>
+            </ul>
+
+            <div class="project-actions">
+              <a
+                class="btn-solid"
+                id="akram-live-link"
+                href="https://genius-tuition-classes.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Visit Live Site ↗</a>
+            </div>
           </div>
-        </div>
+        </article>
 
-        <div class="project-body">
-          <p class="project-kicker">EDUCATION PLATFORM · KORADI, NAGPUR</p>
-          <h3 class="project-title">Akram's Genius Academy</h3>
-          <p class="project-desc">Official web platform for Akram Sir's offline coaching institute in Koradi, Nagpur. Built with structured batch filters (Class 5th–12th), faculty profiles, academic results &amp; prelim milestones, demo-class booking with WhatsApp admission inquiry, FAQ accordion, and an admin portal.</p>
-
-          <ul class="tech-list" aria-label="Technologies used">
-            <li>Next.js 16</li>
-            <li>React 19</li>
-            <li>TypeScript</li>
-            <li>Tailwind v4</li>
-            <li>PostgreSQL</li>
-          </ul>
-
-          <div class="project-actions">
-            <a
-              class="btn-solid"
-              id="akram-live-link"
-              href="https://genius-tuition-classes.vercel.app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >Visit Live Site ↗</a>
+        <article class="detail-card project-showcase">
+          <div class="browser-frame">
+            <div class="browser-bar" aria-hidden="true">
+              <div class="browser-dots">
+                <span class="dot-red"></span>
+                <span class="dot-yellow"></span>
+                <span class="dot-green"></span>
+              </div>
+              <span class="browser-url">arisgurukul.vercel.app</span>
+            </div>
+            <div class="browser-screen">
+              <img
+                src="assets/aris-gurukul-preview.png"
+                alt="ARIS Gurukul live website preview showing AI student super-tutor hero and target exam tracks"
+                width="1200"
+                height="621"
+                loading="lazy"
+                decoding="async"
+              >
+            </div>
           </div>
-        </div>
-      </article>
+
+          <div class="project-body">
+            <p class="project-kicker">AI STUDENT PLATFORM · CLASSES 5TH–12TH</p>
+            <h3 class="project-title">ARIS Gurukul</h3>
+            <p class="project-desc">AI-powered Socratic learning platform for School Boards, JEE, NEET, CA, CS &amp; Olympiads — featuring multilingual guidance (English, Hindi &amp; Hinglish), formula simulator, timed exam speed drills, progress analytics, and student stress counselor.</p>
+
+            <ul class="tech-list" aria-label="Technologies used">
+              <li>Next.js 14</li>
+              <li>React 18</li>
+              <li>TypeScript</li>
+              <li>Framer Motion</li>
+              <li>Recharts</li>
+            </ul>
+
+            <div class="project-actions">
+              <a
+                class="btn-solid"
+                id="aris-live-link"
+                href="https://arisgurukul.vercel.app"
+                target="_blank"
+                rel="noopener noreferrer"
+              >Visit Live Site ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
 
     <!-- 5. Craft & Stack Section (official Apple app colors) -->
@@ -399,8 +448,8 @@
           <li class="journey-item">
             <span class="journey-step">02</span>
             <div class="journey-copy">
-              <h3 class="journey-title">Akram's Genius Academy</h3>
-              <p class="journey-desc">Launching a full-stack coaching institute website with Next.js 16, batch discovery, admission inquiries, and live production hosting.</p>
+              <h3 class="journey-title">Akram's Genius &amp; ARIS Gurukul</h3>
+              <p class="journey-desc">Shipping real-world Next.js education platforms — from Koradi's offline coaching portal to an AI-powered Socratic study workspace.</p>
             </div>
           </li>
           <li class="journey-item">
