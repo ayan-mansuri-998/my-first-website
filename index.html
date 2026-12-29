@@ -1,807 +1,168 @@
 <!DOCTYPE html>
 <!--
-  Ayan Mansuri — 3D Character Idol Portfolio
-  ==========================================
-  Built with plain, semantic HTML5, CSS3, and vanilla JavaScript.
-  No frameworks or build step required — open index.html directly or
-  serve the folder locally to explore the interactive 3D turntable.
+  AYAN MANSURI — Clean Single-Page Character Card
+  ===============================================
+  Minimalist single-page showcase featuring a floating water-wave name
+  above the centered 3D character avatar, with personal goal, direct
+  contacts, and quick details framed directly underneath.
 -->
-<html lang="en" data-theme="dark" data-accent="crimson" data-stage-bg="crimson" data-shot="full" data-pose="turntable">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Page title and description for browser tabs and search engines -->
-  <title>Ayan Mansuri — 3D Idol Portfolio</title>
+  <title>AYAN MANSURI</title>
   <meta
     name="description"
-    content="Interactive 3D character idol portfolio for Ayan Mansuri (@ayan-mansuri-998). Rotate the masked studio figure, customize details live, and explore web experiments."
+    content="AYAN MANSURI — Creative builder from India exploring web design and 3D interfaces. Connect on GitHub (ayan-mansuri-998), Instagram (ayan.mansuri.998), or phone."
   >
 
   <!-- Inline SVG fox-mask favicon (prevents /favicon.ico 404 requests) -->
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c62b35'/%3E%3Cpath d='M16 14l10 11h12l10-11 2 22c0 10-8 16-18 16s-18-6-18-16l2-22z' fill='%23fdfaf5'/%3E%3Cpath d='M19 19l6 6h-5l-1-6zm26 0l-6 6h5l1-6z' fill='%23de9aa5'/%3E%3Cellipse cx='25' cy='37' rx='3' ry='3.6' fill='%23141c2c'/%3E%3Cellipse cx='39' cy='37' rx='3' ry='3.6' fill='%23141c2c'/%3E%3Ccircle cx='32' cy='43' r='2.2' fill='%23141c2c'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c42b35'/%3E%3Cpath d='M16 14l10 11h12l10-11 2 22c0 10-8 16-18 16s-18-6-18-16l2-22z' fill='%23fdfaf5'/%3E%3Cpath d='M19 19l6 6h-5l-1-6zm26 0l-6 6h5l1-6z' fill='%23de9aa5'/%3E%3Cellipse cx='25' cy='37' rx='3' ry='3.6' fill='%23141c2c'/%3E%3Cellipse cx='39' cy='37' rx='3' ry='3.6' fill='%23141c2c'/%3E%3Ccircle cx='32' cy='43' r='2.2' fill='%23141c2c'/%3E%3C/svg%3E"
   >
 
-  <!-- Google Fonts: Instrument Serif (display), Caveat (signature), Plus Jakarta Sans (body), JetBrains Mono (index meta/code) -->
+  <!-- Google Fonts: Instrument Serif (display), Plus Jakarta Sans (body), JetBrains Mono (labels) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   >
 
-  <!-- Studio stylesheet (themes, accents, 3D stage, and responsive layout) -->
   <link rel="stylesheet" href="styles.css">
-
-  <!-- Interactive script (turntable, parallax, live editor, filters, forms) -->
   <script src="script.js" defer></script>
 </head>
 <body>
-  <!-- Accessible skip link for keyboard users -->
-  <a class="sr-only" href="#main-content">Skip to main content</a>
+  <!-- Rich crimson curved studio cyclorama backdrop -->
+  <div class="studio-cyclorama" aria-hidden="true">
+    <div class="cyclo-floor"></div>
+  </div>
 
-  <!-- =====================================================================
-       Site Header: brand mark, navigation drawer, and light/dark toggle
-       ===================================================================== -->
-  <header class="site-header" id="site-header">
-    <div class="container">
-      <a class="brand" href="#stage" id="brand-name">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span data-owner-name>Ayan Mansuri</span>
-      </a>
+  <!-- Subtle drifting ambient studio motes -->
+  <canvas class="stage-particles" id="stage-particles" aria-hidden="true"></canvas>
 
-      <!-- Mobile menu button (visible on narrow viewports) -->
-      <button
-        type="button"
-        class="nav-toggle"
-        id="nav-toggle"
-        aria-expanded="false"
-        aria-controls="site-nav"
-        aria-label="Toggle navigation"
-      >
-        <span aria-hidden="true"></span>
-        <span aria-hidden="true"></span>
-        <span aria-hidden="true"></span>
-      </button>
+  <!-- Centered single-page vertical showcase -->
+  <main class="page-shell" id="main-content">
+    <!-- 1. Floating Water-Wave Name (top center, above the avatar) -->
+    <header class="wave-header" id="wave-header">
+      <p class="role-kicker">CREATIVE BUILDER · INDIA</p>
+      <h1 class="wave-name" id="wave-name" aria-label="AYAN MANSURI">
+        <span class="wave-word" aria-hidden="true">
+          <span class="wave-char">A</span><span class="wave-char">Y</span><span class="wave-char">A</span><span class="wave-char">N</span>
+        </span>
+        <span class="wave-word" aria-hidden="true">
+          <span class="wave-char">M</span><span class="wave-char">A</span><span class="wave-char">N</span><span class="wave-char">S</span><span class="wave-char">U</span><span class="wave-char">R</span><span class="wave-char">I</span>
+        </span>
+      </h1>
+      <svg class="water-ribbon" id="water-ribbon" viewBox="0 0 280 18" aria-hidden="true" focusable="false">
+        <path class="water-ribbon-path" id="water-ribbon-path" d="M 4 9 Q 39 2 74 9 T 144 9 T 214 9 T 276 9" />
+      </svg>
+    </header>
 
-      <!-- Primary section navigation -->
-      <nav class="site-nav" id="site-nav" aria-label="Primary">
-        <a href="#stage">3D Idol</a>
-        <a href="#about">About</a>
-        <a href="#work">Work</a>
-        <a href="#customize">Customize</a>
-        <a href="#contact">Contact</a>
-      </nav>
+    <!-- 2. Top-Center 3D Character Avatar -->
+    <section class="idol-stage" id="idol-stage" aria-label="3D character avatar">
+      <div class="stage-halo" id="stage-halo" aria-hidden="true"></div>
 
-      <!-- Dark/light studio theme toggle (starts in dark studio mode) -->
-      <button
-        type="button"
-        class="icon-btn theme-toggle"
-        id="theme-toggle"
-        aria-label="Switch to light mode"
-        aria-pressed="true"
-      >
-        <span class="theme-icon" aria-hidden="true"></span>
-        <span class="theme-label">Light</span>
-      </button>
-    </div>
-  </header>
-
-  <!-- =====================================================================
-       Main Content
-       ===================================================================== -->
-  <main id="main-content">
-    <!-- Centerpiece 3D Character Idol Stage: Seamless Studio Cyclorama -->
-    <section class="hero-stage" id="stage" aria-labelledby="hero-title">
-      <!-- Seamless curved studio wall-to-floor sweep -->
-      <div class="stage-cyclorama" aria-hidden="true">
-        <div class="cyclo-floor"></div>
-      </div>
-
-      <!-- Subtle drifting dust motes rendered behind the character -->
-      <canvas class="stage-particles" id="stage-particles" aria-hidden="true"></canvas>
-
-      <!-- Oversized hand-signed cursive watermark sweeping behind the idol -->
-      <div class="stage-signature" id="stage-signature" aria-hidden="true" data-owner-name>Ayan Mansuri</div>
-
-      <div class="container">
-        <!--
-          Three-column studio stage on desktop (identity | 3D idol | details).
-          On mobile phones, the idol stands on the left while identity and
-          detail panels stay neatly floated directly beside the character.
-        -->
-        <div class="stage-layout" id="stage-layout">
-          <!-- Left floating panel: name, role, handle, and desktop actions -->
-          <aside class="float-panel float-identity" data-depth="1.2" aria-label="Identity">
-            <p class="eyebrow">Portfolio · 01</p>
-            <h1 class="hero-name" id="hero-title" data-owner-name>Ayan Mansuri</h1>
-            <p class="hero-role" id="hero-lead" data-owner-tagline>Creative Builder &amp; Aspiring Web Developer</p>
-            <p class="hero-meta">
-              <span class="meta-handle" data-owner-handle>@ayan-mansuri-998</span><span class="meta-sep" aria-hidden="true"> · </span><span class="meta-location" data-owner-location>India</span>
-            </p>
-            <div class="cta-row hero-ctas-desktop">
-              <a href="#work" class="btn btn-primary" id="hero-cta-work">View Work</a>
-              <a href="#customize" class="btn btn-secondary" id="hero-cta-customize">Edit Details</a>
-            </div>
-          </aside>
-
-          <!-- Center 3D Turntable: 8 aligned transparent RGBA PNGs for silky 360° finger spin -->
-          <div
-            class="idol-stage"
-            id="idol-stage"
-            role="region"
-            aria-label="Interactive 3D character idol. Move or swipe with your finger to spin."
-            tabindex="0"
+      <div class="idol-rig" id="idol-rig">
+        <div class="idol-figure" id="idol-figure">
+          <img
+            src="assets/idol-front.png"
+            alt="3D collectible character idol of Ayan Mansuri wearing a white fox mask and navy hoodie"
+            class="idol-img"
+            width="840"
+            height="1120"
+            loading="eager"
+            decoding="async"
+            draggable="false"
           >
-            <div class="stage-halo" aria-hidden="true"></div>
-
-            <!-- Dedicated camera zoom layer so shot framing never doubles up with #idol-rig drag transforms -->
-            <div class="idol-camera" id="idol-camera">
-              <div class="idol-rig" id="idol-rig">
-              <div class="idol-figure" id="idol-figure">
-                <img
-                  class="idol-img is-active"
-                  src="assets/idol-front.png"
-                  alt="Ayan Mansuri 3D character idol facing front"
-                  data-angle="front"
-                  width="840"
-                  height="1120"
-                  draggable="false"
-                  decoding="async"
-                  loading="eager"
-                >
-                <img
-                  class="idol-img"
-                  src="assets/idol-right.png"
-                  alt="Ayan Mansuri 3D character idol front-right angle"
-                  data-angle="right"
-                  width="840"
-                  height="1120"
-                  draggable="false"
-                  decoding="async"
-                  loading="eager"
-                >
-                <img
-                  class="idol-img"
-                  src="assets/idol-side-right.png"
-                  alt="Ayan Mansuri 3D character idol right side profile"
-                  data-angle="side-right"
-                  width="840"
-                  height="1120"
-                  draggable="false"
-                  decoding="async"
-                  loading="eager"
-                >
-                <img
-                  class="idol-img"
-                  src="assets/idol-back-right.png"
-                  alt="Ayan Mansuri 3D character idol back-right angle"
-                  data-angle="back-right"
-                  width="840"
-                  height="1120"
-                  draggable="false"
-                  decoding="async"
-                  loading="eager"
-                >
-                <img
-                  class="idol-img"
-                  src="assets/idol-back.png"
-                  alt="Ayan Mansuri 3D character idol back view"
-                  data-angle="back"
-                  width="840"
-                  height="1120"
-                  draggable="false"
-                  decoding="async"
-                  loading="eager"
-                >
-                <img
-                  class="idol-img"
-                  src="assets/idol-back-left.png"
-                  alt="Ayan Mansuri 3D character idol back-left angle"
-                  data-angle="back-left"
-                  width="840"
-                  height="1120"
-                  draggable="false"
-                  decoding="async"
-                  loading="eager"
-                >
-                <img
-                  class="idol-img"
-                  src="assets/idol-side-left.png"
-                  alt="Ayan Mansuri 3D character idol left side profile"
-                  data-angle="side-left"
-                  width="840"
-                  height="1120"
-                  draggable="false"
-                  decoding="async"
-                  loading="eager"
-                >
-                <img
-                  class="idol-img"
-                  src="assets/idol-left.png"
-                  alt="Ayan Mansuri 3D character idol front-left angle"
-                  data-angle="left"
-                  width="840"
-                  height="1120"
-                  draggable="false"
-                  decoding="async"
-                  loading="eager"
-                >
-                <img
-                  src="assets/idol-pose-crossed.png"
-                  alt="3D character idol — arms crossed confident pose"
-                  class="idol-img idol-pose-img"
-                  data-pose-frame="crossed"
-                  width="840"
-                  height="1120"
-                  loading="eager"
-                  decoding="async"
-                  draggable="false"
-                >
-              </div>
-
-              <!-- Subtle directional light sheen swept dynamically during finger drag & tilt -->
-              <div class="idol-sheen" aria-hidden="true"></div>
-
-              <!-- Elongated directional studio cast shadow, tight sneaker contact shadow, and floor tap ripple -->
-              <div class="idol-cast-shadow" id="idol-cast-shadow" aria-hidden="true"></div>
-              <div class="idol-shadow" aria-hidden="true"></div>
-              <div class="floor-ripple" id="floor-ripple" aria-hidden="true"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Right floating panel: compact character detail chips -->
-          <aside class="float-panel float-details" data-depth="1.5" aria-label="Character details">
-            <div class="detail-chip">
-              <span class="detail-label">Focus</span>
-              <span class="detail-value" data-owner-focus>Frontend &amp; 3D Web</span>
-            </div>
-            <div class="detail-chip">
-              <span class="detail-label">Learning</span>
-              <span class="detail-value" data-owner-learning>HTML, CSS, JS &amp; 3D UI</span>
-            </div>
-            <div class="detail-chip">
-              <span class="detail-label">GitHub</span>
-              <a
-                class="detail-value detail-link"
-                id="github-link"
-                href="https://github.com/ayan-mansuri-998"
-                target="_blank"
-                rel="noopener noreferrer"
-                data-owner-handle
-              >@ayan-mansuri-998</a>
-            </div>
-            <div class="detail-chip">
-              <span class="detail-label">Status</span>
-              <span class="detail-value" data-owner-status>Open to learning &amp; collabs</span>
-            </div>
-          </aside>
         </div>
 
-        <!-- Stage footer bar: minimal showreel scrub bar, studio swatches, camera shots, and mobile CTAs -->
-        <div class="stage-footer-bar">
-          <!-- Row 1: Showreel Play/Pause, thin progress bar, 4 studio color dots, and degree readout -->
-          <div class="reel-bar">
-            <button
-              type="button"
-              class="reel-play-btn"
-              id="reel-toggle"
-              aria-pressed="true"
-              aria-label="Pause showreel"
+        <div class="idol-cast-shadow" id="idol-cast-shadow" aria-hidden="true"></div>
+        <div class="idol-shadow" id="idol-shadow" aria-hidden="true"></div>
+        <div class="floor-ripple" id="floor-ripple" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- 3. All Personal Details Directly Under the Avatar -->
+    <section class="details-stack" id="profile-details" aria-label="Personal details and goal">
+      <!-- Card 1: Goal & Bio -->
+      <article class="detail-card goal-card">
+        <p class="card-label">MY GOAL</p>
+        <p class="goal-statement">To master frontend craft and interactive 3D web design — turning creative ideas into fast, expressive websites built right from my phone.</p>
+        <p class="bio-sub">Exploring clean typography, living motion, and web interfaces while building my foundation one project at a time.</p>
+      </article>
+
+      <!-- Card 2: Direct Contacts & Handles -->
+      <article class="detail-card connect-card">
+        <p class="card-label">CONNECT &amp; DETAILS</p>
+        <ul class="contact-list">
+          <li>
+            <a
+              class="contact-row"
+              id="github-link"
+              href="https://github.com/ayan-mansuri-998"
+              target="_blank"
+              rel="noopener noreferrer"
             >
-              <span class="reel-icon" aria-hidden="true"></span>
-              <span class="sr-only reel-label">Pause</span>
-            </button>
-
-            <div
-              class="reel-track"
-              id="reel-track"
-              role="progressbar"
-              aria-label="Showreel progress"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow="0"
+              <span class="row-label">GitHub ID</span>
+              <span class="row-value">ayan-mansuri-998</span>
+            </a>
+          </li>
+          <li>
+            <a
+              class="contact-row"
+              id="phone-link"
+              href="tel:9022878043"
             >
-              <div class="reel-progress" id="reel-progress"></div>
-            </div>
+              <span class="row-label">Phone</span>
+              <span class="row-value">9022878043</span>
+            </a>
+          </li>
+          <li>
+            <a
+              class="contact-row"
+              id="insta-link"
+              href="https://instagram.com/ayan.mansuri.998"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span class="row-label">Instagram</span>
+              <span class="row-value">ayan.mansuri.998</span>
+            </a>
+          </li>
+        </ul>
+      </article>
 
-            <div class="stage-swatches" role="group" aria-label="Studio backdrop color">
-              <button
-                type="button"
-                class="stage-swatch"
-                data-stage-bg-choice="crimson"
-                id="bg-crimson"
-                aria-label="Crimson studio"
-                aria-pressed="true"
-              ></button>
-              <button
-                type="button"
-                class="stage-swatch"
-                data-stage-bg-choice="cream"
-                id="bg-cream"
-                aria-label="Cream studio"
-                aria-pressed="false"
-              ></button>
-              <button
-                type="button"
-                class="stage-swatch"
-                data-stage-bg-choice="navy"
-                id="bg-navy"
-                aria-label="Navy studio"
-                aria-pressed="false"
-              ></button>
-              <button
-                type="button"
-                class="stage-swatch"
-                data-stage-bg-choice="amber"
-                id="bg-amber"
-                aria-label="Amber studio"
-                aria-pressed="false"
-              ></button>
-            </div>
-
-            <span class="stage-readout" id="angle-readout">0°</span>
+      <!-- Card 3: Other Details -->
+      <article class="detail-card facts-card">
+        <p class="card-label">CURRENTLY</p>
+        <dl class="facts-grid">
+          <div>
+            <dt>Focus</dt>
+            <dd>Web Design &amp; 3D UI</dd>
           </div>
-
-          <!-- Row 2: Compact camera shot, pose, auto-spin, and tilt sensor controls -->
-          <div class="angle-controls" id="angle-controls" role="group" aria-label="Camera shots and character controls">
-            <button
-              type="button"
-              class="angle-btn is-active"
-              data-set-shot="full"
-              id="shot-full"
-            >Full</button>
-            <button
-              type="button"
-              class="angle-btn"
-              data-set-shot="close"
-              id="shot-close"
-            >Close</button>
-            <button
-              type="button"
-              class="angle-btn"
-              data-set-shot="low"
-              id="shot-low"
-            >Shoes</button>
-            <button
-              type="button"
-              class="angle-btn"
-              data-toggle-pose="crossed"
-              id="pose-toggle"
-              aria-pressed="false"
-            >Crossed</button>
-            <button
-              type="button"
-              class="angle-btn angle-spin-btn"
-              id="angle-spin"
-              aria-pressed="false"
-            >Spin</button>
-            <button
-              type="button"
-              class="angle-btn angle-motion-btn"
-              id="motion-toggle"
-              aria-pressed="false"
-            >Tilt</button>
+          <div>
+            <dt>Learning</dt>
+            <dd>HTML, CSS &amp; JavaScript</dd>
           </div>
-
-          <p class="stage-hint" id="stage-hint">Drag with your finger to move &amp; spin · Tap character to bounce</p>
-
-          <!-- Compact action buttons displayed below controls on mobile screens -->
-          <div class="cta-row hero-ctas-mobile">
-            <a href="#work" class="btn btn-primary">View Work</a>
-            <a href="#customize" class="btn btn-secondary">Edit Details</a>
+          <div>
+            <dt>Location</dt>
+            <dd>India</dd>
           </div>
-        </div>
-      </div>
+          <div>
+            <dt>Workflow</dt>
+            <dd>Mobile-first via GitHub</dd>
+          </div>
+        </dl>
+      </article>
     </section>
 
-    <!-- About Section: persona story and quick facts -->
-    <section class="section" id="about" aria-labelledby="about-heading">
-      <div class="container">
-        <div class="about-grid">
-          <div class="reveal">
-            <p class="eyebrow">About · 02</p>
-            <h2 id="about-heading">Built around a <em>living</em> character</h2>
-            <p>
-              This portfolio replaces a flat banner with a quiet collector's stage.
-              The masked 3D idol brings eight aligned turntable angles together with
-              finger-tracked motion and floating detail panels — crafted like a display
-              piece you can spin naturally from a phone or laptop.
-            </p>
-            <p>
-              Everything runs on plain HTML, CSS, and vanilla JavaScript — easy to
-              read, quick to load on mobile data, and simple to update whenever a new
-              project or detail is ready to share.
-            </p>
-          </div>
-
-          <dl class="about-facts reveal">
-            <div>
-              <dt>Location</dt>
-              <dd data-owner-location>India</dd>
-            </div>
-            <div>
-              <dt>GitHub</dt>
-              <dd>
-                <a
-                  href="https://github.com/ayan-mansuri-998"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-owner-handle
-                >@ayan-mansuri-998</a>
-              </dd>
-            </div>
-            <div>
-              <dt>Focus</dt>
-              <dd data-owner-focus>Frontend &amp; 3D Web</dd>
-            </div>
-            <div>
-              <dt>Built With</dt>
-              <dd>HTML, CSS &amp; Vanilla JS</dd>
-            </div>
-          </dl>
-        </div>
-      </div>
-    </section>
-
-    <!-- Work Section: filterable studio cards -->
-    <section class="section" id="work" aria-labelledby="work-heading">
-      <div class="container">
-        <div class="reveal">
-          <p class="eyebrow">Selected Work · 03</p>
-          <h2 id="work-heading">Studio builds &amp; <em>experiments</em></h2>
-          <p>
-            A focused set of pieces covering web foundations, interactive 3D presentation,
-            and character detail studies. Filter by track below.
-          </p>
-        </div>
-
-        <!-- Category filter tabs powered by script.js -->
-        <div class="filter-bar" role="tablist" aria-label="Filter projects">
-          <button
-            type="button"
-            class="filter-btn is-active"
-            role="tab"
-            aria-selected="true"
-            data-filter="all"
-            id="filter-all"
-          >All</button>
-          <button
-            type="button"
-            class="filter-btn"
-            role="tab"
-            aria-selected="false"
-            data-filter="web"
-            id="filter-web"
-          >Web</button>
-          <button
-            type="button"
-            class="filter-btn"
-            role="tab"
-            aria-selected="false"
-            data-filter="3d"
-            id="filter-3d"
-          >3D</button>
-          <button
-            type="button"
-            class="filter-btn"
-            role="tab"
-            aria-selected="false"
-            data-filter="lab"
-            id="filter-lab"
-          >Lab</button>
-        </div>
-
-        <!-- Responsive 3-column showcase grid -->
-        <div class="project-grid" id="project-grid">
-          <article class="project-card reveal" data-category="3d">
-            <div class="project-media">
-              <img
-                src="assets/idol-front.png"
-                alt="Front studio render of the masked 3D character idol"
-                width="840"
-                height="1120"
-                loading="lazy"
-              >
-            </div>
-            <div class="project-body">
-              <p class="project-meta">3D · Turntable</p>
-              <h3 class="project-title">Interactive Idol Stage</h3>
-              <p class="project-desc">
-                Eight transparent PNG renders aligned to the same foot baseline,
-                brought to life with finger-tracked movement, inertia spin, and breathing motion.
-              </p>
-              <a class="project-link" href="#stage">Explore 3D stage</a>
-            </div>
-          </article>
-
-          <article class="project-card reveal" data-category="web">
-            <div class="project-media">
-              <img
-                src="assets/idol-right.png"
-                alt="Right profile studio render of the masked 3D character idol"
-                width="840"
-                height="1120"
-                loading="lazy"
-              >
-            </div>
-            <div class="project-body">
-              <p class="project-meta">Web · Portfolio</p>
-              <h3 class="project-title">My First Website</h3>
-              <p class="project-desc">
-                Zero-framework personal site crafted for speed on mobile phones, with
-                semantic HTML5, custom CSS palettes, and live browser personalization.
-              </p>
-              <a
-                class="project-link"
-                href="https://github.com/ayan-mansuri-998/my-first-website"
-                target="_blank"
-                rel="noopener noreferrer"
-              >View on GitHub</a>
-            </div>
-          </article>
-
-          <article class="project-card reveal" data-category="lab">
-            <div class="project-media">
-              <img
-                src="assets/idol-pose-crossed.png"
-                alt="Arms-crossed studio pose of the masked 3D character idol"
-                width="840"
-                height="1120"
-                loading="lazy"
-              >
-            </div>
-            <div class="project-body">
-              <p class="project-meta">Lab · Pose Study</p>
-              <h3 class="project-title">Arms Crossed Pose Study</h3>
-              <p class="project-desc">
-                Confident alternate silhouette matching the exact sneaker baseline, ready
-                to cut directly inside the cyclorama showreel or view on demand.
-              </p>
-              <button
-                type="button"
-                class="btn btn-secondary"
-                data-jump-pose="crossed"
-              >View crossed pose</button>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Customize Section: live profile editor & accent swatches -->
-    <section class="section section-tinted" id="customize" aria-labelledby="customize-heading">
-      <div class="container">
-        <div class="reveal">
-          <p class="eyebrow">Live Customizer · 04</p>
-          <h2 id="customize-heading">Edit your details <em>live</em></h2>
-          <p>
-            Update the fields below to watch the floating name card, character detail
-            chips, GitHub link, and accent palette respond immediately. Changes persist
-            in your browser via <code>localStorage</code>.
-          </p>
-        </div>
-
-        <div class="customize-grid">
-          <form id="customize-form" class="customize-panel reveal" novalidate>
-            <div class="field">
-              <label for="input-name">Your name</label>
-              <input
-                type="text"
-                id="input-name"
-                name="name"
-                value="Ayan Mansuri"
-                autocomplete="name"
-              >
-            </div>
-
-            <div class="field">
-              <label for="input-tagline">Short tagline</label>
-              <textarea
-                id="input-tagline"
-                name="tagline"
-                rows="2"
-              >Creative Builder &amp; Aspiring Web Developer</textarea>
-            </div>
-
-            <div class="field">
-              <label for="input-location">Location</label>
-              <input
-                type="text"
-                id="input-location"
-                name="location"
-                value="India"
-              >
-            </div>
-
-            <div class="field">
-              <label for="input-handle">GitHub handle</label>
-              <input
-                type="text"
-                id="input-handle"
-                name="handle"
-                value="@ayan-mansuri-998"
-              >
-            </div>
-
-            <div class="field">
-              <label for="input-focus">Focus</label>
-              <input
-                type="text"
-                id="input-focus"
-                name="focus"
-                value="Frontend &amp; 3D Web"
-              >
-            </div>
-
-            <div class="field">
-              <label for="input-status">Status</label>
-              <input
-                type="text"
-                id="input-status"
-                name="status"
-                value="Open to learning &amp; collabs"
-              >
-            </div>
-
-            <div class="field">
-              <p>Accent color</p>
-              <div class="accent-picker" role="group" aria-label="Accent color">
-                <button
-                  type="button"
-                  class="accent-swatch"
-                  data-accent-choice="crimson"
-                  id="accent-crimson"
-                  aria-pressed="true"
-                  aria-label="Crimson accent color"
-                  title="Crimson"
-                ></button>
-                <button
-                  type="button"
-                  class="accent-swatch"
-                  data-accent-choice="amber"
-                  id="accent-amber"
-                  aria-pressed="false"
-                  aria-label="Amber accent color"
-                  title="Amber"
-                ></button>
-                <button
-                  type="button"
-                  class="accent-swatch"
-                  data-accent-choice="steel"
-                  id="accent-steel"
-                  aria-pressed="false"
-                  aria-label="Steel accent color"
-                  title="Steel"
-                ></button>
-                <button
-                  type="button"
-                  class="accent-swatch"
-                  data-accent-choice="blush"
-                  id="accent-blush"
-                  aria-pressed="false"
-                  aria-label="Blush accent color"
-                  title="Blush"
-                ></button>
-              </div>
-            </div>
-
-            <button type="button" class="btn btn-secondary" id="reset-site">Reset defaults</button>
-          </form>
-
-          <!-- Live preview snippet showing how HTML attributes drive CSS theme tokens -->
-          <div class="code-note reveal">
-            <h3>How the live studio state works</h3>
-            <p>
-              Every palette is pulled directly from the character's outfit — lanyard
-              <strong>crimson</strong>, hoodie stripe <strong>amber</strong>, rim-light
-              <strong>steel</strong>, and mask-ear <strong>blush</strong>. Switching
-              swatches updates <code>data-accent</code> on <code>&lt;html&gt;</code>,
-              while your text edits sync across every matching <code>data-owner-*</code>
-              element on the stage.
-            </p>
-            <pre class="code-preview"><code id="live-css-preview">&lt;html lang="en" data-theme="dark" data-accent="crimson"&gt;
-/* Owner: Ayan Mansuri (@ayan-mansuri-998) */
-:root {
-  color-scheme: dark;
-  /* Accent palette: crimson */
-}</code></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Contact Section: copy email, GitHub link, and validated demo message form -->
-    <section class="section" id="contact" aria-labelledby="contact-heading">
-      <div class="container">
-        <div class="contact-grid">
-          <div class="reveal">
-            <p class="eyebrow">Contact · 05</p>
-            <h2 id="contact-heading">Let's <em>connect</em></h2>
-            <p>
-              Want to collaborate, swap frontend tips, or talk about interactive 3D
-              pages? Copy the email, visit GitHub, or send a note through the demo form.
-            </p>
-            <div class="cta-row">
-              <button
-                type="button"
-                class="btn btn-secondary"
-                id="copy-email"
-                data-email="hello@example.com"
-              >Copy hello@example.com</button>
-              <a
-                class="btn btn-secondary"
-                href="https://github.com/ayan-mansuri-998"
-                target="_blank"
-                rel="noopener noreferrer"
-              >GitHub Profile</a>
-            </div>
-          </div>
-
-          <form class="contact-form reveal" id="contact-form" novalidate>
-            <div class="field">
-              <label for="contact-name">Name</label>
-              <input
-                type="text"
-                id="contact-name"
-                name="name"
-                autocomplete="name"
-                aria-describedby="error-name"
-                required
-              >
-              <span class="field-error" id="error-name" role="alert"></span>
-            </div>
-
-            <div class="field">
-              <label for="contact-email">Email</label>
-              <input
-                type="email"
-                id="contact-email"
-                name="email"
-                autocomplete="email"
-                aria-describedby="error-email"
-                required
-              >
-              <span class="field-error" id="error-email" role="alert"></span>
-            </div>
-
-            <div class="field">
-              <label for="contact-message">Message</label>
-              <textarea
-                id="contact-message"
-                name="message"
-                rows="4"
-                aria-describedby="error-message"
-                required
-              ></textarea>
-              <span class="field-error" id="error-message" role="alert"></span>
-            </div>
-
-            <button type="submit" class="btn btn-primary" id="contact-submit">Send message</button>
-
-            <div class="form-status" id="contact-status" role="status" aria-live="polite" hidden></div>
-          </form>
-        </div>
-      </div>
-    </section>
+    <footer class="minimal-footer">
+      <p>&copy; <span id="footer-year">2026</span> Ayan Mansuri</p>
+    </footer>
   </main>
-
-  <!-- =====================================================================
-       Site Footer
-       ===================================================================== -->
-  <footer class="site-footer">
-    <div class="container">
-      <p>&copy; <span id="footer-year">2026</span> <span data-owner-name>Ayan Mansuri</span></p>
-      <p>3D Character Idol Portfolio · Built with HTML, CSS &amp; JS.</p>
-      <a href="#stage">Back to top</a>
-    </div>
-  </footer>
-
-  <!-- Toast notification bar controlled by script.js -->
-  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
