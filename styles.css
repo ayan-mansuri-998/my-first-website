@@ -865,7 +865,7 @@ html[data-stage-bg="cream"] .hero-stage .btn-secondary:hover {
 .stage-signature {
   position: absolute;
   left: 50%;
-  top: 21%;
+  top: 15%;
   z-index: 1;
   width: max-content;
   max-width: 140%;
@@ -1024,10 +1024,6 @@ html[data-stage-bg="cream"] .detail-link {
    -------------------------------------------------------------------------- */
 
 .idol-stage {
-  --light-x: 34%;
-  --light-y: 26%;
-  --cam-scale: 1;
-  --cam-y: 0%;
   grid-column: 2;
   position: relative;
   display: flex;
@@ -1036,6 +1032,8 @@ html[data-stage-bg="cream"] .detail-link {
   justify-content: flex-end;
   min-width: 0;
   width: 100%;
+  overflow: hidden;
+  padding-top: 0.75rem;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -1046,24 +1044,25 @@ html[data-stage-bg="cream"] .detail-link {
 
 .idol-stage.is-dragging { cursor: grabbing; }
 
-/* Soft upper-left studio key light following finger/cursor (seamless fade, no clip edge) */
+/* Static pre-painted softbox glow sized cleanly inside .idol-stage so it never clips a visible edge */
 .stage-halo {
   position: absolute;
   left: 50%;
-  top: 42%;
+  top: 44%;
   z-index: 0;
-  width: 175%;
+  width: 92%;
   aspect-ratio: 1;
-  transform: translate(-50%, -50%);
+  transform: translate3d(-50%, -50%, 0);
   background: radial-gradient(
-    circle closest-side at var(--light-x, 34%) var(--light-y, 26%),
+    circle closest-side at 50% 50%,
     var(--cyclo-softbox) 0%,
-    transparent 94%
+    transparent 68%
   );
   pointer-events: none;
+  will-change: transform;
 }
 
-/* Camera framing wrapper (zoom shots never fight finger physics on #idol-rig!) */
+/* Camera framing wrapper — ONLY element carrying zoom/pan shot transforms */
 .idol-camera {
   position: relative;
   z-index: 2;
@@ -1076,27 +1075,15 @@ html[data-stage-bg="cream"] .detail-link {
   will-change: transform;
 }
 
-/* Direct 60fps spring-physics & camera framing rig (NO CSS transform transition!) */
+/* Direct 60fps spring-physics rig (finger drag, breathing, sway, tap hop ONLY — zero camera zoom) */
 .idol-rig {
-  --cam-scale: 1;
-  --cam-y: 0%;
-  --rig-x: 0px;
-  --rig-y: 0px;
-  --rig-rot-x: 0deg;
-  --rig-rot-y: 0deg;
-  --rig-rot-z: 0deg;
-  --rig-scale-x: 1;
-  --rig-scale-y: 1;
   position: relative;
   z-index: 2;
   width: 100%;
   max-width: 430px;
-  transform-style: preserve-3d;
   transform-origin: 50% 50%;
   transform:
-    perspective(1200px)
-    translate3d(0, var(--cam-y, 0%), 0)
-    scale(var(--cam-scale, 1))
+    perspective(1000px)
     translate3d(var(--rig-x, 0px), var(--rig-y, 0px), 0)
     rotateX(var(--rig-rot-x, 0deg))
     rotateY(var(--rig-rot-y, 0deg))
@@ -1119,7 +1106,7 @@ html[data-stage-bg="cream"] .detail-link {
 
 .idol-stage.is-dragging .idol-figure { cursor: grabbing; }
 
-/* All 9 aligned 840x1120 RGBA PNGs (8 turntable + arms-crossed pose) */
+/* All 9 aligned 840x1120 RGBA PNGs (no drop-shadow filter = razor-sharp edges, zero bounding-box seam!) */
 .idol-img {
   position: absolute;
   inset: 0;
@@ -1129,13 +1116,12 @@ html[data-stage-bg="cream"] .detail-link {
   opacity: 0;
   pointer-events: none;
   -webkit-user-drag: none;
-  transition: opacity 150ms linear;
+  transition: opacity 110ms ease-out;
   will-change: opacity;
 }
 
 .idol-img.is-active {
   opacity: 1;
-  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.24));
 }
 
 /* Pose visibility safeguard so crossed pose overrides turntable cleanly */
@@ -1149,10 +1135,9 @@ html[data-pose="crossed"] .idol-img:not(.idol-pose-img) {
 
 html[data-pose="crossed"] .idol-pose-img {
   opacity: 1;
-  filter: drop-shadow(0 18px 26px rgba(0, 0, 0, 0.24));
 }
 
-/* Soft directional light sheen sweeping dynamically on drag/tilt */
+/* Soft directional sheen (desktop only; hidden on mobile <= 860px for silky 60fps!) */
 .idol-sheen {
   position: absolute;
   inset: 0;
@@ -1160,42 +1145,35 @@ html[data-pose="crossed"] .idol-pose-img {
   pointer-events: none;
   mix-blend-mode: soft-light;
   background: radial-gradient(
-    ellipse 48% 66% at var(--light-x, 34%) var(--light-y, 26%),
+    ellipse 48% 66% at 34% 26%,
     var(--hero-sheen) 0%,
-    transparent 64%
+    transparent 68%
   );
-  opacity: 0.65;
+  opacity: 0.48;
 }
 
-/* Elongated directional studio cast shadow stretching lower-right from upper-left key light */
+/* Elongated directional studio cast shadow (pure smooth radial fade, no blur pass!) */
 .idol-cast-shadow {
-  --shadow-x: 0px;
-  --shadow-scale: 1;
-  --shadow-opacity: 0.72;
   position: absolute;
   left: 50%;
-  bottom: 0.5%;
+  bottom: 0.6%;
   z-index: 0;
   width: 72%;
   height: 7.5%;
   border-radius: 50%;
-  transform: translate3d(calc(-24% + var(--shadow-x, 0px)), 0, 0) skewX(-30deg) scale(var(--shadow-scale, 1));
-  opacity: var(--shadow-opacity, 0.72);
+  transform: translate3d(-24%, 0, 0) skewX(-30deg);
+  opacity: 0.72;
   background: radial-gradient(
     ellipse at 32% 50%,
     var(--hero-cast-shadow) 0%,
-    transparent 74%
+    rgba(0, 0, 0, 0) 76%
   );
-  filter: blur(4px);
   pointer-events: none;
   will-change: transform, opacity;
 }
 
 /* Tight sneaker contact shadow directly underneath soles (y=1090 -> ~2.7% from bottom) */
 .idol-shadow {
-  --shadow-x: 0px;
-  --shadow-scale: 1;
-  --shadow-opacity: 0.85;
   position: absolute;
   left: 50%;
   bottom: 1.9%;
@@ -1203,12 +1181,12 @@ html[data-pose="crossed"] .idol-pose-img {
   width: 50%;
   height: 3.8%;
   border-radius: 50%;
-  transform: translate3d(calc(-50% + var(--shadow-x, 0px)), 0, 0) scale(var(--shadow-scale, 1));
-  opacity: var(--shadow-opacity, 0.85);
+  transform: translate3d(-50%, 0, 0);
+  opacity: 0.85;
   background: radial-gradient(
     ellipse at center,
     var(--hero-contact-shadow) 0%,
-    transparent 76%
+    transparent 78%
   );
   pointer-events: none;
   will-change: transform, opacity;
@@ -1850,6 +1828,10 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
 }
 
 .code-preview code {
+  display: block;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   font-family: inherit;
   font-size: inherit;
   color: inherit;
@@ -1996,9 +1978,9 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
 
 .js-enabled .reveal {
   opacity: 0;
-  transform: translateY(16px);
-  transition: opacity var(--t-slow) var(--ease-out),
-    transform var(--t-slow) var(--ease-out);
+  transform: translateY(12px);
+  transition: opacity 420ms ease-out,
+    transform 420ms var(--ease-out);
   will-change: opacity, transform;
 }
 
@@ -2043,20 +2025,25 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
 @media (max-width: 860px) {
   .hero-stage {
     min-height: auto;
-    padding-top: calc(var(--header-height) + 0.85rem);
-    padding-bottom: 1.85rem;
+    padding-top: calc(var(--header-height) + 4rem);
+    padding-bottom: 1.75rem;
   }
 
+  /* Full readable cursive signature arched cleanly across the top open space */
   .stage-signature {
-    top: 17%;
-    font-size: clamp(2.9rem, 13.5vw, 5.2rem);
+    top: calc(var(--header-height) + 0.35rem);
+    left: 50%;
+    font-size: clamp(2rem, 8.8vw, 3.3rem);
+    transform: translateX(-50%) rotate(-2deg);
+    opacity: 0.72;
   }
 
   .stage-layout {
-    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     grid-template-rows: auto auto;
-    align-items: center;
-    gap: 0.65rem 0.68rem;
+    align-items: stretch;
+    column-gap: 0.65rem;
+    row-gap: 12px;
     perspective: none;
   }
 
@@ -2064,6 +2051,22 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
     grid-column: 1;
     grid-row: 1 / 3;
     align-self: center;
+    padding-top: 0.25rem;
+  }
+
+  /* Disable heavy blend-mode overlay on mobile GPUs for silky 60fps */
+  .idol-sheen {
+    display: none;
+  }
+
+  /* Lighter mobile frosted blur prevents compositor stutter */
+  .float-panel,
+  .reel-bar,
+  .angle-controls,
+  .customize-panel,
+  .contact-form {
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
   }
 
   .idol-camera,
@@ -2075,30 +2078,30 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
     grid-column: 2;
     grid-row: 1;
     align-self: end;
-    padding: 0.88rem 0.84rem;
+    padding: 0.85rem 0.82rem;
   }
 
   .float-details {
     grid-column: 2;
     grid-row: 2;
     align-self: start;
-    padding: 0.6rem 0.84rem;
+    padding: 0.6rem 0.82rem;
   }
 
   .float-identity .eyebrow {
     font-size: 0.6rem;
-    margin-bottom: 0.35rem;
+    margin-bottom: 0.32rem;
     letter-spacing: 0.11em;
   }
 
   .hero-name {
-    font-size: clamp(1.7rem, 6.2vw, 2.45rem);
+    font-size: clamp(1.65rem, 6vw, 2.4rem);
     line-height: 1.04;
   }
 
   .hero-role {
-    margin-top: 0.42rem;
-    font-size: 0.8rem;
+    margin-top: 0.4rem;
+    font-size: 0.79rem;
     line-height: 1.4;
   }
 
@@ -2107,9 +2110,9 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
     font-size: 0.64rem;
   }
 
-  .detail-chip { padding-block: 0.46rem; gap: 0.08rem; }
+  .detail-chip { padding-block: 0.44rem; gap: 0.08rem; }
   .detail-label { font-size: 0.56rem; letter-spacing: 0.1em; }
-  .detail-value { font-size: 0.76rem; line-height: 1.3; }
+  .detail-value { font-size: 0.75rem; line-height: 1.3; }
 
   .hero-ctas-desktop { display: none; }
 
@@ -2123,8 +2126,9 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
   .hero-ctas-mobile .btn {
     flex: 1 1 0;
     min-width: 0;
+    min-height: 44px;
     padding: 0.64rem 0.85rem;
-    font-size: 0.84rem;
+    font-size: 0.85rem;
   }
 
   .about-grid, .customize-grid, .contact-grid {
@@ -2141,6 +2145,10 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
   :root {
     --header-height: 62px;
     --section-space: 3.75rem;
+  }
+
+  .hero-stage {
+    padding-top: calc(var(--header-height) + 2.85rem);
   }
 
   .site-header .container { gap: 0.65rem; }
@@ -2162,13 +2170,37 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
     background-color: var(--surface);
     border-bottom: 1px solid var(--border);
     box-shadow: var(--shadow-md);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     opacity: 0;
     visibility: hidden;
     transform: translateY(-10px);
     pointer-events: none;
     transition: opacity var(--t-base) var(--ease-out),
       transform var(--t-base) var(--ease-out),
-      visibility var(--t-base);
+      visibility var(--t-base),
+      background-color var(--t-cyclo) var(--ease-cyclo);
+  }
+
+  /* Harmonize mobile nav drawer with active studio cyclorama when at top */
+  html[data-stage-bg="cream"] .site-header:not(.is-scrolled) .site-nav {
+    background-color: rgba(244, 237, 226, 0.96);
+    border-bottom-color: rgba(23, 21, 26, 0.14);
+  }
+
+  html[data-stage-bg="crimson"] .site-header:not(.is-scrolled) .site-nav {
+    background-color: rgba(132, 22, 30, 0.96);
+    border-bottom-color: rgba(255, 255, 255, 0.2);
+  }
+
+  html[data-stage-bg="navy"] .site-header:not(.is-scrolled) .site-nav {
+    background-color: rgba(14, 20, 32, 0.96);
+    border-bottom-color: rgba(255, 255, 255, 0.16);
+  }
+
+  html[data-stage-bg="amber"] .site-header:not(.is-scrolled) .site-nav {
+    background-color: rgba(148, 76, 26, 0.96);
+    border-bottom-color: rgba(255, 255, 255, 0.22);
   }
 
   .site-nav.is-open {
@@ -2179,14 +2211,28 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
   }
 
   .site-nav a {
-    padding: 0.85rem 0.25rem;
+    padding: 0.9rem 0.25rem;
     font-size: 1rem;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
     color: var(--ink-muted);
     border-bottom: 1px solid var(--border);
   }
 
+  .site-header:not(.is-scrolled) .site-nav a {
+    color: var(--hero-header-ink);
+    border-bottom-color: var(--hero-card-border);
+  }
+
   .site-nav a:hover,
   .site-nav a:focus-visible { color: var(--ink); }
+
+  .site-header:not(.is-scrolled) .site-nav a:hover,
+  .site-header:not(.is-scrolled) .site-nav a:focus-visible {
+    color: var(--hero-ink);
+    opacity: 0.85;
+  }
 
   .site-nav a:last-child { border-bottom: 0; }
   .site-nav a::after { display: none; }
@@ -2194,7 +2240,21 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
   .reel-bar {
     width: 100%;
     gap: 0.55rem;
-    padding: 0.38rem 0.65rem 0.38rem 0.42rem;
+    padding: 0.36rem 0.65rem 0.36rem 0.38rem;
+  }
+
+  .reel-play-btn {
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+
+  .stage-swatches {
+    gap: 0.25rem;
+  }
+
+  .stage-swatch {
+    width: 1.2rem;
+    height: 1.2rem;
   }
 
   .angle-controls {
@@ -2203,14 +2263,18 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
     width: 100%;
     border-radius: var(--radius-md);
     padding: 0.28rem;
-    gap: 0.2rem;
+    gap: 0.22rem;
   }
 
   .angle-btn {
     width: 100%;
     min-width: 0;
-    padding: 0.46rem 0.32rem;
-    font-size: 0.62rem;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.48rem 0.32rem;
+    font-size: 0.64rem;
     letter-spacing: 0.04em;
     text-align: center;
   }
@@ -2220,7 +2284,7 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
   .customize-panel > .btn,
   .customize-panel #reset-site,
   .contact-form > .btn[type="submit"],
-  #contact-submit { width: 100%; }
+  #contact-submit { width: 100%; min-height: 44px; }
 
   .site-footer .container { flex-direction: column; align-items: flex-start; }
 
@@ -2237,16 +2301,29 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
   :root { --gutter: 0.875rem; }
 
   .stage-layout {
-    grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
-    gap: 0.55rem;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    column-gap: 0.55rem;
+    row-gap: 12px;
   }
 
-  .float-identity { padding: 0.76rem 0.68rem; }
-  .float-details { padding: 0.52rem 0.68rem; }
+  /* Clean stacked handle + location with zero orphan separator dot */
+  .hero-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    font-size: 0.6rem;
+    line-height: 1.35;
+  }
 
-  .hero-name { font-size: clamp(1.56rem, 6.8vw, 1.98rem); }
+  .hero-meta .meta-sep {
+    display: none;
+  }
+
+  .float-identity { padding: 0.72rem 0.76rem; }
+  .float-details { padding: 0.54rem 0.76rem; }
+
+  .hero-name { font-size: clamp(1.52rem, 6.4vw, 1.92rem); }
   .hero-role { font-size: 0.74rem; }
-  .hero-meta { font-size: 0.6rem; }
   .detail-chip { padding-block: 0.42rem; }
   .detail-label { font-size: 0.54rem; }
   .detail-value { font-size: 0.71rem; }
@@ -2255,15 +2332,19 @@ html[data-theme="light"] .accent-swatch[data-accent-choice="blush"]   { --swatch
 @media (max-width: 359px) {
   :root { --gutter: 0.75rem; }
 
-  .stage-layout { gap: 0.45rem; }
-  .float-identity, .float-details { padding: 0.6rem 0.52rem; }
+  .stage-layout {
+    column-gap: 0.45rem;
+    row-gap: 12px;
+  }
 
-  .hero-name { font-size: 1.42rem; }
+  .float-identity, .float-details { padding: 0.62rem 0.64rem; }
+
+  .hero-name { font-size: 1.38rem; }
   .hero-role { font-size: 0.7rem; }
   .hero-meta { font-size: 0.56rem; }
   .detail-value { font-size: 0.68rem; }
 
-  .stage-swatches { gap: 0.3rem; }
-  .stage-swatch { width: 0.88rem; height: 0.88rem; }
-  .angle-btn { font-size: 0.58rem; padding: 0.4rem 0.2rem; }
+  .stage-swatches { gap: 0.28rem; }
+  .stage-swatch { width: 1.05rem; height: 1.05rem; }
+  .angle-btn { font-size: 0.58rem; padding: 0.42rem 0.2rem; }
 }

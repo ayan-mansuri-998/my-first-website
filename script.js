@@ -1,9 +1,6 @@
 /* ==========================================================================
    Ayan Mansuri — 3D Character Idol Portfolio (script.js)
-   Phase 4: Studio Cyclorama & Cinematic Showreel Edition.
-   60fps physics-driven 8-angle turntable + arms-crossed pose, 4 studio
-   colorways, camera shot framing, 1:1 finger drag + inertia, living idle
-   motion, interactive particles, and curated auto-playing showreel.
+   Phase 5: 60-120fps direct GPU-composited engine & mobile smoothness pass.
    Zero dependencies, pure ES6 IIFE, strict mode, all DOM queries guarded.
    ========================================================================== */
 
@@ -19,8 +16,14 @@
   const reducedMotionQuery = window.matchMedia
     ? window.matchMedia("(prefers-reduced-motion: reduce)")
     : null;
+  const mobileQuery = window.matchMedia
+    ? window.matchMedia("(max-width: 860px)")
+    : null;
+
   const prefersReducedMotion = () =>
     Boolean(reducedMotionQuery && reducedMotionQuery.matches);
+  const isMobileView = () =>
+    mobileQuery ? mobileQuery.matches : window.innerWidth <= 860;
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const lerp = (a, b, t) => a + (b - a) * t;
@@ -29,6 +32,19 @@
     const diff = wrapDeg(to - from);
     return diff > 180 ? diff - 360 : diff;
   };
+
+  // Cache last written style strings per element so unchanged values skip DOM writes.
+  function setTransform(el, value, cache, key) {
+    if (!el || cache[key] === value) return;
+    cache[key] = value;
+    el.style.transform = value;
+  }
+
+  function setOpacity(el, value, cache, key) {
+    if (!el || cache[key] === value) return;
+    cache[key] = value;
+    el.style.opacity = value;
+  }
 
   /* ------------------------------------------------------------------------
      2. Defaults, Studio Palettes & Safe localStorage Persistence
@@ -46,7 +62,6 @@
     blush: { dark: "#de9aa5", light: "#a85d6b" },
   };
 
-  // Curated dust-mote RGB pairs for each cyclorama colorway so motes stay delicate & crisp.
   const STAGE_PARTICLE_RGB = {
     crimson: { primary: "253, 246, 238", secondary: "255, 198, 192" },
     cream: { primary: "36, 30, 34", secondary: "184, 74, 58" },
@@ -334,7 +349,7 @@
   updateLivePreview();
 
   /* ------------------------------------------------------------------------
-     5. Studio Cyclorama 3D Character Engine & Showreel Player
+     5. Direct GPU-Composited 3D Character Engine & Showreel Player
      ------------------------------------------------------------------------ */
   const ANGLES = [
     { name: "front", deg: 0 },
@@ -348,12 +363,22 @@
   ];
   const ANGLE_MAP = Object.fromEntries(ANGLES.map((a) => [a.name, a.deg]));
 
-  // Camera framing targets driven smoothly via --cam-scale / --cam-y
-  const SHOTS = {
+  // Responsive camera shot framing (applied ONLY to .idol-camera — never doubled on #idol-rig!)
+  const SHOTS_DESKTOP = {
     full: { scale: 1.0, y: 0 },
-    close: { scale: 1.56, y: 23 },
-    low: { scale: 1.92, y: -42 },
+    close: { scale: 1.52, y: 20 },
+    low: { scale: 1.78, y: -32 },
   };
+  const SHOTS_MOBILE = {
+    full: { scale: 1.0, y: 0 },
+    close: { scale: 1.38, y: 16 },
+    low: { scale: 1.48, y: -22 },
+  };
+
+  function getShotTarget(shotName) {
+    const table = isMobileView() ? SHOTS_MOBILE : SHOTS_DESKTOP;
+    return table[shotName] || table.full;
+  }
 
   // Curated 6-beat cinematic showreel (16.8s total, ~2.8s per beat)
   const BEAT_DURATION_SEC = 2.8;
@@ -368,7 +393,6 @@
   const REEL_TOTAL_SEC = REEL_BEATS.length * BEAT_DURATION_SEC;
 
   const stageSection = document.getElementById("stage");
-  const stageLayout = document.getElementById("stage-layout");
   const idolStage = document.getElementById("idol-stage");
   const idolCamera = document.querySelector(".idol-camera");
   const idolRig = document.getElementById("idol-rig");
@@ -413,6 +437,9 @@
     ? reelToggleBtn.querySelector(".reel-label")
     : null;
 
+  // String write cache for GPU transforms/opacities
+  const styleCache = Object.create(null);
+
   // Physics & animation state
   let yaw = 0;
   let yawVel = 0;
@@ -420,20 +447,21 @@
   let activeAngleName = "";
   let lastReadoutText = "";
 
-  let pose = "turntable"; // 'turntable' | 'crossed'
-  let shot = "full"; // 'full' | 'close' | 'low'
+  let pose = "turntable";
+  let shot = "full";
   let camScale = 1.0;
   let camY = 0;
 
   let isSpinning = false;
   const SPIN_DEG_PER_SEC = 52;
 
-  // Showreel state (auto-starts ON unless prefers-reduced-motion)
   let reelPlaying = !prefersReducedMotion();
   let reelElapsed = 0;
   let currentBeatIdx = -1;
+  let lastReelWidth = "";
+  let lastReelAria = "";
 
-  // Finger drag displacement & spring return
+  // 1:1 finger drag displacement & spring return
   let dragTargetX = 0;
   let dragTargetY = 0;
   let dragX = 0;
@@ -444,15 +472,15 @@
   let hopY = 0;
   let hopVel = 0;
 
-  // Parallax & light-follow coordinates
+  // Parallax & light offset (unitless -1..1 for GPU-translated halo)
   let parallaxTargetX = 0;
   let parallaxTargetY = 0;
   let parallaxX = 0;
   let parallaxY = 0;
-  let lightTargetX = 28; // upper-left studio key light bias
-  let lightTargetY = 24;
-  let lightX = 28;
-  let lightY = 24;
+  let lightTargetX = -0.35; // gentle upper-left key light bias
+  let lightTargetY = -0.32;
+  let lightX = -0.35;
+  let lightY = -0.32;
   let pointerStageX = null;
   let pointerStageY = null;
 
@@ -475,7 +503,6 @@
   let dustMotes = [];
   let canvasWidth = 0;
   let canvasHeight = 0;
-  const PARTICLE_COUNT = 32;
 
   function findNearestAngle(deg) {
     const wrapped = wrapDeg(deg);
@@ -514,9 +541,7 @@
   }
 
   function setPose(nextPose) {
-    const safePose =
-      nextPose === "crossed" && crossedPoseImg ? "crossed" : "turntable";
-    pose = safePose;
+    pose = nextPose === "crossed" && crossedPoseImg ? "crossed" : "turntable";
     applyPoseUI();
     syncAngleUI(true);
   }
@@ -530,17 +555,14 @@
     });
   }
 
-  function writeCameraVars() {
-    const scaleStr = camScale.toFixed(4);
-    const yStr = `${camY.toFixed(2)}%`;
-    if (idolCamera) {
-      idolCamera.style.setProperty("--cam-scale", scaleStr);
-      idolCamera.style.setProperty("--cam-y", yStr);
-    }
-    if (idolRig) {
-      idolRig.style.setProperty("--cam-scale", scaleStr);
-      idolRig.style.setProperty("--cam-y", yStr);
-    }
+  function writeCameraTransform() {
+    // Camera zoom lives ONLY on .idol-camera — never duplicated on #idol-rig!
+    setTransform(
+      idolCamera,
+      `translate3d(0, ${camY.toFixed(2)}%, 0) scale(${camScale.toFixed(4)})`,
+      styleCache,
+      "cam"
+    );
   }
 
   function setShot(nextShot, { instant = false } = {}) {
@@ -548,9 +570,10 @@
     shot = nextShot;
     applyShotUI();
     if (instant || prefersReducedMotion()) {
-      camScale = SHOTS[shot].scale;
-      camY = SHOTS[shot].y;
-      writeCameraVars();
+      const target = getShotTarget(shot);
+      camScale = target.scale;
+      camY = target.y;
+      writeCameraTransform();
     }
   }
 
@@ -647,11 +670,15 @@
 
   function updateReelProgressUI() {
     const pct = clamp((reelElapsed / REEL_TOTAL_SEC) * 100, 0, 100);
-    if (reelProgress) {
-      reelProgress.style.width = `${pct.toFixed(2)}%`;
+    const widthStr = `${pct.toFixed(2)}%`;
+    if (reelProgress && widthStr !== lastReelWidth) {
+      lastReelWidth = widthStr;
+      reelProgress.style.width = widthStr;
     }
-    if (reelTrack) {
-      reelTrack.setAttribute("aria-valuenow", String(Math.round(pct)));
+    const ariaStr = String(Math.round(pct));
+    if (reelTrack && ariaStr !== lastReelAria) {
+      lastReelAria = ariaStr;
+      reelTrack.setAttribute("aria-valuenow", ariaStr);
     }
   }
 
@@ -694,9 +721,7 @@
     setSpinning(false);
     reelPlaying = true;
     updateReelButtonUI();
-    if (currentBeatIdx < 0) {
-      applyReelBeat(0);
-    }
+    if (currentBeatIdx < 0) applyReelBeat(0);
     startLoop();
   }
 
@@ -720,21 +745,25 @@
     triggerFloorRipple();
   }
 
-  /* --- Interactive Ambient Dust Motes --- */
+  /* --- Interactive Ambient Dust Motes (14 on mobile, 32 on desktop) --- */
   function createDustMote(w, h) {
     return {
       x: Math.random() * w,
       y: Math.random() * h,
-      r: 0.8 + Math.random() * 1.9,
-      vx: (Math.random() - 0.5) * 0.24,
-      vy: -0.08 - Math.random() * 0.22,
+      r: 0.8 + Math.random() * 1.8,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: -0.07 - Math.random() * 0.2,
       ox: 0,
       oy: 0,
-      alpha: 0.14 + Math.random() * 0.28,
+      alpha: 0.14 + Math.random() * 0.26,
       isSecondary: Math.random() < 0.36,
       phase: Math.random() * Math.PI * 2,
       twinkleSpeed: 0.008 + Math.random() * 0.012,
     };
+  }
+
+  function getDesiredParticleCount() {
+    return isMobileView() ? 14 : 32;
   }
 
   function resizeParticlesCanvas() {
@@ -752,8 +781,9 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    if (dustMotes.length === 0) {
-      dustMotes = Array.from({ length: PARTICLE_COUNT }, () =>
+    const desired = getDesiredParticleCount();
+    if (dustMotes.length !== desired) {
+      dustMotes = Array.from({ length: desired }, () =>
         createDustMote(canvasWidth, canvasHeight)
       );
     } else {
@@ -782,12 +812,12 @@
         const dx = m.x - pointerStageX;
         const dy = m.y - pointerStageY;
         const distSq = dx * dx + dy * dy;
-        const radius = 120;
+        const radius = 110;
         if (distSq > 4 && distSq < radius * radius) {
           const dist = Math.sqrt(distSq);
-          const push = (1 - dist / radius) * 0.45 * dtFrames;
-          m.ox += (dx / dist) * push - (dy / dist) * push * 0.35;
-          m.oy += (dy / dist) * push + (dx / dist) * push * 0.35;
+          const push = (1 - dist / radius) * 0.4 * dtFrames;
+          m.ox += (dx / dist) * push - (dy / dist) * push * 0.3;
+          m.oy += (dy / dist) * push + (dx / dist) * push * 0.3;
         }
       }
 
@@ -806,7 +836,7 @@
       if (m.x > canvasWidth + 10) m.x = -10;
 
       const twinkle = 0.62 + 0.38 * Math.sin(m.phase);
-      const alpha = Math.min(0.42, m.alpha * twinkle);
+      const alpha = Math.min(0.4, m.alpha * twinkle);
       const rgb = m.isSecondary ? palette.secondary : palette.primary;
 
       ctx.beginPath();
@@ -816,56 +846,52 @@
     }
   }
 
-  function applyShadowSync(rigX, rigY) {
+  /* --- Direct GPU Transform Helpers --- */
+  function writeShadowTransforms(rigX, rigY) {
     const liftNorm = clamp(-rigY / 28, -0.5, 1.3);
-    const shadowScale = clamp(1 - liftNorm * 0.14, 0.72, 1.12);
-    const shadowOpacity = clamp(0.66 - liftNorm * 0.22, 0.24, 0.82);
+    const contactScale = clamp(1 - liftNorm * 0.14, 0.72, 1.12);
+    const contactOpacity = clamp(0.68 - liftNorm * 0.22, 0.24, 0.84);
+    const castScale = clamp(1 - liftNorm * 0.1, 0.78, 1.16);
+    const castOpacity = clamp(contactOpacity * 0.86, 0.18, 0.74);
 
-    if (idolShadow) {
-      idolShadow.style.setProperty("--shadow-x", `${(rigX * 0.68).toFixed(2)}px`);
-      idolShadow.style.setProperty("--shadow-scale", shadowScale.toFixed(3));
-      idolShadow.style.setProperty("--shadow-opacity", shadowOpacity.toFixed(3));
-    }
-    if (idolCastShadow) {
-      idolCastShadow.style.setProperty(
-        "--shadow-x",
-        `${(rigX * 0.92).toFixed(2)}px`
-      );
-      idolCastShadow.style.setProperty(
-        "--shadow-scale",
-        clamp(1 - liftNorm * 0.1, 0.78, 1.16).toFixed(3)
-      );
-      idolCastShadow.style.setProperty(
-        "--shadow-opacity",
-        clamp(shadowOpacity * 0.88, 0.18, 0.75).toFixed(3)
-      );
-    }
+    setTransform(
+      idolShadow,
+      `translate3d(calc(-50% + ${(rigX * 0.68).toFixed(1)}px), 0, 0) scale(${contactScale.toFixed(3)})`,
+      styleCache,
+      "shadowT"
+    );
+    setOpacity(idolShadow, contactOpacity.toFixed(3), styleCache, "shadowO");
+
+    setTransform(
+      idolCastShadow,
+      `translate3d(calc(-24% + ${(rigX * 0.9).toFixed(1)}px), 0, 0) skewX(-30deg) scale(${castScale.toFixed(3)})`,
+      styleCache,
+      "castT"
+    );
+    setOpacity(idolCastShadow, castOpacity.toFixed(3), styleCache, "castO");
   }
 
   function applyReducedMotionStaticFrame() {
-    if (idolRig) {
-      idolRig.style.setProperty("--rig-x", "0px");
-      idolRig.style.setProperty("--rig-y", "0px");
-      idolRig.style.setProperty("--rig-scale-x", "1");
-      idolRig.style.setProperty("--rig-scale-y", "1");
-      idolRig.style.setProperty("--rig-rot-x", "0deg");
-      idolRig.style.setProperty("--rig-rot-y", "0deg");
-      idolRig.style.setProperty("--rig-rot-z", "0deg");
-    }
-    camScale = SHOTS[shot].scale;
-    camY = SHOTS[shot].y;
-    writeCameraVars();
-    applyShadowSync(0, 0);
-    if (floatIdentity) {
-      floatIdentity.style.setProperty("--float-x", "0px");
-      floatIdentity.style.setProperty("--float-y", "0px");
-      floatIdentity.style.setProperty("--float-bob-y", "0px");
-    }
-    if (floatDetails) {
-      floatDetails.style.setProperty("--float-x", "0px");
-      floatDetails.style.setProperty("--float-y", "0px");
-      floatDetails.style.setProperty("--float-bob-y", "0px");
-    }
+    const target = getShotTarget(shot);
+    camScale = target.scale;
+    camY = target.y;
+    writeCameraTransform();
+    setTransform(idolRig, "translate3d(0px, 0px, 0)", styleCache, "rig");
+    writeShadowTransforms(0, 0);
+    setTransform(floatIdentity, "translate3d(0px, 0px, 0)", styleCache, "fId");
+    setTransform(floatDetails, "translate3d(0px, 0px, 0)", styleCache, "fDet");
+    setTransform(
+      stageHalo,
+      "translate3d(-50%, -50%, 0)",
+      styleCache,
+      "halo"
+    );
+    setTransform(
+      stageSignature,
+      `translate3d(-50%, 0, 0) rotate(${isMobileView() ? -2 : -5}deg)`,
+      styleCache,
+      "sig"
+    );
     if (particlesCanvas) {
       const ctx = particlesCanvas.getContext("2d");
       if (ctx) ctx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
@@ -874,7 +900,7 @@
     updateReelProgressUI();
   }
 
-  /* --- Unified 60fps Physics & Showreel Loop --- */
+  /* --- Unified 60-120fps GPU Physics & Showreel Loop --- */
   function tick(timestamp) {
     mainRaf = null;
     if (document.hidden || !stageInView || prefersReducedMotion()) {
@@ -889,6 +915,8 @@
     const dtFrames = dtSec * 60;
     lastTimestamp = timestamp;
     simTime += dtSec;
+
+    const mobile = isMobileView();
 
     // 1. Showreel clock & beat progression
     let beatSpinning = false;
@@ -905,7 +933,6 @@
       const activeBeat = REEL_BEATS[beatIdx];
       if (activeBeat && typeof activeBeat.spinTo === "number") {
         beatSpinning = true;
-        // Smooth ease-in-out 180° sweep across the navy spin beat
         const eased =
           beatProgress < 0.5
             ? 2 * beatProgress * beatProgress
@@ -918,7 +945,7 @@
       updateReelProgressUI();
     }
 
-    // 2. Continuous 360° yaw update
+    // 2. Continuous 360° yaw update (inertia / auto-spin / eased target)
     if (!isDragging && !beatSpinning) {
       if (isSpinning) {
         yaw = wrapDeg(yaw + SPIN_DEG_PER_SEC * dtSec);
@@ -933,7 +960,7 @@
         }
       } else if (Math.abs(yawVel) > 0.02) {
         yaw = wrapDeg(yaw + yawVel * dtFrames);
-        yawVel *= Math.pow(0.93, dtFrames);
+        yawVel *= Math.pow(0.94, dtFrames);
       } else {
         yawVel = 0;
       }
@@ -941,19 +968,30 @@
 
     syncAngleUI(false);
 
-    // 3. Smooth camera shot framing (--cam-scale, --cam-y)
-    const camSmooth = 1 - Math.pow(0.87, dtFrames);
-    const shotTarget = SHOTS[shot] || SHOTS.full;
-    camScale = lerp(camScale, shotTarget.scale, camSmooth);
-    camY = lerp(camY, shotTarget.y, camSmooth);
-    writeCameraVars();
+    // 3. Camera framing applied ONLY to .idol-camera
+    const shotTarget = getShotTarget(shot);
+    const camSmooth = 1 - Math.pow(0.86, dtFrames);
+    if (
+      Math.abs(camScale - shotTarget.scale) > 0.0008 ||
+      Math.abs(camY - shotTarget.y) > 0.04
+    ) {
+      camScale = lerp(camScale, shotTarget.scale, camSmooth);
+      camY = lerp(camY, shotTarget.y, camSmooth);
+    } else {
+      camScale = shotTarget.scale;
+      camY = shotTarget.y;
+    }
+    writeCameraTransform();
 
-    // 4. Spring-smooth finger offset, parallax, light & gyro
-    const dragSmooth = isDragging
-      ? 1 - Math.pow(0.55, dtFrames)
-      : 1 - Math.pow(0.84, dtFrames);
-    dragX = lerp(dragX, isDragging ? dragTargetX : 0, dragSmooth);
-    dragY = lerp(dragY, isDragging ? dragTargetY : 0, dragSmooth);
+    // 4. Instant 1:1 finger follow while dragging, silky spring return on release
+    if (isDragging) {
+      dragX = lerp(dragX, dragTargetX, 0.92);
+      dragY = lerp(dragY, dragTargetY, 0.92);
+    } else {
+      const returnSmooth = 1 - Math.pow(0.82, dtFrames);
+      dragX = Math.abs(dragX) > 0.05 ? lerp(dragX, 0, returnSmooth) : 0;
+      dragY = Math.abs(dragY) > 0.05 ? lerp(dragY, 0, returnSmooth) : 0;
+    }
 
     const pSmooth = 1 - Math.pow(0.88, dtFrames);
     parallaxX = lerp(parallaxX, parallaxTargetX, pSmooth);
@@ -964,106 +1002,115 @@
     gyroRotY = lerp(gyroRotY, gyroActive ? gyroTargetRotY : 0, pSmooth);
 
     // 5. Tap hop damped harmonic spring
-    const springK = 140;
-    const springC = 14;
-    const hopAcc = -springK * hopY - springC * hopVel;
-    hopVel += hopAcc * dtSec;
-    hopY += hopVel * dtSec;
-    if (Math.abs(hopY) < 0.05 && Math.abs(hopVel) < 0.4) {
-      hopY = 0;
-      hopVel = 0;
+    if (hopY !== 0 || hopVel !== 0) {
+      const hopAcc = -140 * hopY - 14 * hopVel;
+      hopVel += hopAcc * dtSec;
+      hopY += hopVel * dtSec;
+      if (Math.abs(hopY) < 0.05 && Math.abs(hopVel) < 0.4) {
+        hopY = 0;
+        hopVel = 0;
+      }
     }
 
-    // 6. Continuous living idle motion (float, breathing, sway)
-    const idleFloatY = Math.sin(simTime * 1.45) * 6;
+    // 6. Living idle motion (gentler vertical float on mobile for razor sharpness)
+    const idleFloatY = Math.sin(simTime * 1.45) * (mobile ? 4.5 : 6);
     const breathWave = Math.sin(simTime * 1.45 - 0.5);
-    const scaleY = 1 + breathWave * 0.011;
+    const scaleY = 1 + breathWave * 0.01;
     const scaleX = 1 - breathWave * 0.004;
-    const idleRotZ = Math.sin(simTime * 0.9) * 1.4;
-    const idleRotY = Math.sin(simTime * 0.65) * 3.5;
+    const idleRotZ = Math.sin(simTime * 0.9) * (mobile ? 1.0 : 1.4);
+    const idleRotY = Math.sin(simTime * 0.65) * (mobile ? 2.4 : 3.5);
 
-    const rigX = dragX + parallaxX * 7;
-    const rigY = idleFloatY + dragY + hopY + parallaxY * 4;
-    const rotX = clamp(-dragY * 0.32 - parallaxY * 4.2 + gyroRotX, -14, 14);
+    const rigX = dragX + parallaxX * 6;
+    const rigY = idleFloatY + dragY + hopY + parallaxY * 3.5;
+    const rotX = clamp(-dragY * 0.28 - parallaxY * 4 + gyroRotX, -13, 13);
     const rotY = clamp(
-      idleRotY + dragX * 0.25 + yawVel * 0.9 + parallaxX * 6 + gyroRotY,
-      -18,
-      18
+      idleRotY + dragX * 0.24 + yawVel * 0.8 + parallaxX * 5.5 + gyroRotY,
+      -17,
+      17
     );
     const rotZ = clamp(
-      idleRotZ + dragX * 0.08 + yawVel * 0.2 + gyroRotY * 0.14,
-      -9,
-      9
+      idleRotZ + dragX * 0.07 + yawVel * 0.18 + gyroRotY * 0.14,
+      -8,
+      8
     );
 
-    if (idolRig) {
-      idolRig.style.setProperty("--rig-x", `${rigX.toFixed(2)}px`);
-      idolRig.style.setProperty("--rig-y", `${rigY.toFixed(2)}px`);
-      idolRig.style.setProperty("--rig-scale-x", scaleX.toFixed(4));
-      idolRig.style.setProperty("--rig-scale-y", scaleY.toFixed(4));
-      idolRig.style.setProperty("--rig-rot-x", `${rotX.toFixed(2)}deg`);
-      idolRig.style.setProperty("--rig-rot-y", `${rotY.toFixed(2)}deg`);
-      idolRig.style.setProperty("--rig-rot-z", `${rotZ.toFixed(2)}deg`);
-    }
+    // Direct GPU compositor transform on #idol-rig (NO cam-scale/cam-y!)
+    setTransform(
+      idolRig,
+      `perspective(1000px) translate3d(${rigX.toFixed(2)}px, ${rigY.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`,
+      styleCache,
+      "rig"
+    );
 
     // 7. Real-time contact & directional cast shadow sync
-    applyShadowSync(rigX, rigY);
+    writeShadowTransforms(rigX, rigY);
 
-    // 8. Key-light follow & subtle signature watermark drift
-    const lxStr = `${lightX.toFixed(1)}%`;
-    const lyStr = `${lightY.toFixed(1)}%`;
-    if (stageLayout) {
-      stageLayout.style.setProperty("--light-x", lxStr);
-      stageLayout.style.setProperty("--light-y", lyStr);
-      stageLayout.style.setProperty("--parallax-x", parallaxX.toFixed(3));
-      stageLayout.style.setProperty("--parallax-y", parallaxY.toFixed(3));
-    }
-    if (stageHalo) {
-      stageHalo.style.setProperty("--light-x", lxStr);
-      stageHalo.style.setProperty("--light-y", lyStr);
-    }
-    if (idolSheen) {
-      idolSheen.style.setProperty("--light-x", lxStr);
-      idolSheen.style.setProperty("--light-y", lyStr);
-    }
-    if (stageSignature) {
-      stageSignature.style.setProperty("--parallax-x", parallaxX.toFixed(3));
-      stageSignature.style.setProperty("--parallax-y", parallaxY.toFixed(3));
-    }
+    // 8. Pure GPU-translated studio softbox halo & sheen (zero radial-gradient repaint!)
+    const haloShiftX = (lightX * 36 + parallaxX * 14).toFixed(1);
+    const haloShiftY = (lightY * 26 + parallaxY * 10).toFixed(1);
+    setTransform(
+      stageHalo,
+      `translate3d(calc(-50% + ${haloShiftX}px), calc(-50% + ${haloShiftY}px), 0)`,
+      styleCache,
+      "halo"
+    );
 
-    // 9. Opposite-phase floating side panels
-    const bobLeft = Math.sin(simTime * 1.15 + 0.6) * 5;
-    const bobRight = Math.sin(simTime * 1.15 + 3.2) * 6;
-    const panelGyroX = gyroRotY * 0.45;
-    const panelGyroY = gyroRotX * 0.35;
-
-    if (floatIdentity) {
-      floatIdentity.style.setProperty(
-        "--float-x",
-        `${(parallaxX * -10 - panelGyroX).toFixed(2)}px`
-      );
-      floatIdentity.style.setProperty(
-        "--float-y",
-        `${(parallaxY * -6 - panelGyroY).toFixed(2)}px`
-      );
-      floatIdentity.style.setProperty("--float-bob-y", `${bobLeft.toFixed(2)}px`);
-    }
-    if (floatDetails) {
-      floatDetails.style.setProperty(
-        "--float-x",
-        `${(parallaxX * 12 + panelGyroX).toFixed(2)}px`
-      );
-      floatDetails.style.setProperty(
-        "--float-y",
-        `${(parallaxY * 8 + panelGyroY).toFixed(2)}px`
-      );
-      floatDetails.style.setProperty(
-        "--float-bob-y",
-        `${bobRight.toFixed(2)}px`
+    if (!mobile && idolSheen) {
+      const sheenX = (lightX * 26).toFixed(1);
+      const sheenY = (lightY * 18).toFixed(1);
+      setTransform(
+        idolSheen,
+        `translate3d(${sheenX}px, ${sheenY}px, 0)`,
+        styleCache,
+        "sheen"
       );
     }
 
-    // 10. Interactive studio dust motes
+    // 9. Signature watermark drift
+    const sigShiftX = (parallaxX * -14).toFixed(1);
+    const sigRot = mobile ? -2 : -5;
+    setTransform(
+      stageSignature,
+      `translate3d(calc(-50% + ${sigShiftX}px), 0, 0) rotate(${sigRot}deg)`,
+      styleCache,
+      "sig"
+    );
+
+    // 10. Floating side panels — SAME subtle phase on mobile so stacked cards NEVER collide!
+    const panelGyroX = gyroRotY * 0.4;
+    const panelGyroY = gyroRotX * 0.3;
+    if (mobile) {
+      const mobileBob = Math.sin(simTime * 1.15) * 2.5;
+      setTransform(
+        floatIdentity,
+        `translate3d(${(-panelGyroX).toFixed(1)}px, ${(mobileBob - panelGyroY).toFixed(2)}px, 0)`,
+        styleCache,
+        "fId"
+      );
+      setTransform(
+        floatDetails,
+        `translate3d(${panelGyroX.toFixed(1)}px, ${(mobileBob + panelGyroY).toFixed(2)}px, 0)`,
+        styleCache,
+        "fDet"
+      );
+    } else {
+      const bobLeft = Math.sin(simTime * 1.15 + 0.6) * 5;
+      const bobRight = Math.sin(simTime * 1.15 + 3.2) * 5.5;
+      setTransform(
+        floatIdentity,
+        `translate3d(${(parallaxX * -10 - panelGyroX).toFixed(2)}px, ${(parallaxY * -6 + bobLeft - panelGyroY).toFixed(2)}px, 0)`,
+        styleCache,
+        "fId"
+      );
+      setTransform(
+        floatDetails,
+        `translate3d(${(parallaxX * 12 + panelGyroX).toFixed(2)}px, ${(parallaxY * 8 + bobRight + panelGyroY).toFixed(2)}px, 0)`,
+        styleCache,
+        "fDet"
+      );
+    }
+
+    // 11. Interactive studio dust motes
     renderParticles(dtFrames);
 
     mainRaf = window.requestAnimationFrame(tick);
@@ -1092,9 +1139,11 @@
   updateReelButtonUI();
   updateReelProgressUI();
   syncAngleUI(true);
-  writeCameraVars();
+  const initialShotTarget = getShotTarget(shot);
+  camScale = initialShotTarget.scale;
+  camY = initialShotTarget.y;
+  writeCameraTransform();
 
-  // If user previously picked a non-default backdrop, honor it initially; otherwise start on beat 1 (crimson).
   if (reelPlaying) {
     currentBeatIdx = 0;
     applyStageBg(state.stageBg || "crimson", { persist: false });
@@ -1107,7 +1156,16 @@
       "resize",
       () => {
         window.clearTimeout(resizeTimer);
-        resizeTimer = window.setTimeout(resizeParticlesCanvas, 120);
+        resizeTimer = window.setTimeout(() => {
+          resizeParticlesCanvas();
+          // Recompute responsive camera framing immediately if reduced motion is on
+          if (prefersReducedMotion()) {
+            const target = getShotTarget(shot);
+            camScale = target.scale;
+            camY = target.y;
+            writeCameraTransform();
+          }
+        }, 120);
       },
       { passive: true }
     );
@@ -1154,16 +1212,16 @@
     stageObserver.observe(stageSection);
   }
 
-  /* --- Pointer Drag / Finger Tracking / Inertia / Tap Ripple --- */
+  /* --- Pointer Drag / Instant 1:1 Finger Tracking / Velocity Window --- */
   if (idolStage) {
     let activePointerId = null;
     let startX = 0;
     let startY = 0;
     let startTime = 0;
     let lastX = 0;
-    let lastMoveTime = 0;
-    let smoothVx = 0;
     let gestureDecided = false;
+    // Sliding ~80ms sample window for crisp iOS-like inertia release
+    let velocitySamples = [];
 
     const setDraggingClasses = (active) => {
       idolStage.classList.toggle("is-dragging", active);
@@ -1178,8 +1236,26 @@
       const ry = clientY - rect.top;
       pointerStageX = rx;
       pointerStageY = ry;
-      lightTargetX = clamp((rx / rect.width) * 100, 8, 92);
-      lightTargetY = clamp((ry / rect.height) * 100, 8, 86);
+      lightTargetX = clamp((rx / rect.width) * 2 - 1, -1, 1);
+      lightTargetY = clamp((ry / rect.height) * 2 - 1, -1, 1);
+    };
+
+    const pushVelocitySample = (x, now) => {
+      velocitySamples.push({ x, t: now });
+      const cutoff = now - 85;
+      while (velocitySamples.length > 2 && velocitySamples[0].t < cutoff) {
+        velocitySamples.shift();
+      }
+    };
+
+    const computeReleaseVelocityPxPerMs = (now) => {
+      const cutoff = now - 95;
+      const recent = velocitySamples.filter((s) => s.t >= cutoff);
+      if (recent.length < 2) return 0;
+      const first = recent[0];
+      const last = recent[recent.length - 1];
+      const dt = last.t - first.t;
+      return dt > 4 ? (last.x - first.x) / dt : 0;
     };
 
     const beginDrag = (pointerId) => {
@@ -1207,13 +1283,15 @@
         return;
       }
 
+      const isCancelled = Boolean(event && event.type === "pointercancel");
+      const now = performance.now();
       const endX =
         event && typeof event.clientX === "number" ? event.clientX : lastX;
       const endY =
         event && typeof event.clientY === "number" ? event.clientY : startY;
       const totalDist = Math.hypot(endX - startX, endY - startY);
-      const elapsed = performance.now() - startTime;
-      const wasTap = totalDist < 7 && elapsed < 280;
+      const elapsed = now - startTime;
+      const wasTap = !isCancelled && totalDist < 7 && elapsed < 280;
 
       if (idolStage.hasPointerCapture && activePointerId !== null) {
         try {
@@ -1225,19 +1303,18 @@
         }
       }
 
-      if (isDragging && !wasTap && !prefersReducedMotion()) {
-        const dtSinceMove = performance.now() - lastMoveTime;
-        const freshVelocity = dtSinceMove < 120 ? smoothVx : 0;
-        const degPerFrame = -freshVelocity * 16.67 * 0.85;
-        yawVel = clamp(degPerFrame, -16, 16);
+      if (isDragging && !wasTap && !isCancelled && !prefersReducedMotion()) {
+        const vx = computeReleaseVelocityPxPerMs(now);
+        const degPerPx = isMobileView() ? 0.68 : 0.85;
+        yawVel = clamp(-vx * 16.67 * degPerPx, -15, 15);
       }
 
       activePointerId = null;
       isDragging = false;
       gestureDecided = false;
+      velocitySamples = [];
       dragTargetX = 0;
       dragTargetY = 0;
-      smoothVx = 0;
       setDraggingClasses(false);
 
       if (wasTap) {
@@ -1246,15 +1323,17 @@
     };
 
     idolStage.addEventListener("pointerdown", (event) => {
+      // Ignore secondary mouse buttons and non-primary fingers (pinch/multi-touch).
+      if (event.isPrimary === false) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
 
+      const now = performance.now();
       activePointerId = event.pointerId;
       startX = event.clientX;
       startY = event.clientY;
       lastX = event.clientX;
-      startTime = performance.now();
-      lastMoveTime = startTime;
-      smoothVx = 0;
+      startTime = now;
+      velocitySamples = [{ x: event.clientX, t: now }];
       isDragging = false;
       gestureDecided = false;
 
@@ -1284,6 +1363,7 @@
           activePointerId = null;
           isDragging = false;
           gestureDecided = false;
+          velocitySamples = [];
           return;
         }
         beginDrag(event.pointerId);
@@ -1291,24 +1371,20 @@
 
       if (!isDragging) return;
 
-      // Dragging horizontally automatically exits arms-crossed pose back to turntable
       if (pose !== "turntable" && Math.abs(totalDx) >= 6) {
         setPose("turntable");
       }
 
       const now = performance.now();
-      const dtMs = Math.max(1, now - lastMoveTime);
       const stepDx = event.clientX - lastX;
       lastX = event.clientX;
-      lastMoveTime = now;
+      pushVelocitySample(event.clientX, now);
 
-      const instantVx = stepDx / dtMs;
-      smoothVx = lerp(smoothVx, instantVx, 0.45);
+      const degPerPx = isMobileView() ? 0.68 : 0.85;
+      dragTargetX = clamp(totalDx * 0.42, -36, 36);
+      dragTargetY = clamp(totalDy * 0.3, -22, 22);
 
-      dragTargetX = clamp(totalDx * 0.42, -38, 38);
-      dragTargetY = clamp(totalDy * 0.34, -24, 24);
-
-      yaw = wrapDeg(yaw - stepDx * 0.85);
+      yaw = wrapDeg(yaw - stepDx * degPerPx);
       syncAngleUI(false);
       updatePointerStagePos(event.clientX, event.clientY);
     });
@@ -1332,7 +1408,7 @@
     });
   }
 
-  // Stage-wide desktop mouse parallax & particle awareness
+  // Stage-wide desktop mouse parallax & particle cursor awareness
   if (stageSection) {
     stageSection.addEventListener(
       "pointermove",
@@ -1346,12 +1422,12 @@
         pointerStageY = ry;
 
         if (event.pointerType === "mouse") {
-          const normX = (rx / rect.width) * 2 - 1;
-          const normY = (ry / rect.height) * 2 - 1;
-          parallaxTargetX = clamp(normX, -1, 1);
-          parallaxTargetY = clamp(normY, -1, 1);
-          lightTargetX = clamp((rx / rect.width) * 100, 10, 90);
-          lightTargetY = clamp((ry / rect.height) * 100, 10, 84);
+          const normX = clamp((rx / rect.width) * 2 - 1, -1, 1);
+          const normY = clamp((ry / rect.height) * 2 - 1, -1, 1);
+          parallaxTargetX = normX;
+          parallaxTargetY = normY;
+          lightTargetX = normX;
+          lightTargetY = normY;
         }
       },
       { passive: true }
@@ -1360,8 +1436,8 @@
     stageSection.addEventListener("pointerleave", () => {
       parallaxTargetX = 0;
       parallaxTargetY = 0;
-      lightTargetX = 28;
-      lightTargetY = 24;
+      lightTargetX = -0.35;
+      lightTargetY = -0.32;
       pointerStageX = null;
       pointerStageY = null;
     });
@@ -1725,14 +1801,16 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. Scroll Reveal (.reveal)
+     8. Scroll Reveal (.reveal) — ZERO Blank Sections on Fast Mobile Scroll
+     Combines eager IntersectionObserver + passive viewport-scroll fallback.
      ------------------------------------------------------------------------ */
-  const revealEls = document.querySelectorAll(".reveal");
+  const revealEls = Array.from(document.querySelectorAll(".reveal"));
 
   if (revealEls.length > 0) {
     if (prefersReducedMotion() || !("IntersectionObserver" in window)) {
       revealEls.forEach((el) => el.classList.add("is-visible"));
     } else {
+      let pendingReveals = revealEls.slice();
       const revealObserver = new IntersectionObserver(
         (entries, obs) => {
           entries.forEach((entry) => {
@@ -1741,14 +1819,50 @@
               obs.unobserve(entry.target);
             }
           });
+          pendingReveals = pendingReveals.filter(
+            (el) => !el.classList.contains("is-visible")
+          );
         },
         {
-          threshold: 0.12,
-          rootMargin: "0px 0px -32px 0px",
+          threshold: 0.01,
+          rootMargin: "0px 0px 160px 0px",
         }
       );
 
       revealEls.forEach((el) => revealObserver.observe(el));
+
+      const revealVisibleInViewport = () => {
+        if (pendingReveals.length === 0) {
+          window.removeEventListener("scroll", onRevealScroll);
+          window.removeEventListener("resize", onRevealScroll);
+          return;
+        }
+        const limitY = window.innerHeight + 120;
+        for (let i = pendingReveals.length - 1; i >= 0; i -= 1) {
+          const el = pendingReveals[i];
+          const rect = el.getBoundingClientRect();
+          if (rect.top < limitY) {
+            el.classList.add("is-visible");
+            revealObserver.unobserve(el);
+            pendingReveals.splice(i, 1);
+          }
+        }
+      };
+
+      let revealScrollTick = false;
+      function onRevealScroll() {
+        if (revealScrollTick) return;
+        revealScrollTick = true;
+        window.requestAnimationFrame(() => {
+          revealScrollTick = false;
+          revealVisibleInViewport();
+        });
+      }
+
+      // Immediately reveal anything already near/in view on initial load.
+      revealVisibleInViewport();
+      window.addEventListener("scroll", onRevealScroll, { passive: true });
+      window.addEventListener("resize", onRevealScroll, { passive: true });
     }
   }
 

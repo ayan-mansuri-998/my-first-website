@@ -18,6 +18,13 @@
     content="Interactive 3D character idol portfolio for Ayan Mansuri (@ayan-mansuri-998). Rotate the masked studio figure, customize details live, and explore web experiments."
   >
 
+  <!-- Inline SVG fox-mask favicon (prevents /favicon.ico 404 requests) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c62b35'/%3E%3Cpath d='M16 14l10 11h12l10-11 2 22c0 10-8 16-18 16s-18-6-18-16l2-22z' fill='%23fdfaf5'/%3E%3Cpath d='M19 19l6 6h-5l-1-6zm26 0l-6 6h5l1-6z' fill='%23de9aa5'/%3E%3Cellipse cx='25' cy='37' rx='3' ry='3.6' fill='%23141c2c'/%3E%3Cellipse cx='39' cy='37' rx='3' ry='3.6' fill='%23141c2c'/%3E%3Ccircle cx='32' cy='43' r='2.2' fill='%23141c2c'/%3E%3C/svg%3E"
+  >
+
   <!-- Google Fonts: Instrument Serif (display), Caveat (signature), Plus Jakarta Sans (body), JetBrains Mono (index meta/code) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -113,7 +120,7 @@
             <h1 class="hero-name" id="hero-title" data-owner-name>Ayan Mansuri</h1>
             <p class="hero-role" id="hero-lead" data-owner-tagline>Creative Builder &amp; Aspiring Web Developer</p>
             <p class="hero-meta">
-              <span data-owner-handle>@ayan-mansuri-998</span> · <span data-owner-location>India</span>
+              <span class="meta-handle" data-owner-handle>@ayan-mansuri-998</span><span class="meta-sep" aria-hidden="true"> · </span><span class="meta-location" data-owner-location>India</span>
             </p>
             <div class="cta-row hero-ctas-desktop">
               <a href="#work" class="btn btn-primary" id="hero-cta-work">View Work</a>
@@ -131,7 +138,9 @@
           >
             <div class="stage-halo" aria-hidden="true"></div>
 
-            <div class="idol-rig" id="idol-rig">
+            <!-- Dedicated camera zoom layer so shot framing never doubles up with #idol-rig drag transforms -->
+            <div class="idol-camera" id="idol-camera">
+              <div class="idol-rig" id="idol-rig">
               <div class="idol-figure" id="idol-figure">
                 <img
                   class="idol-img is-active"
@@ -241,6 +250,7 @@
               <div class="idol-cast-shadow" id="idol-cast-shadow" aria-hidden="true"></div>
               <div class="idol-shadow" aria-hidden="true"></div>
               <div class="floor-ripple" id="floor-ripple" aria-hidden="true"></div>
+              </div>
             </div>
           </div>
 
