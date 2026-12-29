@@ -1306,7 +1306,7 @@
       if (isDragging && !wasTap && !isCancelled && !prefersReducedMotion()) {
         const vx = computeReleaseVelocityPxPerMs(now);
         const degPerPx = isMobileView() ? 0.68 : 0.85;
-        yawVel = clamp(-vx * 16.67 * degPerPx, -15, 15);
+        yawVel = clamp(vx * 16.67 * degPerPx, -15, 15);
       }
 
       activePointerId = null;
@@ -1384,7 +1384,7 @@
       dragTargetX = clamp(totalDx * 0.42, -36, 36);
       dragTargetY = clamp(totalDy * 0.3, -22, 22);
 
-      yaw = wrapDeg(yaw - stepDx * degPerPx);
+      yaw = wrapDeg(yaw + stepDx * degPerPx);
       syncAngleUI(false);
       updatePointerStagePos(event.clientX, event.clientY);
     });
