@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <!--
-  AYAN MANSURI — Clean Single-Page Character Card
-  ===============================================
-  Minimalist single-page showcase featuring a floating water-wave name
-  above the centered 3D character avatar, with personal goal, direct
-  contacts, and quick details framed directly underneath.
+  AYAN MANSURI — Apple Minimalist Personal Showcase
+  =================================================
+  Clean, light pearl studio page inspired by Apple's SF design system
+  and official iOS app colors. Plain HTML5, CSS3, and vanilla JavaScript.
 -->
 <html lang="en">
 <head>
@@ -14,21 +13,21 @@
   <title>AYAN MANSURI</title>
   <meta
     name="description"
-    content="AYAN MANSURI — Creative builder from India exploring web design and 3D interfaces. Connect on GitHub (ayan-mansuri-998), Instagram (ayan.mansuri.998), or phone."
+    content="AYAN MANSURI — Creative builder from India exploring web design and 3D interfaces. View featured work, connect on GitHub (ayan-mansuri-998), Instagram (ayan.mansuri.998), or phone."
   >
 
-  <!-- Inline SVG fox-mask favicon (prevents /favicon.ico 404 requests) -->
+  <!-- Inline SVG fox-mask favicon in Apple Blue -->
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23c42b35'/%3E%3Cpath d='M16 14l10 11h12l10-11 2 22c0 10-8 16-18 16s-18-6-18-16l2-22z' fill='%23fdfaf5'/%3E%3Cpath d='M19 19l6 6h-5l-1-6zm26 0l-6 6h5l1-6z' fill='%23de9aa5'/%3E%3Cellipse cx='25' cy='37' rx='3' ry='3.6' fill='%23141c2c'/%3E%3Cellipse cx='39' cy='37' rx='3' ry='3.6' fill='%23141c2c'/%3E%3Ccircle cx='32' cy='43' r='2.2' fill='%23141c2c'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23007AFF'/%3E%3Cpath d='M16 14l10 11h12l10-11 2 22c0 10-8 16-18 16s-18-6-18-16l2-22z' fill='%23ffffff'/%3E%3Cpath d='M19 19l6 6h-5l-1-6zm26 0l-6 6h5l1-6z' fill='%23ff2d55'/%3E%3Cellipse cx='25' cy='37' rx='3' ry='3.6' fill='%231d1d1f'/%3E%3Cellipse cx='39' cy='37' rx='3' ry='3.6' fill='%231d1d1f'/%3E%3Ccircle cx='32' cy='43' r='2.2' fill='%231d1d1f'/%3E%3C/svg%3E"
   >
 
-  <!-- Google Fonts: Instrument Serif (display), Plus Jakarta Sans (body), JetBrains Mono (labels) -->
+  <!-- Google Fonts: Inter (SF Pro fallback) & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   >
 
@@ -36,10 +35,10 @@
   <script src="script.js" defer></script>
 </head>
 <body>
-  <!-- Thin scroll progress hairline driven by script.js -->
+  <!-- Thin Apple Blue scroll progress hairline driven by script.js -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Rich crimson curved studio cyclorama backdrop -->
+  <!-- Luminous pearl studio cyclorama backdrop -->
   <div class="studio-cyclorama" aria-hidden="true">
     <div class="cyclo-floor"></div>
   </div>
@@ -176,12 +175,20 @@
     <section class="details-stack" id="profile-details" aria-label="Personal details and goal">
       <!-- Card 1: Goal & Bio -->
       <article class="detail-card goal-card">
-        <p class="card-label">MY GOAL</p>
+        <div class="card-head">
+          <span class="app-squircle app-blue" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9" />
+              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+            </svg>
+          </span>
+          <p class="card-label">MY GOAL</p>
+        </div>
         <p class="goal-statement">To master frontend craft and interactive 3D web design — turning creative ideas into fast, expressive websites built right from my phone.</p>
         <p class="bio-sub">Exploring clean typography, living motion, and web interfaces while building my foundation one project at a time.</p>
       </article>
 
-      <!-- Card 2: Direct Contacts & Handles -->
+      <!-- Card 2: Direct Contacts & Handles with iOS App Squircle Icons -->
       <article class="detail-card connect-card">
         <p class="card-label">CONNECT &amp; DETAILS</p>
         <ul class="contact-list">
@@ -193,6 +200,12 @@
               target="_blank"
               rel="noopener noreferrer"
             >
+              <span class="app-squircle app-slate" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="16 18 22 12 16 6" />
+                  <polyline points="8 6 2 12 8 18" />
+                </svg>
+              </span>
               <span class="row-label">GitHub ID</span>
               <span class="row-value">ayan-mansuri-998</span>
             </a>
@@ -203,6 +216,11 @@
               id="phone-link"
               href="tel:9022878043"
             >
+              <span class="app-squircle app-green" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                </svg>
+              </span>
               <span class="row-label">Phone</span>
               <span class="row-value">9022878043</span>
             </a>
@@ -222,6 +240,13 @@
               target="_blank"
               rel="noopener noreferrer"
             >
+              <span class="app-squircle app-coral" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="18" height="18" rx="5" ry="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                </svg>
+              </span>
               <span class="row-label">Instagram</span>
               <span class="row-value">ayan.mansuri.998</span>
             </a>
@@ -233,19 +258,19 @@
       <article class="detail-card facts-card">
         <p class="card-label">CURRENTLY</p>
         <dl class="facts-grid">
-          <div>
+          <div class="fact-item">
             <dt>Focus</dt>
             <dd>Web Design &amp; 3D UI</dd>
           </div>
-          <div>
+          <div class="fact-item">
             <dt>Learning</dt>
             <dd>HTML, CSS &amp; JavaScript</dd>
           </div>
-          <div>
+          <div class="fact-item">
             <dt>Location</dt>
             <dd>India</dd>
           </div>
-          <div>
+          <div class="fact-item">
             <dt>Workflow</dt>
             <dd>Mobile-first via GitHub</dd>
           </div>
@@ -256,7 +281,7 @@
     <!-- Subtle editorial divider between personal card and portfolio work -->
     <div class="section-divider" aria-hidden="true"><span></span></div>
 
-    <!-- 4. Featured Portfolio Section: Akram's Genius Academy -->
+    <!-- 4. Featured Portfolio Section: Akram's Genius Academy (Live Site Only) -->
     <section class="portfolio-section reveal" id="portfolio" aria-label="Featured portfolio work">
       <div class="section-head">
         <p class="card-label">PORTFOLIO · 01</p>
@@ -266,9 +291,11 @@
       <article class="detail-card project-showcase">
         <div class="browser-frame">
           <div class="browser-bar" aria-hidden="true">
-            <span></span>
-            <span></span>
-            <span></span>
+            <div class="browser-dots">
+              <span class="dot-red"></span>
+              <span class="dot-yellow"></span>
+              <span class="dot-green"></span>
+            </div>
             <span class="browser-url">genius-tuition-classes.vercel.app</span>
           </div>
           <div class="browser-screen">
@@ -304,56 +331,49 @@
               target="_blank"
               rel="noopener noreferrer"
             >Visit Live Site ↗</a>
-            <a
-              class="btn-glass"
-              id="akram-repo-link"
-              href="https://github.com/harrypeter07/genius-tuition-classes"
-              target="_blank"
-              rel="noopener noreferrer"
-            >GitHub Repo ↗</a>
           </div>
         </div>
       </article>
     </section>
 
-    <!-- 5. Craft & Stack Section -->
+    <!-- 5. Craft & Stack Section (official Apple app colors) -->
     <section class="skills-section reveal" id="skills" aria-label="Skills and workflow">
       <article class="detail-card">
         <p class="card-label">CRAFT &amp; STACK</p>
         <h2 class="section-title section-title-sm">What goes into every <em>build</em></h2>
 
         <ul class="skill-bars">
-          <li class="skill-item" data-level="88">
+          <li class="skill-item" data-level="88" data-color="orange">
             <div class="skill-head">
               <span>HTML5 &amp; Semantic Structure</span>
               <span class="skill-pct">88%</span>
             </div>
             <div class="skill-track"><div class="skill-fill"></div></div>
           </li>
-          <li class="skill-item" data-level="85">
+          <li class="skill-item" data-level="85" data-color="blue">
             <div class="skill-head">
               <span>CSS3, Motion &amp; Responsive UI</span>
               <span class="skill-pct">85%</span>
             </div>
             <div class="skill-track"><div class="skill-fill"></div></div>
           </li>
-          <li class="skill-item" data-level="82">
+          <li class="skill-item" data-level="82" data-color="teal">
             <div class="skill-head">
               <span>JavaScript &amp; Interactive 3D</span>
               <span class="skill-pct">82%</span>
             </div>
             <div class="skill-track"><div class="skill-fill"></div></div>
           </li>
-          <li class="skill-item" data-level="78">
+          <li class="skill-item" data-level="78" data-color="green">
             <div class="skill-head">
               <span>Next.js, React &amp; TypeScript</span>
               <span class="skill-pct">78%</span>
             </div>
             <div class="skill-track"><div class="skill-fill"></div></div>
           </li>
-          <li class="skill-item" data-level="92">
+          <li class="skill-item" data-level="92" data-color="red">
             <div class="skill-head">
-              <span>Mobile-First Shipping via GitHub</span>
+              <span>Mobile-First Web Craft</span>
               <span class="skill-pct">92%</span>
             </div>
             <div class="skill-track"><div class="skill-fill"></div></div>
@@ -387,7 +407,7 @@
             <span class="journey-step">03</span>
             <div class="journey-copy">
               <h3 class="journey-title">Living 3D Identity</h3>
-              <p class="journey-desc">Crafting a signature personal corner with a water-wave title, 8-angle finger-rotatable character avatar, and gallery-grade motion.</p>
+              <p class="journey-desc">Crafting a signature personal corner with a water-wave title, 8-angle finger-rotatable character avatar, and Apple-inspired clarity.</p>
             </div>
           </li>
         </ol>
@@ -399,7 +419,7 @@
     </footer>
   </main>
 
-  <!-- Floating bottom quick-jump pill dock -->
+  <!-- Floating frosted iOS-style bottom quick-jump pill dock -->
   <nav class="quick-dock" id="quick-dock" aria-label="Section shortcuts">
     <a class="dock-link is-active" href="#wave-header">Avatar</a>
     <a class="dock-link" href="#profile-details">Details</a>
@@ -407,7 +427,7 @@
     <a class="dock-link" href="#skills">Craft</a>
   </nav>
 
-  <!-- One-tap copy notification toast -->
+  <!-- Dynamic-Island-inspired copy notification toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

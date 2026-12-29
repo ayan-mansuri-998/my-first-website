@@ -1,20 +1,21 @@
 # AYAN MANSURI
 
-A clean, personal showcase built with plain HTML, CSS, and vanilla JavaScript — zero frameworks, zero build step, and zero clutter on the hero avatar.
+A clean, Apple-inspired personal showcase built with plain HTML, CSS, and vanilla JavaScript — zero frameworks, zero build step, and zero clutter on the hero avatar.
 
-## What's Inside
+## Design & Features
 
+- **Apple Studio Palette:** Luminous pearl silver ground (`#F5F5F7`), crisp `#FFFFFF` cards, `#1D1D1F` primary ink, `#6E6E73` secondary text, SF Pro / Inter display typography, and official Apple app system colors (`#007AFF` Blue, `#34C759` Green, `#FF9500` Orange, `#30B0C7` Teal, `#FF2D55` Coral, `#FF3B30` Red).
 - **Floating Water-Wave Name & 360° Avatar:** `AYAN MANSURI` floats in a smooth dual-harmonic liquid water wave above the top-center 3D character idol. Drag directly on the avatar with your finger (or focus it and use `ArrowLeft` / `ArrowRight`) to rotate across all 8 aligned `840×1120` RGBA frames (`0°–320°`) with zero rotator buttons or bars.
-- **Details Under the Avatar:** Frosted glass cards with **My Goal**, **Connect & Details** (`ayan-mansuri-998`, clickable phone `9022878043` with one-tap **Copy**, and Instagram `ayan.mansuri.998`), and **Currently**.
-- **Featured Portfolio (`#portfolio`):** Browser mockup showcase of **Akram's Genius Academy** (`https://genius-tuition-classes.vercel.app`), built with Next.js 16, React 19, TypeScript, Tailwind v4, and PostgreSQL (`https://github.com/harrypeter07/genius-tuition-classes`).
-- **Craft & Stack (`#skills`) + Journey (`#journey`):** Scroll-triggered progress bars, three builder milestones, a subtle `2px` scroll progress hairline, one-tap copy toast, and a compact floating bottom quick-jump dock (`Avatar · Details · Portfolio · Craft`).
+- **Details Under the Avatar:** Rounded Apple-style cards with iOS app squircle icons holding **My Goal**, **Connect & Details** (GitHub `ayan-mansuri-998`, clickable phone `9022878043` with one-tap **Copy**, and Instagram `ayan.mansuri.998`), and **Currently**.
+- **Featured Portfolio (`#portfolio`):** macOS Safari mockup showcase of **Akram's Genius Academy** (`https://genius-tuition-classes.vercel.app`), built with Next.js 16, React 19, TypeScript, Tailwind v4, and PostgreSQL.
+- **Craft & Stack (`#skills`) + Journey (`#journey`):** Apple-colored animated progress bars, three builder milestones, a `2px` scroll progress hairline, Dynamic-Island-inspired copy toast, and a frosted iOS quick-jump pill dock (`Avatar · Details · Portfolio · Craft`).
 
 ## Files
 
 ```text
 my-first-website/
 ├── index.html   # Single-page markup (wave name, 8-angle avatar, details, portfolio & craft)
-├── styles.css   # Crimson studio cyclorama, frosted glass cards, browser frame & dock
-├── script.js    # 60fps wave/avatar physics, scroll reveal, progress bar, dock & copy toast
+├── styles.css   # Apple pearl studio, squircle icons, Safari mockup, skill bars & frosted dock
+├── script.js    # 60fps wave/avatar physics, tinted dust motes, reveals, dock & copy toast
 └── assets/      # 8 aligned idol-*.png renders (840×1120 RGBA) + akram-genius-preview.png (1200×621)
 ```

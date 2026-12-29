@@ -175,8 +175,14 @@
 
   /* ------------------------------------------------------------------------
      6. Ambient Floating Dust Motes Canvas (#stage-particles)
-     18 warm-ivory motes on desktop, 12 on mobile (<= 768px), DPR <= 2.
+     18 airy Apple-tinted motes on desktop, 12 on mobile (<= 768px), DPR <= 2.
      ------------------------------------------------------------------------ */
+  const APPLE_PARTICLE_RGB = [
+    "0, 122, 255",   // Apple Blue
+    "48, 176, 199",  // Apple Teal
+    "110, 110, 115", // Soft Cool Slate
+  ];
+
   let dustMotes = [];
   let canvasWidth = 0;
   let canvasHeight = 0;
@@ -192,8 +198,8 @@
       vy: -0.07 - Math.random() * 0.18,
       ox: 0,
       oy: 0,
-      alpha: 0.15 + Math.random() * 0.25,
-      isWarm: Math.random() < 0.35,
+      alpha: 0.14 + Math.random() * 0.14,
+      colorIndex: Math.floor(Math.random() * 3),
       phase: Math.random() * Math.PI * 2,
       twinkleSpeed: 0.009 + Math.random() * 0.012,
     };
@@ -264,9 +270,9 @@
       if (m.x < -10) m.x = canvasWidth + 10;
       if (m.x > canvasWidth + 10) m.x = -10;
 
-      const twinkle = 0.6 + 0.4 * Math.sin(m.phase);
-      const alpha = Math.min(0.4, m.alpha * twinkle);
-      const rgb = m.isWarm ? "255, 208, 198" : "253, 246, 238";
+      const twinkle = 0.65 + 0.35 * Math.sin(m.phase);
+      const alpha = clamp(m.alpha * twinkle, 0.12, 0.28);
+      const rgb = APPLE_PARTICLE_RGB[m.colorIndex] || APPLE_PARTICLE_RGB[0];
 
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
