@@ -713,12 +713,64 @@ a {
 
 .section-head {
   width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
   margin-bottom: 0.9rem;
   padding-inline: 0.15rem;
 }
 
+.section-head-copy {
+  min-width: 0;
+}
+
 .section-head .card-label {
   margin-bottom: 0.3rem;
+}
+
+.shelf-arrows {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.shelf-arrow {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  color: var(--ink);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color var(--t-fast) var(--ease-out),
+    color var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out),
+    opacity var(--t-fast) var(--ease-out);
+}
+
+.shelf-arrow:hover:not(:disabled),
+.shelf-arrow:focus-visible:not(:disabled) {
+  border-color: var(--apple-blue);
+  color: var(--apple-blue);
+  background-color: #ffffff;
+  transform: scale(1.04);
+}
+
+.shelf-arrow:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.shelf-arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .section-title {
@@ -744,7 +796,7 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   9. Featured Portfolio Showcase (Light macOS Safari Window)
+   9. Featured Portfolio Shelf (Side-by-Side Horizontal Scroll)
    -------------------------------------------------------------------------- */
 
 .portfolio-section,
@@ -753,6 +805,7 @@ a {
   position: relative;
   z-index: 2;
   width: 100%;
+  min-width: 0;
 }
 
 .skills-section,
@@ -762,13 +815,40 @@ a {
 
 .projects-grid {
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
+  grid-auto-flow: column;
+  grid-auto-columns: min(86%, 440px);
+  align-items: stretch;
+  gap: 1rem;
+  overflow-x: auto;
+  overflow-y: visible;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+  padding: 0.25rem 0.25rem 1rem;
+  scroll-padding-inline: 0.25rem;
+  scrollbar-width: none;
+}
+
+.projects-grid::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .projects-grid {
+    grid-auto-columns: min(78%, 540px);
+    gap: 1.15rem;
+  }
 }
 
 .project-showcase {
+  scroll-snap-align: start;
   min-width: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -859,6 +939,7 @@ a {
 }
 
 .project-body {
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
@@ -914,7 +995,45 @@ a {
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
-  margin-top: 0.5rem;
+  margin-top: auto;
+  padding-top: 0.45rem;
+}
+
+/* Apple pill pagination dots beneath the portfolio shelf */
+.shelf-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.2rem;
+}
+
+.shelf-dot {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background-color: rgba(29, 29, 31, 0.2);
+  cursor: pointer;
+  transition: width 240ms var(--ease-out),
+    background-color 200ms ease;
+}
+
+.shelf-dot::after {
+  content: '';
+  position: absolute;
+  inset: -10px -8px;
+}
+
+.shelf-dot:hover {
+  background-color: rgba(29, 29, 31, 0.38);
+}
+
+.shelf-dot.is-active {
+  width: 24px;
+  background-color: var(--apple-blue);
 }
 
 .btn-solid {
@@ -1197,7 +1316,8 @@ html:not(.js-enabled) .skill-fill {
    -------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  html,
+  .projects-grid {
     scroll-behavior: auto;
   }
 

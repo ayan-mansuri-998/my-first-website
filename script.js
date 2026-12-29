@@ -1,9 +1,9 @@
 /* ==========================================================================
    AYAN MANSURI — Clean Single-Page Idol Card (script.js)
-   Phase 8: Locked-60fps traveling liquid water-wave name, living top-center
-   3D avatar with direct 8-angle 360° finger rotation & inertia spin (zero
-   rotator clutter), Akram's Genius Academy showcase reveal, scroll progress,
-   skill bars, quick-jump dock, and one-tap copy phone toast.
+   Phase 11: Locked-60fps traveling liquid water-wave name, living top-center
+   3D avatar with direct 8-angle 360° finger rotation & inertia spin, Apple
+   dust motes, side-by-side portfolio shelf pagination & sync, scroll
+   progress, skill bars, quick-jump dock, and one-tap copy phone toast.
    Zero dependencies, pure ES6 IIFE, strict mode, all DOM queries guarded.
    ========================================================================== */
 
@@ -996,6 +996,196 @@
       } else {
         showToast(`Couldn't copy — please copy ${value}`);
       }
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     13. Side-by-Side Portfolio Shelf Pagination & Sync (#projects-grid)
+     Passive rAF-throttled scroll sync + clickable Apple dots & prev/next.
+     ------------------------------------------------------------------------ */
+  const projectsGrid = document.getElementById("projects-grid");
+  const shelfPrevBtn = document.getElementById("shelf-prev");
+  const shelfNextBtn = document.getElementById("shelf-next");
+  const portfolioDotsWrap = document.getElementById("portfolio-dots");
+  const shelfDots = portfolioDotsWrap
+    ? Array.from(portfolioDotsWrap.querySelectorAll(".shelf-dot"))
+    : [];
+  const shelfSlides = projectsGrid
+    ? Array.from(projectsGrid.querySelectorAll(".project-showcase"))
+    : [];
+
+  if (projectsGrid && shelfSlides.length > 0) {
+    let activeSlideIndex = 0;
+    let lockedSlideIndex = null;
+    let lockedScrollTarget = 0;
+    let lockReleaseTimer = null;
+    let shelfScrollTicking = false;
+
+    const getSlideScrollLeft = (slide) => {
+      const gridStyle = window.getComputedStyle(projectsGrid);
+      const padLeft = parseFloat(gridStyle.paddingLeft) || 0;
+      const gridRect = projectsGrid.getBoundingClientRect();
+      const slideRect = slide.getBoundingClientRect();
+      const rawLeft =
+        projectsGrid.scrollLeft +
+        (slideRect.left - gridRect.left) -
+        (projectsGrid.clientLeft || 0) -
+        padLeft;
+      const maxLeft = Math.max(
+        0,
+        projectsGrid.scrollWidth - projectsGrid.clientWidth
+      );
+      return clamp(rawLeft, 0, maxLeft);
+    };
+
+    const getClosestSlideIndex = () => {
+      const maxLeft = Math.max(
+        0,
+        projectsGrid.scrollWidth - projectsGrid.clientWidth
+      );
+      if (maxLeft > 0 && projectsGrid.scrollLeft >= maxLeft - 8) {
+        return shelfSlides.length - 1;
+      }
+
+      const currentLeft = projectsGrid.scrollLeft;
+      let bestIdx = 0;
+      let bestDist = Infinity;
+
+      for (let i = 0; i < shelfSlides.length; i += 1) {
+        const dist = Math.abs(getSlideScrollLeft(shelfSlides[i]) - currentLeft);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestIdx = i;
+        }
+      }
+      return bestIdx;
+    };
+
+    const updateShelfUI = (index) => {
+      const safeIndex = clamp(index, 0, shelfSlides.length - 1);
+      activeSlideIndex = safeIndex;
+
+      shelfDots.forEach((dot, idx) => {
+        const rawIdx = Number(dot.dataset.slideIndex);
+        const dotIdx = Number.isFinite(rawIdx) ? rawIdx : idx;
+        const isCurrent = dotIdx === safeIndex;
+        dot.classList.toggle("is-active", isCurrent);
+        dot.setAttribute("aria-selected", String(isCurrent));
+      });
+
+      if (shelfPrevBtn) {
+        shelfPrevBtn.disabled = safeIndex === 0;
+      }
+      if (shelfNextBtn) {
+        shelfNextBtn.disabled = safeIndex >= shelfSlides.length - 1;
+      }
+    };
+
+    const clearSlideLock = () => {
+      lockedSlideIndex = null;
+      window.clearTimeout(lockReleaseTimer);
+      lockReleaseTimer = null;
+    };
+
+    const syncShelfFromScroll = () => {
+      shelfScrollTicking = false;
+
+      if (lockedSlideIndex !== null) {
+        if (Math.abs(projectsGrid.scrollLeft - lockedScrollTarget) <= 3) {
+          const settledIdx = lockedSlideIndex;
+          clearSlideLock();
+          updateShelfUI(settledIdx);
+        }
+        return;
+      }
+
+      updateShelfUI(getClosestSlideIndex());
+    };
+
+    const scheduleShelfSync = () => {
+      if (shelfScrollTicking) return;
+      shelfScrollTicking = true;
+      window.requestAnimationFrame(syncShelfFromScroll);
+    };
+
+    const goToSlide = (targetIndex) => {
+      const safeIndex = clamp(targetIndex, 0, shelfSlides.length - 1);
+      const slide = shelfSlides[safeIndex];
+      if (!slide) return;
+
+      const targetLeft = getSlideScrollLeft(slide);
+      updateShelfUI(safeIndex);
+
+      if (prefersReducedMotion()) {
+        clearSlideLock();
+        projectsGrid.scrollTo({ left: targetLeft, behavior: "auto" });
+        return;
+      }
+
+      lockedSlideIndex = safeIndex;
+      lockedScrollTarget = targetLeft;
+      window.clearTimeout(lockReleaseTimer);
+      lockReleaseTimer = window.setTimeout(() => {
+        clearSlideLock();
+        updateShelfUI(getClosestSlideIndex());
+      }, 650);
+
+      projectsGrid.scrollTo({ left: targetLeft, behavior: "smooth" });
+    };
+
+    // Initial sync on load
+    updateShelfUI(getClosestSlideIndex());
+
+    projectsGrid.addEventListener("scroll", scheduleShelfSync, {
+      passive: true,
+    });
+    window.addEventListener("resize", scheduleShelfSync, { passive: true });
+
+    // Any direct user swipe or wheel cancels programmatic smooth-scroll lock immediately
+    ["pointerdown", "touchstart", "wheel"].forEach((evtName) => {
+      projectsGrid.addEventListener(
+        evtName,
+        () => {
+          if (lockedSlideIndex !== null) {
+            clearSlideLock();
+          }
+        },
+        { passive: true }
+      );
+    });
+
+    if (shelfPrevBtn) {
+      shelfPrevBtn.addEventListener("click", () => {
+        goToSlide(activeSlideIndex - 1);
+      });
+    }
+
+    if (shelfNextBtn) {
+      shelfNextBtn.addEventListener("click", () => {
+        goToSlide(activeSlideIndex + 1);
+      });
+    }
+
+    shelfDots.forEach((dot, idx) => {
+      dot.addEventListener("click", () => {
+        const rawIdx = Number(dot.dataset.slideIndex);
+        const targetIdx = Number.isFinite(rawIdx) ? rawIdx : idx;
+        goToSlide(targetIdx);
+      });
+
+      dot.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          const next = clamp(activeSlideIndex + 1, 0, shelfSlides.length - 1);
+          goToSlide(next);
+          if (shelfDots[next]) shelfDots[next].focus();
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          const prev = clamp(activeSlideIndex - 1, 0, shelfSlides.length - 1);
+          goToSlide(prev);
+          if (shelfDots[prev]) shelfDots[prev].focus();
+        }
+      });
     });
   }
 })();

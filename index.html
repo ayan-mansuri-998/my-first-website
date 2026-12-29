@@ -281,14 +281,25 @@
     <!-- Subtle editorial divider between personal card and portfolio work -->
     <div class="section-divider" aria-hidden="true"><span></span></div>
 
-    <!-- 4. Featured Portfolio Section: Akram's Genius Academy & ARIS Gurukul (Live Sites Only) -->
+    <!-- 4. Featured Portfolio Section: Akram's Genius Academy & ARIS Gurukul (Side-by-Side Shelf) -->
     <section class="portfolio-section reveal" id="portfolio" aria-label="Featured portfolio work">
       <div class="section-head">
-        <p class="card-label">PORTFOLIO · 02</p>
-        <h2 class="section-title">Featured <em>Projects</em></h2>
+        <div class="section-head-copy">
+          <p class="card-label">PORTFOLIO · 02</p>
+          <h2 class="section-title">Featured <em>Projects</em></h2>
+        </div>
+
+        <div class="shelf-arrows" aria-label="Scroll portfolio projects">
+          <button type="button" class="shelf-arrow" id="shelf-prev" aria-label="Previous project" disabled>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="shelf-arrow" id="shelf-next" aria-label="Next project">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
       </div>
 
-      <div class="projects-grid">
+      <div class="projects-grid" id="projects-grid" role="region" aria-label="Side-by-side featured projects">
         <article class="detail-card project-showcase">
           <div class="browser-frame">
             <div class="browser-bar" aria-hidden="true">
@@ -382,6 +393,11 @@
             </div>
           </div>
         </article>
+      </div>
+
+      <div class="shelf-dots" id="portfolio-dots" role="tablist" aria-label="Choose project slide">
+        <button type="button" class="shelf-dot is-active" role="tab" aria-selected="true" data-slide-index="0" aria-label="Akram's Genius Academy"></button>
+        <button type="button" class="shelf-dot" role="tab" aria-selected="false" data-slide-index="1" aria-label="ARIS Gurukul"></button>
       </div>
     </section>
 
