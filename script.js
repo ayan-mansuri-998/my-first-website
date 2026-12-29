@@ -1,7 +1,8 @@
 /* ==========================================================================
    AYAN MANSURI — Clean Single-Page Idol Card (script.js)
-   Phase 6: Locked-60fps traveling liquid water-wave name, living top-center
-   3D avatar with gentle touch tilt & tap ripple, and subtle ambient motes.
+   Phase 7: Locked-60fps traveling liquid water-wave name, living top-center
+   3D avatar with direct 8-angle 360° finger rotation & inertia spin (zero
+   UI clutter), synced shadows, tap ripple, and subtle ambient dust motes.
    Zero dependencies, pure ES6 IIFE, strict mode, all DOM queries guarded.
    ========================================================================== */
 
@@ -25,6 +26,11 @@
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const lerp = (a, b, t) => a + (b - a) * t;
+  const wrapDeg = (deg) => ((deg % 360) + 360) % 360;
+  const shortestDeltaDeg = (from, to) => {
+    const diff = wrapDeg(to - from);
+    return diff > 180 ? diff - 360 : diff;
+  };
 
   // Cache last written strings so unchanged frames skip DOM writes completely.
   const styleCache = Object.create(null);
@@ -44,12 +50,17 @@
   /* ------------------------------------------------------------------------
      2. DOM References (all safely guarded)
      ------------------------------------------------------------------------ */
-  const waveChars = Array.from(document.querySelectorAll("#wave-name .wave-char"));
+  const waveChars = Array.from(
+    document.querySelectorAll("#wave-name .wave-char")
+  );
   const waterRibbonPath = document.getElementById("water-ribbon-path");
 
   const idolStage = document.getElementById("idol-stage");
   const idolRig = document.getElementById("idol-rig");
   const idolFigure = document.getElementById("idol-figure");
+  const idolImgs = Array.from(
+    document.querySelectorAll(".idol-img[data-angle]")
+  );
   const idolShadow =
     document.getElementById("idol-shadow") ||
     document.querySelector(".idol-shadow");
@@ -68,7 +79,69 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. Traveling Water Ribbon SVG Path Generator
+     4. 8-Angle 360° Turntable State & Helpers
+     ------------------------------------------------------------------------ */
+  const ANGLES = [
+    { name: "front", deg: 0 },
+    { name: "right", deg: 40 },
+    { name: "side-right", deg: 90 },
+    { name: "back-right", deg: 140 },
+    { name: "back", deg: 180 },
+    { name: "back-left", deg: 220 },
+    { name: "side-left", deg: 270 },
+    { name: "left", deg: 320 },
+  ];
+
+  let yaw = 0; // continuous 0..360°
+  let yawVel = 0; // deg per 60Hz frame
+  let targetYaw = null; // shortest-arc spring target for keyboard arrow stepping
+  let activeAngleName = "";
+  let isDragging = false;
+
+  function findNearestAngle(deg) {
+    const wrapped = wrapDeg(deg);
+    let best = ANGLES[0];
+    let bestDist = Infinity;
+    for (let i = 0; i < ANGLES.length; i += 1) {
+      const dist = Math.abs(shortestDeltaDeg(wrapped, ANGLES[i].deg));
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = ANGLES[i];
+      }
+    }
+    return best;
+  }
+
+  function syncActiveAngle(force = false) {
+    if (idolImgs.length === 0) return;
+    const nearest = findNearestAngle(yaw);
+    if (!force && nearest.name === activeAngleName) return;
+
+    activeAngleName = nearest.name;
+    idolImgs.forEach((img) => {
+      img.classList.toggle("is-active", img.dataset.angle === nearest.name);
+    });
+  }
+
+  function stepAngle(delta) {
+    yawVel = 0;
+    const base = targetYaw !== null ? targetYaw : yaw;
+    const current = findNearestAngle(base);
+    const idx = ANGLES.findIndex((a) => a.name === current.name);
+    const nextIdx = (idx + delta + ANGLES.length * 4) % ANGLES.length;
+    const nextDeg = ANGLES[nextIdx].deg;
+
+    if (prefersReducedMotion()) {
+      yaw = nextDeg;
+      targetYaw = null;
+      syncActiveAngle(true);
+    } else {
+      targetYaw = nextDeg;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     5. Traveling Water Ribbon SVG Path Generator
      Builds a smooth 24-sample undulating wave across viewBox "0 0 280 18".
      ------------------------------------------------------------------------ */
   const RIBBON_SAMPLES = 24;
@@ -83,21 +156,22 @@
     for (let i = 0; i < RIBBON_SAMPLES; i += 1) {
       const progress = i / (RIBBON_SAMPLES - 1);
       const x = RIBBON_X_START + progress * span;
-      // Taper gently toward the left and right tips so the ribbon dissolves gracefully.
       const envelope = Math.sin(progress * Math.PI);
       const primary = Math.sin(progress * Math.PI * 3.5 - time * 2.2) * 4.4;
       const secondary = Math.sin(progress * Math.PI * 6.0 + time * 1.45) * 1.4;
-      const y = RIBBON_CENTER_Y + (primary + secondary) * (0.28 + 0.72 * envelope);
+      const y =
+        RIBBON_CENTER_Y + (primary + secondary) * (0.28 + 0.72 * envelope);
 
-      d += i === 0
-        ? `M ${x.toFixed(1)} ${y.toFixed(2)}`
-        : ` L ${x.toFixed(1)} ${y.toFixed(2)}`;
+      d +=
+        i === 0
+          ? `M ${x.toFixed(1)} ${y.toFixed(2)}`
+          : ` L ${x.toFixed(1)} ${y.toFixed(2)}`;
     }
     return d;
   }
 
   /* ------------------------------------------------------------------------
-     5. Ambient Floating Dust Motes Canvas (#stage-particles)
+     6. Ambient Floating Dust Motes Canvas (#stage-particles)
      18 warm-ivory motes on desktop, 12 on mobile (<= 768px), DPR <= 2.
      ------------------------------------------------------------------------ */
   let dustMotes = [];
@@ -199,14 +273,14 @@
   }
 
   /* ------------------------------------------------------------------------
-     6. Subtle Interactive Avatar Lean & Tap Ripple (No Rotator)
+     7. Direct 1:1 Finger Drag Rotation, Inertia Spin & Tap Ripple
      ------------------------------------------------------------------------ */
-  let leanTargetX = 0; // px, clamped to ±14
+  let leanTargetX = 0; // px, clamped to ±22
   let leanTargetY = 0; // px, clamped to ±14
   let leanX = 0;
   let leanY = 0;
   let tiltTargetX = 0; // deg, clamped to ±10
-  let tiltTargetY = 0; // deg, clamped to ±10
+  let tiltTargetY = 0; // deg, clamped to ±12
   let tiltX = 0;
   let tiltY = 0;
 
@@ -246,14 +320,23 @@
     lightTargetY = -0.28;
   }
 
-  // Gentle desktop mouse-move tilt & particle swirl across the viewport
+  function setDraggingClasses(active) {
+    if (idolStage) idolStage.classList.toggle("is-dragging", active);
+    if (idolFigure) idolFigure.classList.toggle("is-dragging", active);
+  }
+
+  // Gentle desktop mouse-move parallax (never overwrites active finger drag!)
   window.addEventListener(
     "pointermove",
     (event) => {
       pointerX = event.clientX;
       pointerY = event.clientY;
 
-      if (event.pointerType === "mouse" && !prefersReducedMotion()) {
+      if (
+        event.pointerType === "mouse" &&
+        !isDragging &&
+        !prefersReducedMotion()
+      ) {
         const vw = Math.max(1, window.innerWidth);
         const vh = Math.max(1, window.innerHeight);
         const nx = clamp((event.clientX / vw) * 2 - 1, -1, 1);
@@ -273,26 +356,73 @@
   document.addEventListener("pointerleave", () => {
     pointerX = null;
     pointerY = null;
-    resetLeanTargets();
+    if (!isDragging) {
+      resetLeanTargets();
+    }
   });
 
-  // Gentle touch tilt & tap bounce directly on #idol-figure (touch-action: pan-y preserved!)
+  // Direct 360° finger drag rotation on #idol-figure
   if (idolFigure) {
     let activePointerId = null;
     let startX = 0;
     let startY = 0;
+    let lastX = 0;
     let startTime = 0;
+    let velocitySamples = [];
 
-    const finishTouch = (event) => {
+    const pushVelocitySample = (x, now) => {
+      velocitySamples.push({ x, t: now });
+      const cutoff = now - 85;
+      while (velocitySamples.length > 2 && velocitySamples[0].t < cutoff) {
+        velocitySamples.shift();
+      }
+    };
+
+    const computeVelocityPxPerMs = (now) => {
+      const cutoff = now - 95;
+      const recent = velocitySamples.filter((s) => s.t >= cutoff);
+      if (recent.length < 2) return 0;
+      const first = recent[0];
+      const last = recent[recent.length - 1];
+      const dt = last.t - first.t;
+      return dt > 4 ? (last.x - first.x) / dt : 0;
+    };
+
+    const finishDrag = (event) => {
       if (activePointerId === null || event.pointerId !== activePointerId) {
         return;
       }
 
-      const totalDist = Math.hypot(event.clientX - startX, event.clientY - startY);
-      const elapsed = performance.now() - startTime;
-      const wasTap = event.type !== "pointercancel" && totalDist < 10 && elapsed < 320;
+      if (idolFigure.hasPointerCapture) {
+        try {
+          if (idolFigure.hasPointerCapture(activePointerId)) {
+            idolFigure.releasePointerCapture(activePointerId);
+          }
+        } catch {
+          // Ignore release errors.
+        }
+      }
+
+      const isCancelled = event.type === "pointercancel";
+      const now = performance.now();
+      const totalDist = Math.hypot(
+        event.clientX - startX,
+        event.clientY - startY
+      );
+      const elapsed = now - startTime;
+      const wasTap = !isCancelled && totalDist < 10 && elapsed < 320;
+
+      if (!wasTap && !isCancelled && !prefersReducedMotion()) {
+        const vx = computeVelocityPxPerMs(now);
+        const degPerPx = window.innerWidth <= 860 ? 0.72 : 0.88;
+        // Positive right flick spins positively right (front -> right -> side-right -> back).
+        yawVel = clamp(vx * 16.67 * degPerPx, -15, 15);
+      }
 
       activePointerId = null;
+      isDragging = false;
+      velocitySamples = [];
+      setDraggingClasses(false);
       resetLeanTargets();
 
       if (wasTap) {
@@ -304,43 +434,72 @@
       if (event.isPrimary === false) return;
       if (event.pointerType === "mouse" && event.button !== 0) return;
 
+      const now = performance.now();
       activePointerId = event.pointerId;
       startX = event.clientX;
       startY = event.clientY;
-      startTime = performance.now();
+      lastX = event.clientX;
+      startTime = now;
+      velocitySamples = [{ x: event.clientX, t: now }];
+
+      yawVel = 0;
+      targetYaw = null;
+      isDragging = true;
+      setDraggingClasses(true);
+
+      try {
+        idolFigure.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore capture errors.
+      }
     });
 
-    idolFigure.addEventListener(
-      "pointermove",
-      (event) => {
-        if (
-          activePointerId === null ||
-          event.pointerId !== activePointerId ||
-          prefersReducedMotion()
-        ) {
-          return;
-        }
-        const dx = event.clientX - startX;
-        const dy = event.clientY - startY;
+    idolFigure.addEventListener("pointermove", (event) => {
+      if (activePointerId === null || event.pointerId !== activePointerId) {
+        return;
+      }
 
-        leanTargetX = clamp(dx * 0.22, -14, 14);
-        leanTargetY = clamp(dy * 0.16, -10, 10);
-        tiltTargetY = clamp(dx * 0.16, -10, 10);
-        tiltTargetX = clamp(-dy * 0.12, -9, 9);
-      },
-      { passive: true }
-    );
+      const now = performance.now();
+      const stepDx = event.clientX - lastX;
+      const totalDx = event.clientX - startX;
+      const totalDy = event.clientY - startY;
+      lastX = event.clientX;
 
-    idolFigure.addEventListener("pointerup", finishTouch);
-    idolFigure.addEventListener("pointercancel", finishTouch);
-  } else if (idolStage) {
-    idolStage.addEventListener("click", triggerTapBounce);
+      const degPerPx = window.innerWidth <= 860 ? 0.72 : 0.88;
+      // Positive stepDx (drag right) spins positively right through ANGLES.
+      yaw = wrapDeg(yaw + stepDx * degPerPx);
+      pushVelocitySample(event.clientX, now);
+
+      leanTargetX = clamp(totalDx * 0.25, -22, 22);
+      leanTargetY = clamp(totalDy * 0.18, -14, 14);
+      tiltTargetY = clamp(totalDx * 0.18, -12, 12);
+      tiltTargetX = clamp(-totalDy * 0.14, -10, 10);
+
+      syncActiveAngle();
+    });
+
+    idolFigure.addEventListener("pointerup", finishDrag);
+    idolFigure.addEventListener("pointercancel", finishDrag);
+  }
+
+  // Keyboard 360° rotation & tap bounce on focused #idol-stage
+  if (idolStage) {
+    idolStage.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        stepAngle(1);
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        stepAngle(-1);
+      } else if (event.key === " " || event.key === "Enter") {
+        event.preventDefault();
+        triggerTapBounce();
+      }
+    });
   }
 
   /* ------------------------------------------------------------------------
-     7. Unified 60fps Living Animation Loop
-     Drives: traveling water-wave letters, SVG wave ribbon, breathing/floating
-     avatar, synced shadows, softbox halo, and ambient dust motes.
+     8. Unified 60fps Living Animation Loop
      ------------------------------------------------------------------------ */
   let rafId = null;
   let lastTimestamp = 0;
@@ -358,6 +517,7 @@
         waterRibbonPath.setAttribute("d", flat);
       }
     }
+    syncActiveAngle(true);
     setTransform(idolRig, "translate3d(0px, 0px, 0)", "rig");
     setTransform(idolShadow, "translate3d(-50%, 0, 0) scale(1)", "shadowT");
     setOpacity(idolShadow, "0.68", "shadowO");
@@ -388,7 +548,27 @@
     lastTimestamp = timestamp;
     simTime += dtSec;
 
-    // 1. Dual-harmonic liquid water wave across every letter of AYAN MANSURI
+    // 1. Continuous 360° turntable inertia & keyboard shortest-arc ease
+    if (!isDragging) {
+      if (targetYaw !== null) {
+        const diff = shortestDeltaDeg(yaw, targetYaw);
+        if (Math.abs(diff) < 0.25) {
+          yaw = wrapDeg(targetYaw);
+          targetYaw = null;
+        } else {
+          const ease = 1 - Math.pow(0.84, dtFrames);
+          yaw = wrapDeg(yaw + diff * ease);
+        }
+      } else if (Math.abs(yawVel) > 0.02) {
+        yaw = wrapDeg(yaw + yawVel * dtFrames);
+        yawVel *= Math.pow(0.94, dtFrames);
+      } else {
+        yawVel = 0;
+      }
+      syncActiveAngle();
+    }
+
+    // 2. Dual-harmonic liquid water wave across every letter of AYAN MANSURI
     for (let i = 0; i < waveChars.length; i += 1) {
       const phase = simTime * 2.4 - i * 0.48;
       const waveY =
@@ -403,7 +583,7 @@
       );
     }
 
-    // 2. Smooth traveling SVG water ribbon beneath the name
+    // 3. Smooth traveling SVG water ribbon beneath the name
     if (waterRibbonPath) {
       const ribbonD = buildWaterRibbonPath(simTime);
       if (ribbonD !== lastRibbonPath) {
@@ -412,16 +592,18 @@
       }
     }
 
-    // 3. Spring-smoothed interactive lean, tilt & softbox light drift
-    const smooth = 1 - Math.pow(0.86, dtFrames);
+    // 4. Instant 1:1 follow while dragging, silky spring return on release
+    const smooth = isDragging ? 0.88 : 1 - Math.pow(0.86, dtFrames);
     leanX = lerp(leanX, leanTargetX, smooth);
     leanY = lerp(leanY, leanTargetY, smooth);
     tiltX = lerp(tiltX, tiltTargetX, smooth);
     tiltY = lerp(tiltY, tiltTargetY, smooth);
-    lightX = lerp(lightX, lightTargetX, smooth);
-    lightY = lerp(lightY, lightTargetY, smooth);
 
-    // 4. Tap spring hop bounce
+    const lightSmooth = 1 - Math.pow(0.88, dtFrames);
+    lightX = lerp(lightX, lightTargetX, lightSmooth);
+    lightY = lerp(lightY, lightTargetY, lightSmooth);
+
+    // 5. Tap spring hop bounce
     if (hopY !== 0 || hopVel !== 0) {
       const hopAcc = -140 * hopY - 14 * hopVel;
       hopVel += hopAcc * dtSec;
@@ -432,7 +614,7 @@
       }
     }
 
-    // 5. Continuous serene living avatar motion (float, breathing, sway)
+    // 6. Continuous serene living avatar motion + spinning inertia lean
     const idleFloatY = Math.sin(simTime * 1.45) * 5.5;
     const breath = Math.sin(simTime * 1.45 - 0.5);
     const scaleY = 1 + breath * 0.01;
@@ -440,11 +622,11 @@
     const idleRotZ = Math.sin(simTime * 0.9) * 1.3;
     const idleRotY = Math.sin(simTime * 0.65) * 3.0;
 
-    const rigX = clamp(leanX, -14, 14);
+    const rigX = clamp(leanX, -22, 22);
     const rigY = idleFloatY + clamp(leanY, -14, 14) + hopY;
-    const rotX = clamp(tiltX, -10, 10);
-    const rotY = clamp(idleRotY + tiltY, -12, 12);
-    const rotZ = clamp(idleRotZ + leanX * 0.12, -5, 5);
+    const rotX = clamp(tiltX, -12, 12);
+    const rotY = clamp(idleRotY + tiltY + yawVel * 0.7, -18, 18);
+    const rotZ = clamp(idleRotZ + leanX * 0.1 + yawVel * 0.16, -7, 7);
 
     setTransform(
       idolRig,
@@ -452,7 +634,7 @@
       "rig"
     );
 
-    // 6. Real-time contact & directional cast shadow sync
+    // 7. Real-time contact & directional cast shadow sync
     const liftNorm = clamp(-rigY / 28, -0.5, 1.3);
     const contactScale = clamp(1 - liftNorm * 0.14, 0.72, 1.12);
     const contactOpacity = clamp(0.68 - liftNorm * 0.22, 0.24, 0.84);
@@ -473,7 +655,7 @@
     );
     setOpacity(idolCastShadow, castOpacity.toFixed(3), "castO");
 
-    // 7. Subtle GPU-translated softbox halo
+    // 8. Subtle GPU-translated softbox halo
     const haloShiftX = (lightX * 26).toFixed(1);
     const haloShiftY = (lightY * 20).toFixed(1);
     setTransform(
@@ -482,7 +664,7 @@
       "halo"
     );
 
-    // 8. Ambient floating dust motes
+    // 9. Ambient floating dust motes
     renderParticles(dtFrames);
 
     rafId = window.requestAnimationFrame(tick);
@@ -506,8 +688,10 @@
   }
 
   /* ------------------------------------------------------------------------
-     8. Init & Lifecycle Listeners
+     9. Init & Lifecycle Listeners
      ------------------------------------------------------------------------ */
+  syncActiveAngle(true);
+
   if (particlesCanvas) {
     resizeParticlesCanvas();
     let resizeTimer = null;

@@ -62,16 +62,99 @@
       </svg>
     </header>
 
-    <!-- 2. Top-Center 3D Character Avatar -->
-    <section class="idol-stage" id="idol-stage" aria-label="3D character avatar">
+    <!-- 2. Top-Center 3D Character Avatar (8 aligned frames for clutter-free 360° finger/arrow rotation) -->
+    <section
+      class="idol-stage"
+      id="idol-stage"
+      tabindex="0"
+      aria-label="3D character avatar — drag with your finger or use arrow keys to rotate 360 degrees"
+    >
       <div class="stage-halo" id="stage-halo" aria-hidden="true"></div>
 
       <div class="idol-rig" id="idol-rig">
         <div class="idol-figure" id="idol-figure">
           <img
             src="assets/idol-front.png"
-            alt="3D collectible character idol of Ayan Mansuri wearing a white fox mask and navy hoodie"
+            alt="3D collectible character idol of Ayan Mansuri facing front"
+            class="idol-img is-active"
+            data-angle="front"
+            width="840"
+            height="1120"
+            loading="eager"
+            decoding="async"
+            draggable="false"
+          >
+          <img
+            src="assets/idol-right.png"
+            alt="3D collectible character idol of Ayan Mansuri front-right angle"
             class="idol-img"
+            data-angle="right"
+            width="840"
+            height="1120"
+            loading="eager"
+            decoding="async"
+            draggable="false"
+          >
+          <img
+            src="assets/idol-side-right.png"
+            alt="3D collectible character idol of Ayan Mansuri right profile"
+            class="idol-img"
+            data-angle="side-right"
+            width="840"
+            height="1120"
+            loading="eager"
+            decoding="async"
+            draggable="false"
+          >
+          <img
+            src="assets/idol-back-right.png"
+            alt="3D collectible character idol of Ayan Mansuri back-right angle"
+            class="idol-img"
+            data-angle="back-right"
+            width="840"
+            height="1120"
+            loading="eager"
+            decoding="async"
+            draggable="false"
+          >
+          <img
+            src="assets/idol-back.png"
+            alt="3D collectible character idol of Ayan Mansuri back view"
+            class="idol-img"
+            data-angle="back"
+            width="840"
+            height="1120"
+            loading="eager"
+            decoding="async"
+            draggable="false"
+          >
+          <img
+            src="assets/idol-back-left.png"
+            alt="3D collectible character idol of Ayan Mansuri back-left angle"
+            class="idol-img"
+            data-angle="back-left"
+            width="840"
+            height="1120"
+            loading="eager"
+            decoding="async"
+            draggable="false"
+          >
+          <img
+            src="assets/idol-side-left.png"
+            alt="3D collectible character idol of Ayan Mansuri left profile"
+            class="idol-img"
+            data-angle="side-left"
+            width="840"
+            height="1120"
+            loading="eager"
+            decoding="async"
+            draggable="false"
+          >
+          <img
+            src="assets/idol-left.png"
+            alt="3D collectible character idol of Ayan Mansuri front-left angle"
+            class="idol-img"
+            data-angle="left"
             width="840"
             height="1120"
             loading="eager"
