@@ -190,6 +190,79 @@ a {
   pointer-events: none;
 }
 
+/* Articulated Apple Bluebird overlay (flies in, perches on shoulder, accompanies scroll) */
+.sky-bird-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 32;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sky-bird {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 66px;
+  height: 53px;
+  margin-left: -33px;
+  margin-top: -45px;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: 50% 65%;
+  will-change: transform, opacity;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bird-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px rgba(0, 24, 58, 0.16));
+}
+
+.bird-wing-near {
+  transform-box: view-box;
+  transform-origin: 56px 47px;
+  will-change: transform;
+}
+
+.bird-wing-far {
+  transform-box: view-box;
+  transform-origin: 56px 42px;
+  will-change: transform, opacity;
+}
+
+.bird-tail {
+  transform-box: view-box;
+  transform-origin: 76px 58px;
+  will-change: transform;
+}
+
+.bird-feet {
+  transform-box: view-box;
+  transform-origin: 60px 70px;
+  transition: opacity 180ms ease,
+    transform 220ms var(--ease-out);
+}
+
+.sky-bird.is-flying .bird-feet {
+  opacity: 0;
+  transform: translateY(-6px) scaleY(0.5);
+}
+
+.bird-body {
+  transform-box: view-box;
+  transform-origin: 55px 52px;
+}
+
+.bird-eye {
+  transform-box: view-box;
+  transform-origin: 41.5px 33.5px;
+  will-change: transform;
+}
+
 /* --------------------------------------------------------------------------
    4. Top Scroll Progress Hairline & Centered Page Shell
    -------------------------------------------------------------------------- */
@@ -1330,8 +1403,16 @@ html:not(.js-enabled) .skill-fill {
   }
 
   .wave-char,
-  .idol-rig {
+  .idol-rig,
+  .bird-wing-near,
+  .bird-wing-far,
+  .bird-tail,
+  .bird-eye {
     transform: none !important;
+  }
+
+  .bird-wing-far {
+    opacity: 0;
   }
 
   .js-enabled .reveal {

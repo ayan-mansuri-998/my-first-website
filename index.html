@@ -46,6 +46,83 @@
   <!-- Subtle drifting ambient studio motes -->
   <canvas class="stage-particles" id="stage-particles" aria-hidden="true"></canvas>
 
+  <!-- Living articulated companion bird: perches on shoulder and accompanies downward scroll -->
+  <div class="sky-bird-layer" id="sky-bird-layer">
+    <div class="sky-bird" id="sky-bird" role="button" tabindex="-1" aria-label="Companion bird — tap to flutter">
+      <svg class="bird-svg" viewBox="0 0 120 96" width="120" height="96" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="birdBodyGrad" x1="25%" y1="10%" x2="80%" y2="90%">
+            <stop offset="0%" stop-color="#5AC8FA"/>
+            <stop offset="48%" stop-color="#007AFF"/>
+            <stop offset="100%" stop-color="#0049A8"/>
+          </linearGradient>
+          <radialGradient id="birdBellyGrad" cx="38%" cy="42%" r="65%">
+            <stop offset="0%" stop-color="#FFFFFF"/>
+            <stop offset="68%" stop-color="#EAF4FF"/>
+            <stop offset="100%" stop-color="#C2DEFF"/>
+          </radialGradient>
+          <linearGradient id="birdWingGrad" x1="15%" y1="5%" x2="85%" y2="95%">
+            <stop offset="0%" stop-color="#64D2FF"/>
+            <stop offset="52%" stop-color="#0A84FF"/>
+            <stop offset="100%" stop-color="#00449E"/>
+          </linearGradient>
+          <linearGradient id="birdWingFarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0A70DB"/>
+            <stop offset="100%" stop-color="#00357A"/>
+          </linearGradient>
+          <linearGradient id="birdBeakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFBF47"/>
+            <stop offset="100%" stop-color="#FF7A00"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Far wing (pivots from upper back 56,42) -->
+        <g class="bird-wing-far" id="bird-wing-far">
+          <path d="M56 42 C66 20 88 14 98 20 C92 31 79 41 64 47 Z" fill="url(#birdWingFarGrad)"/>
+        </g>
+
+        <!-- Articulated tail fan (pivots at 76,58) -->
+        <g class="bird-tail" id="bird-tail">
+          <path d="M74 56 L108 46 C111 49 109 54 103 57 L78 63 Z" fill="#00449E"/>
+          <path d="M74 58 L104 58 C105 62 101 66 94 67 L75 64 Z" fill="#0055C4"/>
+        </g>
+
+        <!-- Perched legs & feet (claws sit at y~84, tucked seamlessly in flight) -->
+        <g class="bird-feet" id="bird-feet">
+          <path d="M56 69 L55 81 M55 81 L49 83 M55 81 L55 84 M55 81 L60 83" stroke="#FF8A00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          <path d="M64 69 L65 81 M65 81 L60 83 M65 81 L65 84 M65 81 L70 83" stroke="#E06D00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </g>
+
+        <!-- Sculpted 3D torso + head + beak + blinking eye -->
+        <g class="bird-body" id="bird-body">
+          <!-- Plump blue back & crown -->
+          <path d="M36 44 C30 28 42 18 55 21 C65 23 70 33 74 44 C82 50 85 59 77 67 C68 74 49 74 41 66 C34 59 35 50 36 44 Z" fill="url(#birdBodyGrad)"/>
+          <!-- Soft crest feather tuft -->
+          <path d="M47 21 C51 15 58 14 61 19 C56 20 51 21 47 21 Z" fill="#5AC8FA"/>
+          <!-- Pearl-white chest & throat highlight -->
+          <path d="M37 44 C36 56 42 68 57 70 C65 71 70 67 71 61 C63 59 56 50 51 40 C46 39 40 40 37 44 Z" fill="url(#birdBellyGrad)"/>
+          <!-- Soft coral cheek blush -->
+          <ellipse cx="45" cy="39" rx="4.2" ry="2.6" fill="#FF3B6B" opacity="0.28"/>
+          <!-- Cute Apple-orange beak pointing left -->
+          <path d="M34 32 L21 36.5 L34 40.5 C35 37.5 35 34.5 34 32 Z" fill="url(#birdBeakGrad)"/>
+          <path d="M22 36.5 L33.5 37.2" stroke="#CC5500" stroke-width="1" stroke-linecap="round" opacity="0.45"/>
+          <!-- Head + expressive glossy eye -->
+          <g class="bird-eye" id="bird-eye">
+            <circle cx="41.5" cy="33.5" r="4.1" fill="#1D1D1F"/>
+            <circle cx="40.2" cy="32.2" r="1.45" fill="#FFFFFF"/>
+            <circle cx="42.8" cy="34.8" r="0.6" fill="#FFFFFF" opacity="0.7"/>
+          </g>
+        </g>
+
+        <!-- Near foreground wing (pivots from 57,46) -->
+        <g class="bird-wing-near" id="bird-wing-near">
+          <path d="M54 45 C68 28 95 26 105 34 C100 47 84 57 63 59 C54 59 50 51 54 45 Z" fill="url(#birdWingGrad)"/>
+          <path d="M62 46 C73 37 89 36 98 40 C91 48 79 53 64 53 Z" fill="#FFFFFF" opacity="0.22"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
   <!-- Centered single-page vertical showcase -->
   <main class="page-shell" id="main-content">
     <!-- 1. Floating Water-Wave Name (top center, above the avatar) -->
