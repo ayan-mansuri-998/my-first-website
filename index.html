@@ -46,80 +46,65 @@
   <!-- Subtle drifting ambient studio motes -->
   <canvas class="stage-particles" id="stage-particles" aria-hidden="true"></canvas>
 
-  <!-- Living articulated companion bird: perches on shoulder and accompanies downward scroll -->
+  <!-- Living 5-frame 3D collectible songbird: perches on shoulder and accompanies scroll -->
   <div class="sky-bird-layer" id="sky-bird-layer">
-    <div class="sky-bird" id="sky-bird" role="button" tabindex="-1" aria-label="Companion bird — tap to flutter">
-      <svg class="bird-svg" viewBox="0 0 120 96" width="120" height="96" aria-hidden="true" focusable="false">
-        <defs>
-          <linearGradient id="birdBodyGrad" x1="25%" y1="10%" x2="80%" y2="90%">
-            <stop offset="0%" stop-color="#5AC8FA"/>
-            <stop offset="48%" stop-color="#007AFF"/>
-            <stop offset="100%" stop-color="#0049A8"/>
-          </linearGradient>
-          <radialGradient id="birdBellyGrad" cx="38%" cy="42%" r="65%">
-            <stop offset="0%" stop-color="#FFFFFF"/>
-            <stop offset="68%" stop-color="#EAF4FF"/>
-            <stop offset="100%" stop-color="#C2DEFF"/>
-          </radialGradient>
-          <linearGradient id="birdWingGrad" x1="15%" y1="5%" x2="85%" y2="95%">
-            <stop offset="0%" stop-color="#64D2FF"/>
-            <stop offset="52%" stop-color="#0A84FF"/>
-            <stop offset="100%" stop-color="#00449E"/>
-          </linearGradient>
-          <linearGradient id="birdWingFarGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#0A70DB"/>
-            <stop offset="100%" stop-color="#00357A"/>
-          </linearGradient>
-          <linearGradient id="birdBeakGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#FFBF47"/>
-            <stop offset="100%" stop-color="#FF7A00"/>
-          </linearGradient>
-        </defs>
-
-        <!-- Far wing (pivots from upper back 56,42) -->
-        <g class="bird-wing-far" id="bird-wing-far">
-          <path d="M56 42 C66 20 88 14 98 20 C92 31 79 41 64 47 Z" fill="url(#birdWingFarGrad)"/>
-        </g>
-
-        <!-- Articulated tail fan (pivots at 76,58) -->
-        <g class="bird-tail" id="bird-tail">
-          <path d="M74 56 L108 46 C111 49 109 54 103 57 L78 63 Z" fill="#00449E"/>
-          <path d="M74 58 L104 58 C105 62 101 66 94 67 L75 64 Z" fill="#0055C4"/>
-        </g>
-
-        <!-- Perched legs & feet (claws sit at y~84, tucked seamlessly in flight) -->
-        <g class="bird-feet" id="bird-feet">
-          <path d="M56 69 L55 81 M55 81 L49 83 M55 81 L55 84 M55 81 L60 83" stroke="#FF8A00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-          <path d="M64 69 L65 81 M65 81 L60 83 M65 81 L65 84 M65 81 L70 83" stroke="#E06D00" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-        </g>
-
-        <!-- Sculpted 3D torso + head + beak + blinking eye -->
-        <g class="bird-body" id="bird-body">
-          <!-- Plump blue back & crown -->
-          <path d="M36 44 C30 28 42 18 55 21 C65 23 70 33 74 44 C82 50 85 59 77 67 C68 74 49 74 41 66 C34 59 35 50 36 44 Z" fill="url(#birdBodyGrad)"/>
-          <!-- Soft crest feather tuft -->
-          <path d="M47 21 C51 15 58 14 61 19 C56 20 51 21 47 21 Z" fill="#5AC8FA"/>
-          <!-- Pearl-white chest & throat highlight -->
-          <path d="M37 44 C36 56 42 68 57 70 C65 71 70 67 71 61 C63 59 56 50 51 40 C46 39 40 40 37 44 Z" fill="url(#birdBellyGrad)"/>
-          <!-- Soft coral cheek blush -->
-          <ellipse cx="45" cy="39" rx="4.2" ry="2.6" fill="#FF3B6B" opacity="0.28"/>
-          <!-- Cute Apple-orange beak pointing left -->
-          <path d="M34 32 L21 36.5 L34 40.5 C35 37.5 35 34.5 34 32 Z" fill="url(#birdBeakGrad)"/>
-          <path d="M22 36.5 L33.5 37.2" stroke="#CC5500" stroke-width="1" stroke-linecap="round" opacity="0.45"/>
-          <!-- Head + expressive glossy eye -->
-          <g class="bird-eye" id="bird-eye">
-            <circle cx="41.5" cy="33.5" r="4.1" fill="#1D1D1F"/>
-            <circle cx="40.2" cy="32.2" r="1.45" fill="#FFFFFF"/>
-            <circle cx="42.8" cy="34.8" r="0.6" fill="#FFFFFF" opacity="0.7"/>
-          </g>
-        </g>
-
-        <!-- Near foreground wing (pivots from 57,46) -->
-        <g class="bird-wing-near" id="bird-wing-near">
-          <path d="M54 45 C68 28 95 26 105 34 C100 47 84 57 63 59 C54 59 50 51 54 45 Z" fill="url(#birdWingGrad)"/>
-          <path d="M62 46 C73 37 89 36 98 40 C91 48 79 53 64 53 Z" fill="#FFFFFF" opacity="0.22"/>
-        </g>
-      </svg>
+    <div class="sky-bird" id="sky-bird" role="button" tabindex="-1" aria-label="3D companion bird — tap to chirp or flip">
+      <span class="bird-chirp" id="bird-chirp" aria-hidden="true">♪</span>
+      <img
+        src="assets/bird-sit.png"
+        alt="3D blue songbird perched calmly"
+        class="bird-frame is-active"
+        data-bird-frame="sit"
+        width="280"
+        height="280"
+        loading="eager"
+        decoding="async"
+        draggable="false"
+      >
+      <img
+        src="assets/bird-sit-chirp.png"
+        alt="3D blue songbird chirping cheerfully"
+        class="bird-frame"
+        data-bird-frame="sit-chirp"
+        width="280"
+        height="280"
+        loading="eager"
+        decoding="async"
+        draggable="false"
+      >
+      <img
+        src="assets/bird-fly-up.png"
+        alt="3D blue songbird flying with wings raised"
+        class="bird-frame"
+        data-bird-frame="fly-up"
+        width="280"
+        height="280"
+        loading="eager"
+        decoding="async"
+        draggable="false"
+      >
+      <img
+        src="assets/bird-fly-glide.png"
+        alt="3D blue songbird gliding smoothly"
+        class="bird-frame"
+        data-bird-frame="fly-glide"
+        width="280"
+        height="280"
+        loading="eager"
+        decoding="async"
+        draggable="false"
+      >
+      <img
+        src="assets/bird-fly-down.png"
+        alt="3D blue songbird flapping wings downward"
+        class="bird-frame"
+        data-bird-frame="fly-down"
+        width="280"
+        height="280"
+        loading="eager"
+        decoding="async"
+        draggable="false"
+      >
     </div>
   </div>
 
@@ -250,19 +235,37 @@
 
     <!-- 3. All Personal Details Directly Under the Avatar -->
     <section class="details-stack" id="profile-details" aria-label="Personal details and goal">
-      <!-- Card 1: Goal & Bio -->
+      <!-- Card 1: Goal, Status Pill & Highlights -->
       <article class="detail-card goal-card">
         <div class="card-head">
-          <span class="app-squircle app-blue" aria-hidden="true">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="9" />
-              <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-            </svg>
-          </span>
-          <p class="card-label">MY GOAL</p>
+          <div class="card-head-left">
+            <span class="app-squircle app-blue" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+              </svg>
+            </span>
+            <p class="card-label">MY GOAL</p>
+          </div>
+          <span class="status-pill"><span class="status-dot" aria-hidden="true"></span>Open to Projects</span>
         </div>
         <p class="goal-statement">To master frontend craft and interactive 3D web design — turning creative ideas into fast, expressive websites built right from my phone.</p>
         <p class="bio-sub">Exploring clean typography, living motion, and web interfaces while building my foundation one project at a time.</p>
+
+        <dl class="goal-metrics" aria-label="Highlights">
+          <div class="metric-item">
+            <dt class="metric-label">Live Platforms</dt>
+            <dd class="metric-value">2</dd>
+          </div>
+          <div class="metric-item">
+            <dt class="metric-label">3D &amp; Motion</dt>
+            <dd class="metric-value">60 FPS</dd>
+          </div>
+          <div class="metric-item">
+            <dt class="metric-label">Mobile-Shipped</dt>
+            <dd class="metric-value">100%</dd>
+          </div>
+        </dl>
       </article>
 
       <!-- Card 2: Direct Contacts & Handles with iOS App Squircle Icons -->
@@ -351,6 +354,14 @@
             <dt>Workflow</dt>
             <dd>Mobile-first via GitHub</dd>
           </div>
+          <div class="fact-item">
+            <dt>Core Stack</dt>
+            <dd>HTML · CSS · JS · Next.js</dd>
+          </div>
+          <div class="fact-item">
+            <dt>Availability</dt>
+            <dd>Freelance &amp; Collabs</dd>
+          </div>
         </dl>
       </article>
     </section>
@@ -404,6 +415,12 @@
             <h3 class="project-title">Akram's Genius Academy</h3>
             <p class="project-desc">Official web platform for Akram Sir's offline coaching institute in Koradi, Nagpur. Built with structured batch filters (Class 5th–12th), faculty profiles, academic results &amp; prelim milestones, demo-class booking with WhatsApp admission inquiry, FAQ accordion, and an admin portal.</p>
 
+            <ul class="project-highlights">
+              <li>Class 5th–12th batch tracks &amp; interactive curriculum filters</li>
+              <li>Faculty directory, 850+ student results &amp; demo booking</li>
+              <li>Direct WhatsApp admissions inquiry &amp; admin portal</li>
+            </ul>
+
             <ul class="tech-list" aria-label="Technologies used">
               <li>Next.js 16</li>
               <li>React 19</li>
@@ -451,6 +468,12 @@
             <h3 class="project-title">ARIS Gurukul</h3>
             <p class="project-desc">AI-powered Socratic learning platform for School Boards, JEE, NEET, CA, CS &amp; Olympiads — featuring multilingual guidance (English, Hindi &amp; Hinglish), formula simulator, timed exam speed drills, progress analytics, and student stress counselor.</p>
 
+            <ul class="project-highlights">
+              <li>Socratic AI tutor in English, हिंदी &amp; Hinglish</li>
+              <li>Formula Vault simulator &amp; timed exam speed drills</li>
+              <li>Student stress counselor &amp; real-time progress analytics</li>
+            </ul>
+
             <ul class="tech-list" aria-label="Technologies used">
               <li>Next.js 14</li>
               <li>React 18</li>
@@ -478,7 +501,7 @@
       </div>
     </section>
 
-    <!-- 5. Craft & Stack Section (official Apple app colors) -->
+    <!-- 5. Craft & Stack + Capabilities Section (official Apple app colors) -->
     <section class="skills-section reveal" id="skills" aria-label="Skills and workflow">
       <article class="detail-card">
         <p class="card-label">CRAFT &amp; STACK</p>
@@ -522,9 +545,66 @@
           </li>
         </ul>
       </article>
+
+      <!-- What I Craft Capabilities Card -->
+      <article class="detail-card capabilities-card reveal" id="capabilities">
+        <p class="card-label">CAPABILITIES</p>
+        <h2 class="section-title section-title-sm">How I help ideas <em>ship</em></h2>
+
+        <div class="cap-grid">
+          <div class="cap-item">
+            <span class="app-squircle app-blue" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="14" rx="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="18" x2="12" y2="21" />
+              </svg>
+            </span>
+            <h3 class="cap-title">Interactive Web Apps</h3>
+            <p class="cap-desc">Responsive Next.js &amp; React builds tuned for fast mobile browsing.</p>
+          </div>
+
+          <div class="cap-item">
+            <span class="app-squircle app-teal" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
+                <polyline points="12 12 20 7.5" />
+                <line x1="12" y1="12" x2="12" y2="21" />
+                <polyline points="12 12 4 7.5" />
+              </svg>
+            </span>
+            <h3 class="cap-title">3D &amp; Living Motion</h3>
+            <p class="cap-desc">60fps finger physics, animated 3D companions, and fluid micro-motion.</p>
+          </div>
+
+          <div class="cap-item">
+            <span class="app-squircle app-orange" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                <rect x="14" y="14" width="7" height="7" rx="1.5" />
+              </svg>
+            </span>
+            <h3 class="cap-title">Apple-Clean Interfaces</h3>
+            <p class="cap-desc">Clear typographic hierarchy, crisp contrast, and intuitive layouts.</p>
+          </div>
+
+          <div class="cap-item">
+            <span class="app-squircle app-green" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 2L11 13" />
+                <polygon points="22 2 15 22 11 13 2 9 22 2" />
+              </svg>
+            </span>
+            <h3 class="cap-title">Idea to Live Deployment</h3>
+            <p class="cap-desc">Designing, coding, verifying, and hosting sites directly from a phone.</p>
+          </div>
+        </div>
+      </article>
     </section>
 
-    <!-- 6. Milestones / Journey Card -->
+    <!-- 6. Milestones / Journey Card (4 tagged milestones) -->
     <section class="journey-section reveal" id="journey" aria-label="Builder milestones">
       <article class="detail-card">
         <p class="card-label">JOURNEY</p>
@@ -532,24 +612,31 @@
 
         <ol class="journey-list">
           <li class="journey-item">
-            <span class="journey-step">01</span>
+            <span class="journey-step journey-meta">01 · FOUNDATION</span>
             <div class="journey-copy">
               <h3 class="journey-title">Built From Mobile</h3>
               <p class="journey-desc">Turning a smartphone into a full web workshop — writing clean HTML, CSS, and JavaScript and shipping directly through GitHub.</p>
             </div>
           </li>
           <li class="journey-item">
-            <span class="journey-step">02</span>
+            <span class="journey-step journey-meta">02 · CLIENT WEB</span>
             <div class="journey-copy">
-              <h3 class="journey-title">Akram's Genius &amp; ARIS Gurukul</h3>
-              <p class="journey-desc">Shipping real-world Next.js education platforms — from Koradi's offline coaching portal to an AI-powered Socratic study workspace.</p>
+              <h3 class="journey-title">Akram's Genius Academy</h3>
+              <p class="journey-desc">Launching a full-stack coaching institute website in Koradi, Nagpur with batch filters, faculty profiles, and WhatsApp admissions.</p>
             </div>
           </li>
           <li class="journey-item">
-            <span class="journey-step">03</span>
+            <span class="journey-step journey-meta">03 · AI PLATFORM</span>
             <div class="journey-copy">
-              <h3 class="journey-title">Living 3D Identity</h3>
-              <p class="journey-desc">Crafting a signature personal corner with a water-wave title, 8-angle finger-rotatable character avatar, and Apple-inspired clarity.</p>
+              <h3 class="journey-title">ARIS Gurukul</h3>
+              <p class="journey-desc">Shipping an AI-powered Socratic student workspace covering Boards, JEE, NEET &amp; Olympiads with multilingual guidance and analytics.</p>
+            </div>
+          </li>
+          <li class="journey-item">
+            <span class="journey-step journey-meta">04 · INTERACTIVE 3D</span>
+            <div class="journey-copy">
+              <h3 class="journey-title">3D Avatar &amp; Songbird</h3>
+              <p class="journey-desc">Crafting a signature personal showcase with a water-wave title, 8-angle finger-rotatable idol, and 5-frame 3D companion bird.</p>
             </div>
           </li>
         </ol>

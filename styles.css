@@ -190,7 +190,7 @@ a {
   pointer-events: none;
 }
 
-/* Articulated Apple Bluebird overlay (flies in, perches on shoulder, accompanies scroll) */
+/* 5-Frame 3D Collectible Songbird overlay (perches on shoulder, accompanies downward scroll) */
 .sky-bird-layer {
   position: fixed;
   inset: 0;
@@ -203,64 +203,66 @@ a {
   position: absolute;
   left: 0;
   top: 0;
-  width: 66px;
-  height: 53px;
-  margin-left: -33px;
-  margin-top: -45px;
+  width: 74px;
+  height: 74px;
+  margin-left: -37px;
+  margin-top: -64px;
   pointer-events: auto;
   cursor: pointer;
-  transform-origin: 50% 65%;
-  will-change: transform, opacity;
+  transform-origin: 50% 62%;
+  will-change: transform;
+  filter: drop-shadow(0 4px 6px rgba(0, 24, 58, 0.12));
   -webkit-tap-highlight-color: transparent;
 }
 
-.bird-svg {
+@media (max-width: 640px) {
+  .sky-bird {
+    width: 64px;
+    height: 64px;
+    margin-left: -32px;
+    margin-top: -55px;
+  }
+}
+
+.bird-frame {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  display: block;
-  overflow: visible;
-  filter: drop-shadow(0 6px 10px rgba(0, 24, 58, 0.16));
-}
-
-.bird-wing-near {
-  transform-box: view-box;
-  transform-origin: 56px 47px;
-  will-change: transform;
-}
-
-.bird-wing-far {
-  transform-box: view-box;
-  transform-origin: 56px 42px;
-  will-change: transform, opacity;
-}
-
-.bird-tail {
-  transform-box: view-box;
-  transform-origin: 76px 58px;
-  will-change: transform;
-}
-
-.bird-feet {
-  transform-box: view-box;
-  transform-origin: 60px 70px;
-  transition: opacity 180ms ease,
-    transform 220ms var(--ease-out);
-}
-
-.sky-bird.is-flying .bird-feet {
+  object-fit: contain;
   opacity: 0;
-  transform: translateY(-6px) scaleY(0.5);
+  pointer-events: none;
+  -webkit-user-drag: none;
+  transition: opacity 45ms linear;
+  will-change: opacity;
 }
 
-.bird-body {
-  transform-box: view-box;
-  transform-origin: 55px 52px;
+.bird-frame.is-active {
+  opacity: 1;
 }
 
-.bird-eye {
-  transform-box: view-box;
-  transform-origin: 41.5px 33.5px;
-  will-change: transform;
+.bird-chirp {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  transform: translate(-50%, 4px) scale(0.7);
+  opacity: 0;
+  padding: 0.15rem 0.42rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--apple-blue);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 3px 10px rgba(0, 122, 255, 0.18);
+  pointer-events: none;
+  transition: opacity 220ms ease,
+    transform 280ms var(--ease-out);
+}
+
+.sky-bird.is-chirping .bird-chirp {
+  opacity: 1;
+  transform: translate(-50%, -6px) scale(1);
 }
 
 /* --------------------------------------------------------------------------
@@ -538,8 +540,17 @@ a {
 .card-head {
   display: flex;
   align-items: center;
-  gap: 0.72rem;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.75rem;
   margin-bottom: 0.85rem;
+}
+
+.card-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.72rem;
+  min-width: 0;
 }
 
 .card-head .card-label {
@@ -554,6 +565,31 @@ a {
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ink-subtle);
+}
+
+/* Static Apple-green availability pill (zero pulsing animation) */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.28rem 0.64rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(52, 199, 89, 0.12);
+  color: #167930;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--apple-green);
+  flex-shrink: 0;
 }
 
 /* Official iOS App Squircle Icon Badges */
@@ -582,6 +618,14 @@ a {
   background: linear-gradient(180deg, #4cd964 0%, #28cd41 100%);
 }
 
+.app-teal {
+  background: linear-gradient(180deg, #5ac8fa 0%, #30b0c7 100%);
+}
+
+.app-orange {
+  background: linear-gradient(180deg, #ffb340 0%, #ff9500 100%);
+}
+
 .app-coral {
   background: linear-gradient(135deg, #ff2d55 0%, #ff9500 100%);
 }
@@ -608,6 +652,48 @@ a {
   line-height: 1.62;
   color: var(--ink-muted);
   text-wrap: pretty;
+}
+
+/* 3-stat highlight bar inside My Goal */
+.goal-metrics {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--divider);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.metric-item {
+  min-width: 0;
+  padding: 0.68rem 0.72rem;
+  background-color: var(--card-inner);
+  border-radius: var(--radius-inner);
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+}
+
+.metric-item .metric-value {
+  order: -1;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.02rem, 3.2vw, 1.22rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.18;
+  color: var(--ink);
+}
+
+.metric-item .metric-label {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.3;
+  color: var(--ink-muted);
+  overflow-wrap: break-word;
 }
 
 /* Direct Contact & Handles list with App Squircles */
@@ -1045,6 +1131,33 @@ a {
   text-wrap: pretty;
 }
 
+.project-highlights {
+  margin: 0.15rem 0 0.9rem;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.42rem;
+}
+
+.project-highlights li {
+  position: relative;
+  padding-left: 0.95rem;
+  font-size: 0.84rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: #424245;
+}
+
+.project-highlights li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  top: -0.02em;
+  color: var(--apple-blue);
+  font-weight: 700;
+}
+
 .tech-list {
   display: flex;
   flex-wrap: wrap;
@@ -1205,6 +1318,52 @@ html:not(.js-enabled) .skill-fill {
   transform: scaleX(1);
 }
 
+/* What I Craft — 2x2 Capabilities Grid */
+.capabilities-card {
+  margin-top: 1.15rem;
+}
+
+.cap-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 560px) {
+  .cap-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.cap-item {
+  min-width: 0;
+  padding: 0.95rem 1rem;
+  background-color: var(--card-inner);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cap-title,
+.cap-item h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+
+.cap-desc,
+.cap-item p {
+  font-size: 0.87rem;
+  font-weight: 400;
+  line-height: 1.52;
+  color: var(--ink-muted);
+}
+
 /* --------------------------------------------------------------------------
    11. Builder Journey Milestones
    -------------------------------------------------------------------------- */
@@ -1238,7 +1397,8 @@ html:not(.js-enabled) .skill-fill {
   border: 2px solid #ffffff;
 }
 
-.journey-step {
+.journey-step,
+.journey-meta {
   font-family: var(--font-mono);
   font-size: 0.65rem;
   font-weight: 500;
@@ -1403,16 +1563,12 @@ html:not(.js-enabled) .skill-fill {
   }
 
   .wave-char,
-  .idol-rig,
-  .bird-wing-near,
-  .bird-wing-far,
-  .bird-tail,
-  .bird-eye {
+  .idol-rig {
     transform: none !important;
   }
 
-  .bird-wing-far {
-    opacity: 0;
+  .bird-frame {
+    transition: none;
   }
 
   .js-enabled .reveal {
@@ -1466,6 +1622,22 @@ html:not(.js-enabled) .skill-fill {
 
   .detail-card {
     padding: 1rem 0.9rem;
+  }
+
+  .goal-metrics {
+    gap: 0.42rem;
+  }
+
+  .metric-item {
+    padding: 0.56rem 0.48rem;
+  }
+
+  .metric-item .metric-value {
+    font-size: 0.95rem;
+  }
+
+  .metric-item .metric-label {
+    font-size: 0.56rem;
   }
 
   .contact-row {
