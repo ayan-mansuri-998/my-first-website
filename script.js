@@ -1,11 +1,9 @@
 /* ==========================================================================
    AYAN MANSURI — Clean Single-Page Idol Card (script.js)
    Phase 13: Locked-60fps traveling liquid water-wave name, living top-center
-   3D avatar with direct 8-angle 360° finger rotation & inertia spin, 5-frame
-   3D collectible companion bluebird (entrance swoop, shoulder perch, landing
-   squash, periodic chirps, tap loop/barrel-roll & scroll-following flight),
-   Apple dust motes, side-by-side portfolio shelf, scroll progress, skill
-   bars, quick-jump dock, and one-tap copy toast.
+   3D avatar with direct 8-angle 360° finger rotation & inertia spin, Apple
+   dust motes, side-by-side portfolio shelf, scroll progress, skill bars,
+   quick-jump dock, and one-tap copy toast.
    Zero dependencies, pure ES6 IIFE, strict mode, all DOM queries guarded.
    ========================================================================== */
 
@@ -72,11 +70,6 @@
   const idolCastShadow = document.getElementById("idol-cast-shadow");
   const stageHalo = document.getElementById("stage-halo");
   const floorRipple = document.getElementById("floor-ripple");
-
-  const skyBird = document.getElementById("sky-bird");
-  const birdFrames = skyBird
-    ? Array.from(skyBird.querySelectorAll(".bird-frame[data-bird-frame]"))
-    : [];
 
   const particlesCanvas = document.getElementById("stage-particles");
   const footerYearEl = document.getElementById("footer-year");
@@ -145,7 +138,6 @@
       yaw = nextDeg;
       targetYaw = null;
       syncActiveAngle(true);
-      positionBirdStatic();
     } else {
       targetYaw = nextDeg;
     }
@@ -192,36 +184,10 @@
   ];
 
   let dustMotes = [];
-  let birdSparkles = [];
   let canvasWidth = 0;
   let canvasHeight = 0;
   let pointerX = null;
   let pointerY = null;
-
-  const BIRD_SPARKLE_RGB = [
-    "0, 122, 255",   // Apple Blue
-    "90, 200, 250",  // Sky Cyan
-    "255, 255, 255", // Pearl White
-  ];
-
-  function emitBirdSparkle(x, y, vx, vy, burst = false) {
-    if (!particlesCanvas || prefersReducedMotion()) return;
-    const cap = burst ? 22 : 14;
-    if (birdSparkles.length >= cap) {
-      birdSparkles.shift();
-    }
-    const spread = burst ? 1.8 : 0.75;
-    birdSparkles.push({
-      x: x + (Math.random() - 0.5) * (burst ? 16 : 8),
-      y: y + (Math.random() - 0.5) * (burst ? 14 : 7),
-      vx: -vx * 0.004 + (Math.random() - 0.5) * spread,
-      vy: -vy * 0.004 - 0.25 + (Math.random() - 0.5) * spread,
-      r: burst ? 1.5 + Math.random() * 1.6 : 1.1 + Math.random() * 1.3,
-      life: 1.0,
-      decay: burst ? 0.028 + Math.random() * 0.015 : 0.032 + Math.random() * 0.015,
-      rgb: BIRD_SPARKLE_RGB[Math.floor(Math.random() * BIRD_SPARKLE_RGB.length)],
-    });
-  }
 
   function createDustMote(w, h) {
     return {
@@ -314,23 +280,6 @@
       ctx.fill();
     }
 
-    // Wind-sparkle trail emitted by flying companion bird
-    for (let i = birdSparkles.length - 1; i >= 0; i -= 1) {
-      const s = birdSparkles[i];
-      s.x += s.vx * dtFrames;
-      s.y += s.vy * dtFrames;
-      s.life -= s.decay * dtFrames;
-
-      if (s.life <= 0) {
-        birdSparkles.splice(i, 1);
-        continue;
-      }
-
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r * (0.45 + 0.55 * s.life), 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(${s.rgb}, ${(s.life * 0.48).toFixed(3)})`;
-      ctx.fill();
-    }
   }
 
   /* ------------------------------------------------------------------------
@@ -538,8 +487,7 @@
 
       syncActiveAngle();
       if (prefersReducedMotion()) {
-        positionBirdStatic();
-      }
+        }
     });
 
     idolFigure.addEventListener("pointerup", finishDrag);
@@ -559,370 +507,6 @@
         event.preventDefault();
         triggerTapBounce();
       }
-    });
-  }
-
-  /* ------------------------------------------------------------------------
-     8. 12-Frame 3D Collectible Companion Bird (#sky-bird)
-     ------------------------------------------------------------------------ */
-  const birdChirpEl = document.getElementById("bird-chirp");
-
-  const SHOULDER_ANCHORS = {
-    front: { x: 0.635, y: 0.334, facing: 1 },
-    right: { x: 0.64, y: 0.338, facing: 1 },
-    "side-right": { x: 0.395, y: 0.288, facing: -1 },
-    "back-right": { x: 0.4, y: 0.295, facing: -1 },
-    back: { x: 0.65, y: 0.33, facing: 1 },
-    "back-left": { x: 0.635, y: 0.335, facing: 1 },
-    "side-left": { x: 0.6, y: 0.287, facing: 1 },
-    left: { x: 0.638, y: 0.334, facing: 1 },
-  };
-
-  const FLY_CYCLE = ["fly-up", "fly-glide", "fly-down", "fly-glide"];
-
-  // Handcrafted frame-by-frame shoulder behaviors (each beat runs with smooth 60fps spring easing)
-  const PERCH_SEQUENCES = {
-    blink: {
-      weight: 3,
-      steps: [
-        { frame: "sit-sleepy", dur: 0.055, bobY: 0.3, tilt: 0, sx: 1.01, sy: 0.99 },
-        { frame: "sit-blink", dur: 0.115, bobY: 0.6, tilt: 0, sx: 1.02, sy: 0.98 },
-        { frame: "sit-sleepy", dur: 0.06, bobY: 0.3, tilt: 0, sx: 1.01, sy: 0.99 },
-        { frame: "sit", dur: 0.09, bobY: 0, tilt: 0, sx: 1, sy: 1 },
-      ],
-    },
-    "double-blink": {
-      weight: 2,
-      steps: [
-        { frame: "sit-sleepy", dur: 0.05, bobY: 0.3, tilt: 0, sx: 1.01, sy: 0.99 },
-        { frame: "sit-blink", dur: 0.095, bobY: 0.5, tilt: 0, sx: 1.02, sy: 0.98 },
-        { frame: "sit-sleepy", dur: 0.05, bobY: 0.2, tilt: 0, sx: 1.01, sy: 0.99 },
-        { frame: "sit", dur: 0.11, bobY: 0, tilt: 0, sx: 1, sy: 1 },
-        { frame: "sit-sleepy", dur: 0.05, bobY: 0.3, tilt: 0, sx: 1.01, sy: 0.99 },
-        { frame: "sit-blink", dur: 0.105, bobY: 0.5, tilt: 0, sx: 1.02, sy: 0.98 },
-        { frame: "sit-sleepy", dur: 0.055, bobY: 0.2, tilt: 0, sx: 1.01, sy: 0.99 },
-        { frame: "sit", dur: 0.1, bobY: 0, tilt: 0, sx: 1, sy: 1 },
-      ],
-    },
-    "curious-tilt": {
-      weight: 2.5,
-      steps: [
-        { frame: "sit-tilt", dur: 0.52, bobY: -1.4, tilt: -2.2, sx: 0.99, sy: 1.02 },
-        { frame: "sit-blink", dur: 0.1, bobY: -0.6, tilt: -1.0, sx: 1.01, sy: 0.99 },
-        { frame: "sit-tilt", dur: 0.42, bobY: -1.2, tilt: 2.0, sx: 0.99, sy: 1.02 },
-        { frame: "sit", dur: 0.12, bobY: 0, tilt: 0, sx: 1, sy: 1 },
-      ],
-    },
-    "look-around": {
-      weight: 2.5,
-      steps: [
-        { frame: "sit-tilt", dur: 0.3, bobY: -0.8, tilt: 1.6, sx: 0.99, sy: 1.01 },
-        { frame: "sit-look", dur: 0.58, bobY: -1.2, tilt: 2.5, sx: 0.99, sy: 1.015 },
-        { frame: "sit-look", dur: 0.18, bobY: 0.2, tilt: 1.4, sx: 1.01, sy: 0.99 },
-        { frame: "sit-tilt", dur: 0.28, bobY: -0.6, tilt: -1.2, sx: 1, sy: 1.01 },
-        { frame: "sit", dur: 0.12, bobY: 0, tilt: 0, sx: 1, sy: 1 },
-      ],
-    },
-    "chirp-song": {
-      weight: 2.8,
-      steps: [
-        { frame: "sit-chirp", dur: 0.18, bobY: -3.4, tilt: -3.2, sx: 0.96, sy: 1.05, chirp: true, note: "♪" },
-        { frame: "sit-happy", dur: 0.21, bobY: -0.9, tilt: 2.4, sx: 1.04, sy: 0.97, chirp: true, note: "♫" },
-        { frame: "sit-chirp", dur: 0.17, bobY: -3.8, tilt: -2.8, sx: 0.95, sy: 1.06, chirp: true, note: "♪" },
-        { frame: "sit-happy", dur: 0.28, bobY: -1.1, tilt: 1.8, sx: 1.03, sy: 0.98, chirp: true, note: "♫" },
-        { frame: "sit-sleepy", dur: 0.08, bobY: 0.4, tilt: 0.4, sx: 1.02, sy: 0.98 },
-        { frame: "sit", dur: 0.14, bobY: 0, tilt: 0, sx: 1, sy: 1 },
-      ],
-    },
-    wave: {
-      weight: 2.2,
-      steps: [
-        { frame: "sit-wave", dur: 0.26, bobY: -2.8, tilt: -3.2, sx: 0.98, sy: 1.03, chirp: true, note: "♪" },
-        { frame: "sit-happy", dur: 0.19, bobY: -0.6, tilt: 2.0, sx: 1.03, sy: 0.98 },
-        { frame: "sit-wave", dur: 0.28, bobY: -3.2, tilt: -3.8, sx: 0.97, sy: 1.04, chirp: true, note: "♪" },
-        { frame: "sit-flutter", dur: 0.13, bobY: -4.2, tilt: 1.5, sx: 1.03, sy: 1.02, sparkle: 3 },
-        { frame: "sit-wave", dur: 0.22, bobY: -1.8, tilt: -2.0, sx: 0.99, sy: 1.01 },
-        { frame: "sit", dur: 0.14, bobY: 0, tilt: 0, sx: 1, sy: 1 },
-      ],
-    },
-    "ruffle-flutter": {
-      weight: 2.0,
-      steps: [
-        { frame: "sit-sleepy", dur: 0.1, bobY: 1.2, tilt: 0, sx: 1.06, sy: 0.93 },
-        { frame: "sit-flutter", dur: 0.12, bobY: -5.4, tilt: -3.0, sx: 0.98, sy: 1.05, sparkle: 3 },
-        { frame: "sit", dur: 0.085, bobY: -1.2, tilt: 1.2, sx: 1.04, sy: 0.96 },
-        { frame: "sit-flutter", dur: 0.125, bobY: -6.0, tilt: 3.0, sx: 0.98, sy: 1.06, sparkle: 4 },
-        { frame: "sit-flutter", dur: 0.1, bobY: -2.8, tilt: -1.8, sx: 1.03, sy: 0.99 },
-        { frame: "sit-happy", dur: 0.28, bobY: -0.6, tilt: 1.5, sx: 1.03, sy: 0.98, chirp: true, note: "♪" },
-        { frame: "sit", dur: 0.14, bobY: 0, tilt: 0, sx: 1, sy: 1 },
-      ],
-    },
-    "cozy-doze": {
-      weight: 1.6,
-      steps: [
-        { frame: "sit-sleepy", dur: 0.48, bobY: 0.8, tilt: -1.2, sx: 1.04, sy: 0.96 },
-        { frame: "sit-blink", dur: 0.56, bobY: 1.2, tilt: -1.8, sx: 1.05, sy: 0.95 },
-        { frame: "sit-sleepy", dur: 0.3, bobY: 0.5, tilt: 0.8, sx: 1.02, sy: 0.98 },
-        { frame: "sit-chirp", dur: 0.15, bobY: -2.4, tilt: -2.2, sx: 0.97, sy: 1.04, chirp: true, note: "♪" },
-        { frame: "sit", dur: 0.14, bobY: 0, tilt: 0, sx: 1, sy: 1 },
-      ],
-    },
-  };
-
-  const PERCH_SEQ_KEYS = Object.keys(PERCH_SEQUENCES);
-
-  let birdMode = "entering"; // "entering" | "perched" | "following"
-  let birdX = -45;
-  let birdY = 90;
-  let bvx = 240;
-  let bvy = 18;
-  let birdFacingSign = -1; // 1 = left-facing (native), -1 = right-facing
-  let birdFacingVisual = -1;
-  let wingBeatPhase = 0;
-  let flapBoost = 0;
-  let glideHold = 0;
-  let landTimer = 0;
-  let chirpTimer = 0;
-  let loopTimer = 0;
-  const LOOP_DURATION = 1.15;
-  let rollTimer = 0;
-  const ROLL_DURATION = 0.55;
-  let birdTapCooldown = 0;
-  let sparkleCooldown = 0;
-  let prevScrollY = window.scrollY || window.pageYOffset || 0;
-  let smoothScrollVel = 0;
-  let lastBirdFlying = null;
-  let lastBirdPerched = null;
-  let lastBirdChirping = null;
-  let lastChirpNote = "♪";
-  let activeBirdFrame = "";
-  let birdInitialized = false;
-
-  // Frame-by-frame perched action director state
-  let perchSeqName = "";
-  let perchStepIdx = -1;
-  let perchStepElapsed = 0;
-  let perchIdleWait = 0.85;
-  let lastPerchSeqName = "";
-  let pendingWelcomeWave = true;
-  let perchAnimBobY = 0;
-  let perchAnimTilt = 0;
-  let perchAnimSx = 1;
-  let perchAnimSy = 1;
-
-  function setBirdFrame(frameName) {
-    if (birdFrames.length === 0 || frameName === activeBirdFrame) return;
-    activeBirdFrame = frameName;
-    birdFrames.forEach((frame) => {
-      frame.classList.toggle(
-        "is-active",
-        frame.dataset.birdFrame === frameName
-      );
-    });
-  }
-
-  function setBirdChirping(isChirping, noteSymbol) {
-    if (!skyBird) return;
-    if (noteSymbol && birdChirpEl && noteSymbol !== lastChirpNote) {
-      lastChirpNote = noteSymbol;
-      birdChirpEl.textContent = noteSymbol;
-    }
-    if (lastBirdChirping === isChirping) return;
-    lastBirdChirping = isChirping;
-    skyBird.classList.toggle("is-chirping", isChirping);
-  }
-
-  function startPerchSequence(seqName) {
-    const seq = PERCH_SEQUENCES[seqName];
-    if (!seq || !seq.steps.length) return;
-    perchSeqName = seqName;
-    lastPerchSeqName = seqName;
-    perchStepIdx = 0;
-    perchStepElapsed = 0;
-    const first = seq.steps[0];
-    if (first.sparkle) {
-      for (let i = 0; i < first.sparkle; i += 1) {
-        emitBirdSparkle(birdX, birdY - 22, (Math.random() - 0.5) * 90, -55, true);
-      }
-    }
-  }
-
-  function pickNextPerchSequence() {
-    let total = 0;
-    const candidates = [];
-    for (let i = 0; i < PERCH_SEQ_KEYS.length; i += 1) {
-      const key = PERCH_SEQ_KEYS[i];
-      if (key === lastPerchSeqName) continue;
-      const weight = PERCH_SEQUENCES[key].weight;
-      total += weight;
-      candidates.push({ key, acc: total });
-    }
-    const r = Math.random() * total;
-    for (let i = 0; i < candidates.length; i += 1) {
-      if (r <= candidates[i].acc) return candidates[i].key;
-    }
-    return "blink";
-  }
-
-  function resetPerchSequence(waitSec = 1.4) {
-    perchSeqName = "";
-    perchStepIdx = -1;
-    perchStepElapsed = 0;
-    perchIdleWait = waitSec;
-  }
-
-  function syncBirdClasses(flying, perched) {
-    if (!skyBird) return;
-    if (lastBirdFlying !== flying) {
-      lastBirdFlying = flying;
-      skyBird.classList.toggle("is-flying", flying);
-    }
-    if (lastBirdPerched !== perched) {
-      lastBirdPerched = perched;
-      skyBird.classList.toggle("is-perched", perched);
-    }
-  }
-
-  function getFollowingTarget(vw, vh, scrollVel, time, scrollProgress = 0) {
-    if (vw > 900) {
-      const marginBase = Math.min(vw - 54, vw * 0.5 + 360 + 58);
-      const tx = clamp(
-        marginBase - scrollProgress * 10 + Math.sin(time * 1.15) * 24,
-        vw * 0.5 + 372,
-        vw - 44
-      );
-      const scrollLead = clamp(scrollVel * 0.045, -55, 75);
-      const baseY = clamp(
-        vh * (0.28 + 0.1 * scrollProgress) + scrollLead,
-        84,
-        vh - 120
-      );
-      const ty = clamp(
-        baseY + Math.sin(time * 1.75) * 20,
-        64,
-        vh - 96
-      );
-      return { x: tx, y: ty };
-    }
-
-    const tx = clamp(
-      vw - 46 + Math.sin(time * 1.25) * 11,
-      46,
-      vw - 36
-    );
-    const scrollLead = clamp(scrollVel * 0.035, -24, 38);
-    const ty = clamp(
-      vh * 0.14 + scrollLead + Math.sin(time * 1.85) * 9,
-      54,
-      vh * 0.26
-    );
-    return { x: tx, y: ty };
-  }
-
-  function initBirdPosition() {
-    if (!skyBird) return;
-    birdInitialized = true;
-    const initScroll = window.scrollY || window.pageYOffset || 0;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const figRect = idolFigure ? idolFigure.getBoundingClientRect() : null;
-    prevScrollY = initScroll;
-
-    if (initScroll <= 110 && (!figRect || figRect.bottom > 180)) {
-      birdMode = "entering";
-      birdX = -45;
-      birdY = Math.max(48, (figRect ? figRect.top : 140) - 70);
-      bvx = 250;
-      bvy = 18;
-      birdFacingSign = -1;
-      birdFacingVisual = -1;
-      setBirdFrame("fly-glide");
-      setBirdChirping(false);
-      syncBirdClasses(true, false);
-    } else {
-      const target = getFollowingTarget(vw, vh, 0, 0, 0.35);
-      birdMode = "following";
-      birdX = target.x;
-      birdY = target.y;
-      bvx = 0;
-      bvy = 0;
-      birdFacingSign = 1;
-      birdFacingVisual = 1;
-      setBirdFrame("fly-glide");
-      setBirdChirping(false);
-      syncBirdClasses(true, false);
-    }
-  }
-
-  function positionBirdStatic() {
-    if (!skyBird) return;
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const figRect = idolFigure ? idolFigure.getBoundingClientRect() : null;
-    const angleKey = activeAngleName || "front";
-    const anchor = SHOULDER_ANCHORS[angleKey] || SHOULDER_ANCHORS.front;
-    const birdScale = figRect
-      ? clamp(figRect.width / 270, 0.85, 1.08)
-      : 1;
-
-    setBirdChirping(false);
-
-    if (scrollY <= 110 && figRect && figRect.bottom > 180) {
-      birdMode = "perched";
-      birdX = figRect.left + figRect.width * anchor.x;
-      birdY = figRect.top + figRect.height * anchor.y;
-      birdFacingSign = anchor.facing;
-      birdFacingVisual = anchor.facing;
-      setBirdFrame("sit");
-      syncBirdClasses(false, true);
-      setTransform(
-        skyBird,
-        `perspective(500px) translate3d(${birdX.toFixed(2)}px, ${birdY.toFixed(2)}px, 0) scale(${(birdScale * anchor.facing).toFixed(4)}, ${birdScale.toFixed(4)})`,
-        "bird"
-      );
-    } else {
-      birdMode = "following";
-      const target = getFollowingTarget(vw, vh, 0, 0, 0.35);
-      birdX = target.x;
-      birdY = target.y;
-      birdFacingSign = 1;
-      birdFacingVisual = 1;
-      setBirdFrame("fly-glide");
-      syncBirdClasses(false, false);
-      setTransform(
-        skyBird,
-        `perspective(500px) translate3d(${birdX.toFixed(2)}px, ${birdY.toFixed(2)}px, 0) scale(${birdScale.toFixed(4)}, ${birdScale.toFixed(4)})`,
-        "bird"
-      );
-    }
-  }
-
-  if (skyBird) {
-    skyBird.addEventListener("click", () => {
-      if (prefersReducedMotion()) return;
-
-      chirpTimer = 0.72;
-      setBirdChirping(true);
-      flapBoost = 1.6;
-
-      if (birdMode === "perched") {
-        // Celebratory loop arc off the shoulder and gracefully back down
-        birdMode = "entering";
-        loopTimer = LOOP_DURATION;
-        birdTapCooldown = LOOP_DURATION + 0.04;
-        bvy -= 145;
-        bvx -= 85;
-      } else {
-        // Mid-air joyful 360° barrel-roll spin
-        rollTimer = ROLL_DURATION;
-        bvy -= 85;
-      }
-
-      for (let i = 0; i < 8; i += 1) {
-        emitBirdSparkle(birdX, birdY - 14, bvx, bvy, true);
-      }
-      startLoop();
     });
   }
 
@@ -956,7 +540,6 @@
     );
     setOpacity(idolCastShadow, "0.58", "castO");
     setTransform(stageHalo, "translate3d(-50%, -50%, 0)", "halo");
-    positionBirdStatic();
 
     if (particlesCanvas) {
       const ctx = particlesCanvas.getContext("2d");
@@ -969,16 +552,6 @@
     if (document.hidden || prefersReducedMotion()) return;
 
     // Perform ALL DOM reads BEFORE any style mutations (zero forced reflow!)
-    const scrollY = window.scrollY || window.pageYOffset || 0;
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    const docScrollHeight = document.documentElement.scrollHeight;
-    const figRect = idolFigure ? idolFigure.getBoundingClientRect() : null;
-
-    if (!birdInitialized) {
-      initBirdPosition();
-    }
-
     if (!lastTimestamp) lastTimestamp = timestamp;
     const dtSec = Math.min(
       0.05,
@@ -1104,309 +677,7 @@
       "halo"
     );
 
-    // 9. 5-Frame 3D Collectible Bird (#sky-bird) Physics & Sprite Choreography
-    if (skyBird) {
-      const wasPerched = birdMode === "perched";
-      const rawScrollVel = clamp((scrollY - prevScrollY) / dtSec, -2400, 2400);
-      prevScrollY = scrollY;
-      smoothScrollVel = lerp(
-        smoothScrollVel,
-        rawScrollVel,
-        1 - Math.pow(0.84, dtFrames)
-      );
-
-      const maxScroll = Math.max(1, docScrollHeight - vh);
-      const scrollProgress = clamp(scrollY / maxScroll, 0, 1);
-
-      birdTapCooldown = Math.max(0, birdTapCooldown - dtSec);
-      flapBoost = Math.max(0, flapBoost - dtSec * 1.4);
-      landTimer = Math.max(0, landTimer - dtSec);
-      chirpTimer = Math.max(0, chirpTimer - dtSec);
-      loopTimer = Math.max(0, loopTimer - dtSec);
-      rollTimer = Math.max(0, rollTimer - dtSec);
-
-      const angleKey = activeAngleName || "front";
-      const anchor = SHOULDER_ANCHORS[angleKey] || SHOULDER_ANCHORS.front;
-      const nearTop = scrollY <= 110 && Boolean(figRect && figRect.bottom > 180);
-      const isSpinningNow = isDragging || Math.abs(yawVel) > 0.35;
-      const birdScale = figRect
-        ? clamp(figRect.width / 270, 0.85, 1.08)
-        : 1;
-
-      let shoulderX = vw * 0.5 + 36;
-      let shoulderY = 220;
-      if (figRect) {
-        shoulderX = figRect.left + figRect.width * anchor.x;
-        shoulderY = figRect.top + figRect.height * anchor.y;
-      }
-
-      if (nearTop) {
-        if (birdMode === "following") {
-          birdMode = "entering";
-          loopTimer = 0;
-          flapBoost = Math.max(flapBoost, 0.7);
-        } else if (birdMode === "perched" && isSpinningNow) {
-          birdMode = "entering";
-          bvy -= 48;
-          flapBoost = Math.max(flapBoost, 0.65);
-        }
-      } else {
-        birdMode = "following";
-        loopTimer = 0;
-      }
-
-      let targetX = shoulderX;
-      let targetY = shoulderY;
-
-      if (birdMode === "following") {
-        const skyTarget = getFollowingTarget(
-          vw,
-          vh,
-          smoothScrollVel,
-          simTime,
-          scrollProgress
-        );
-        targetX = skyTarget.x;
-        targetY = skyTarget.y;
-      } else if (loopTimer > 0) {
-        const u = 1 - loopTimer / LOOP_DURATION;
-        const arc = Math.sin(u * Math.PI);
-        targetX = shoulderX - 55 * arc;
-        targetY = shoulderY - 58 * arc;
-      } else if (isSpinningNow) {
-        targetY = shoulderY - 30;
-      }
-
-      if (birdMode === "perched" && !isSpinningNow && birdTapCooldown <= 0) {
-        birdX = shoulderX;
-        birdY = shoulderY;
-        bvx = 0;
-        bvy = 0;
-      } else {
-        const isAerialCruise = birdMode === "following";
-        const stiffness = isAerialCruise ? 26 : loopTimer > 0 ? 44 : 38;
-        const damping = isAerialCruise ? 8.6 : loopTimer > 0 ? 11.2 : 12.2;
-
-        const ax = stiffness * (targetX - birdX) - damping * bvx;
-        const ay = stiffness * (targetY - birdY) - damping * bvy;
-        bvx += ax * dtSec;
-        bvy += ay * dtSec;
-        birdX += bvx * dtSec;
-        birdY += bvy * dtSec;
-
-        if (birdMode === "entering" && !isSpinningNow && birdTapCooldown <= 0) {
-          const dist = Math.hypot(targetX - birdX, targetY - birdY);
-          const speed = Math.hypot(bvx, bvy);
-          if (dist < 7 && speed < 26) {
-            birdMode = "perched";
-            birdX = shoulderX;
-            birdY = shoulderY;
-            bvx = 0;
-            bvy = 0;
-          }
-        }
-      }
-
-      const isPerched = birdMode === "perched";
-      if (!wasPerched && isPerched) {
-        landTimer = 0.24;
-        resetPerchSequence(pendingWelcomeWave ? 0.55 : 0.9);
-      } else if (wasPerched && !isPerched) {
-        resetPerchSequence(0.95);
-        perchAnimBobY = 0;
-        perchAnimTilt = 0;
-        perchAnimSx = 1;
-        perchAnimSy = 1;
-      }
-      syncBirdClasses(!isPerched, isPerched);
-
-      const speed = Math.hypot(bvx, bvy);
-
-      // Facing direction: face mask when perched; look toward content on calm hover; face velocity in rapid flight
-      if (isPerched) {
-        birdFacingSign = anchor.facing;
-      } else if (Math.abs(bvx) >= 28) {
-        birdFacingSign = bvx > 0 ? -1 : 1;
-      } else if (nearTop) {
-        birdFacingSign = anchor.facing;
-      } else {
-        birdFacingSign = 1;
-      }
-
-      const facingEase = 1 - Math.pow(0.74, dtFrames);
-      birdFacingVisual = lerp(birdFacingVisual, birdFacingSign, facingEase);
-      if (Math.abs(birdFacingVisual) < 0.14) {
-        birdFacingVisual = birdFacingSign * 0.14;
-      }
-
-      let drawY = birdY;
-      let bankRotY = 0;
-      let pitchRotZ = 0;
-      let squashX = 1;
-      let squashY = 1;
-
-      if (isPerched) {
-        const breathScale = 1 + Math.sin(simTime * 2.2) * 0.015;
-        let perchBobY = Math.sin(simTime * 1.45) * 1.2;
-        let headTilt = Math.sin(simTime * 0.85) * 1.8;
-
-        let targetFrame = "sit";
-        let targetBobY = 0;
-        let targetTilt = 0;
-        let targetSx = 1;
-        let targetSy = 1;
-        let seqChirping = false;
-        let seqNote = "♪";
-
-        if (perchSeqName && perchStepIdx >= 0) {
-          const seq = PERCH_SEQUENCES[perchSeqName];
-          const step = seq ? seq.steps[perchStepIdx] : null;
-          if (step) {
-            perchStepElapsed += dtSec;
-            if (perchStepElapsed >= step.dur) {
-              perchStepElapsed -= step.dur;
-              perchStepIdx += 1;
-              if (perchStepIdx >= seq.steps.length) {
-                resetPerchSequence(1.15 + Math.random() * 1.35);
-              } else {
-                const nextStep = seq.steps[perchStepIdx];
-                if (nextStep.sparkle) {
-                  for (let i = 0; i < nextStep.sparkle; i += 1) {
-                    emitBirdSparkle(
-                      birdX + (Math.random() - 0.5) * 16,
-                      birdY - 24,
-                      (Math.random() - 0.5) * 95,
-                      -55 - Math.random() * 35,
-                      true
-                    );
-                  }
-                }
-              }
-            }
-          } else {
-            resetPerchSequence(1.3);
-          }
-        } else {
-          perchIdleWait -= dtSec;
-          if (perchIdleWait <= 0) {
-            if (pendingWelcomeWave) {
-              pendingWelcomeWave = false;
-              startPerchSequence("wave");
-            } else {
-              startPerchSequence(pickNextPerchSequence());
-            }
-          }
-        }
-
-        if (perchSeqName && perchStepIdx >= 0) {
-          const activeStep = PERCH_SEQUENCES[perchSeqName].steps[perchStepIdx];
-          targetFrame = activeStep.frame;
-          targetBobY = activeStep.bobY;
-          targetTilt = activeStep.tilt;
-          targetSx = activeStep.sx;
-          targetSy = activeStep.sy;
-          seqChirping = Boolean(activeStep.chirp);
-          seqNote = activeStep.note || "♪";
-        }
-
-        // Smooth 60fps easing between frame key poses
-        const poseEase = 1 - Math.pow(0.76, dtFrames);
-        perchAnimBobY = lerp(perchAnimBobY, targetBobY, poseEase);
-        perchAnimTilt = lerp(perchAnimTilt, targetTilt, poseEase);
-        perchAnimSx = lerp(perchAnimSx, targetSx, poseEase);
-        perchAnimSy = lerp(perchAnimSy, targetSy, poseEase);
-
-        if (chirpTimer > 0 && !seqChirping) {
-          const cu = 1 - chirpTimer / 0.72;
-          perchBobY -= Math.abs(Math.sin(cu * Math.PI * 2)) * 2.8;
-          setBirdFrame("sit-chirp");
-          setBirdChirping(true, "♪");
-        } else {
-          setBirdFrame(targetFrame);
-          setBirdChirping(seqChirping, seqNote);
-        }
-
-        if (landTimer > 0) {
-          const lu = 1 - landTimer / 0.24;
-          const sq = Math.sin(lu * Math.PI) * (1 - lu * 0.35);
-          squashX = breathScale * perchAnimSx * (1 + 0.09 * sq);
-          squashY = breathScale * perchAnimSy * (1 - 0.1 * sq);
-        } else {
-          squashX = breathScale * perchAnimSx;
-          squashY = breathScale * perchAnimSy;
-        }
-
-        drawY += perchBobY + perchAnimBobY;
-        pitchRotZ = rotZ * 0.45 + headTilt + perchAnimTilt;
-        glideHold = 0;
-      } else {
-        setBirdChirping(chirpTimer > 0, "♪");
-
-        const isHoveringSpin = nearTop && isSpinningNow;
-        const isHighEnergy =
-          speed > 55 ||
-          bvy < -25 ||
-          Math.abs(smoothScrollVel) > 60 ||
-          flapBoost > 0.15 ||
-          isHoveringSpin ||
-          loopTimer > 0 ||
-          rollTimer > 0;
-
-        if (isHighEnergy) {
-          glideHold = 0;
-        } else {
-          glideHold -= dtSec;
-          if (glideHold <= -0.95) {
-            glideHold = 0.78;
-          }
-        }
-
-        if (glideHold > 0) {
-          setBirdFrame("fly-glide");
-        } else {
-          const transitionsPerSec = clamp(
-            11 +
-              speed * 0.03 +
-              flapBoost * 4.5 +
-              (isHoveringSpin ? 3 : 0),
-            11,
-            16
-          );
-          wingBeatPhase += transitionsPerSec * dtSec;
-          const frameName =
-            FLY_CYCLE[Math.floor(wingBeatPhase) % FLY_CYCLE.length];
-          setBirdFrame(frameName);
-        }
-
-        bankRotY = clamp(-bvx * 0.055, -16, 16);
-        const rollAngle =
-          rollTimer > 0
-            ? (1 - rollTimer / ROLL_DURATION) * 360 * birdFacingSign
-            : 0;
-        pitchRotZ =
-          clamp(-bvy * 0.055 * birdFacingSign, -24, 24) + rollAngle;
-
-        sparkleCooldown -= dtSec;
-        if ((speed > 32 || rollTimer > 0) && sparkleCooldown <= 0) {
-          sparkleCooldown = 0.055;
-          emitBirdSparkle(
-            birdX + birdFacingSign * 14,
-            drawY - 14,
-            bvx,
-            bvy,
-            false
-          );
-        }
-      }
-
-      setTransform(
-        skyBird,
-        `perspective(500px) translate3d(${birdX.toFixed(2)}px, ${drawY.toFixed(2)}px, 0) rotateY(${bankRotY.toFixed(2)}deg) rotateZ(${pitchRotZ.toFixed(2)}deg) scale(${(birdFacingVisual * birdScale * squashX).toFixed(4)}, ${(birdScale * squashY).toFixed(4)})`,
-        "bird"
-      );
-    }
-
-    // 10. Ambient floating dust motes & bird wind-sparkle trail
+    // 9. Ambient floating dust motes
     renderParticles(dtFrames);
 
     rafId = window.requestAnimationFrame(tick);
@@ -1433,10 +704,6 @@
      10. Init & Lifecycle Listeners
      ------------------------------------------------------------------------ */
   syncActiveAngle(true);
-  if (!prefersReducedMotion()) {
-    initBirdPosition();
-  }
-
   if (particlesCanvas) {
     resizeParticlesCanvas();
     let resizeTimer = null;
@@ -1465,7 +732,6 @@
         applyStaticReducedMotion();
       } else {
         resizeParticlesCanvas();
-        initBirdPosition();
         startLoop();
       }
     });
@@ -1628,7 +894,6 @@
     }
 
     if (prefersReducedMotion()) {
-      positionBirdStatic();
     }
   }
 
@@ -1638,7 +903,7 @@
     window.requestAnimationFrame(updateScrollUI);
   }
 
-  if (scrollProgressEl || dockTargets.length > 0 || skyBird) {
+  if (scrollProgressEl || dockTargets.length > 0) {
     updateScrollUI();
     window.addEventListener("scroll", scheduleScrollUI, { passive: true });
     window.addEventListener("resize", scheduleScrollUI, { passive: true });
