@@ -190,81 +190,6 @@ a {
   pointer-events: none;
 }
 
-/* 5-Frame 3D Collectible Songbird overlay (perches on shoulder, accompanies downward scroll) */
-.sky-bird-layer {
-  position: fixed;
-  inset: 0;
-  z-index: 32;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.sky-bird {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 74px;
-  height: 74px;
-  margin-left: -37px;
-  margin-top: -64px;
-  pointer-events: auto;
-  cursor: pointer;
-  transform-origin: 50% 62%;
-  will-change: transform;
-  filter: drop-shadow(0 4px 6px rgba(0, 24, 58, 0.12));
-  -webkit-tap-highlight-color: transparent;
-}
-
-@media (max-width: 640px) {
-  .sky-bird {
-    width: 64px;
-    height: 64px;
-    margin-left: -32px;
-    margin-top: -55px;
-  }
-}
-
-.bird-frame {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  opacity: 0;
-  pointer-events: none;
-  -webkit-user-drag: none;
-  transition: opacity 24ms linear;
-  will-change: opacity;
-}
-
-.bird-frame.is-active {
-  opacity: 1;
-}
-
-.bird-chirp {
-  position: absolute;
-  left: 50%;
-  top: -10px;
-  transform: translate(-50%, 4px) scale(0.7);
-  opacity: 0;
-  padding: 0.15rem 0.42rem;
-  border-radius: var(--radius-pill);
-  background-color: rgba(255, 255, 255, 0.92);
-  color: var(--apple-blue);
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1;
-  box-shadow: 0 3px 10px rgba(0, 122, 255, 0.18);
-  pointer-events: none;
-  transition: opacity 220ms ease,
-    transform 280ms var(--ease-out);
-}
-
-.sky-bird.is-chirping .bird-chirp {
-  opacity: 1;
-  transform: translate(-50%, -6px) scale(1);
-}
-
 /* --------------------------------------------------------------------------
    4. Top Scroll Progress Hairline & Centered Page Shell
    -------------------------------------------------------------------------- */
@@ -1494,10 +1419,6 @@ html:not(.js-enabled) .skill-fill {
   .wave-char,
   .idol-rig {
     transform: none !important;
-  }
-
-  .bird-frame {
-    transition: none;
   }
 
   .js-enabled .reveal {
