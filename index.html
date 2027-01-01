@@ -38,8 +38,12 @@
   <!-- Thin Apple Blue scroll progress hairline driven by script.js -->
   <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Luminous pearl studio cyclorama backdrop -->
+  <!-- Luminous pearl studio cyclorama backdrop with animated aurora gradient mesh -->
   <div class="studio-cyclorama" aria-hidden="true">
+    <div class="aurora-orb orb-blue"></div>
+    <div class="aurora-orb orb-teal"></div>
+    <div class="aurora-orb orb-indigo"></div>
+    <div class="cyclo-grid"></div>
     <div class="cyclo-floor"></div>
   </div>
 
@@ -50,7 +54,7 @@
   <main class="page-shell" id="main-content">
     <!-- 1. Floating Water-Wave Name (top center, above the avatar) -->
     <header class="wave-header" id="wave-header">
-      <p class="role-kicker">CREATIVE BUILDER · INDIA</p>
+      <p class="role-kicker"><span class="kicker-dot" aria-hidden="true"></span>CREATIVE BUILDER · INDIA</p>
       <h1 class="wave-name" id="wave-name" aria-label="AYAN MANSURI">
         <span class="wave-word" aria-hidden="true">
           <span class="wave-char">A</span><span class="wave-char">Y</span><span class="wave-char">A</span><span class="wave-char">N</span>
@@ -72,6 +76,10 @@
       aria-label="3D character avatar — drag with your finger or use arrow keys to rotate 360 degrees"
     >
       <div class="stage-halo" id="stage-halo" aria-hidden="true"></div>
+      <div class="stage-rings" aria-hidden="true">
+        <span class="spot-ring spot-ring-outer"></span>
+        <span class="spot-ring spot-ring-inner"></span>
+      </div>
 
       <div class="idol-rig" id="idol-rig">
         <div class="idol-figure" id="idol-figure">
@@ -251,6 +259,14 @@
             decoding="async"
             draggable="false"
           >
+        </div>
+
+        <!-- Sculptural 3D Circular Turntable Pedestal Disc & Glowing Rim -->
+        <div class="idol-pedestal" id="idol-pedestal" aria-hidden="true">
+          <div class="pedestal-glow"></div>
+          <div class="pedestal-disc"></div>
+          <div class="pedestal-bevel"></div>
+          <div class="pedestal-dial" id="pedestal-dial"></div>
         </div>
 
         <div class="idol-cast-shadow" id="idol-cast-shadow" aria-hidden="true"></div>

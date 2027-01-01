@@ -69,6 +69,7 @@
     document.querySelector(".idol-shadow");
   const idolCastShadow = document.getElementById("idol-cast-shadow");
   const stageHalo = document.getElementById("stage-halo");
+  const pedestalDial = document.getElementById("pedestal-dial");
   const floorRipple = document.getElementById("floor-ripple");
 
   const particlesCanvas = document.getElementById("stage-particles");
@@ -684,6 +685,9 @@
       `translate3d(calc(-50% + ${haloShiftX}px), calc(-50% + ${haloShiftY}px), 0)`,
       "halo"
     );
+    if (pedestalDial) {
+      setTransform(pedestalDial, `rotateZ(${(-yaw).toFixed(2)}deg)`, "pedDial");
+    }
 
     // 9. Ambient floating dust motes
     renderParticles(dtFrames);
