@@ -847,13 +847,17 @@
   let activeDockLink = null;
   let scrollUiTicking = false;
 
+  const waveHeaderEl = document.getElementById("wave-header");
+  const backToTopBtn = document.getElementById("back-to-top");
+
   function updateScrollUI() {
     scrollUiTicking = false;
+    const y = window.scrollY || 0;
 
     if (scrollProgressEl) {
       const docEl = document.documentElement;
       const maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
-      const ratio = maxScroll > 0 ? clamp(window.scrollY / maxScroll, 0, 1) : 0;
+      const ratio = maxScroll > 0 ? clamp(y / maxScroll, 0, 1) : 0;
       setTransform(
         scrollProgressEl,
         `scaleX(${ratio.toFixed(4)})`,
@@ -861,10 +865,36 @@
       );
     }
 
+    // Apple-style scroll-linked hero depth parallax
+    if (!prefersReducedMotion()) {
+      const heroProgress = clamp(y / 520, 0, 1);
+      if (waveHeaderEl) {
+        const nameY = (-y * 0.22).toFixed(1);
+        const nameOp = (1 - heroProgress * 0.85).toFixed(3);
+        setTransform(waveHeaderEl, `translate3d(0, ${nameY}px, 0)`, "heroNameT");
+        setOpacity(waveHeaderEl, nameOp, "heroNameO");
+      }
+      if (idolStage) {
+        const stageY = (-y * 0.1).toFixed(1);
+        const stageScale = (1 - heroProgress * 0.08).toFixed(4);
+        const stageOp = (1 - heroProgress * 0.52).toFixed(3);
+        setTransform(
+          idolStage,
+          `translate3d(0, ${stageY}px, 0) scale(${stageScale})`,
+          "heroStageT"
+        );
+        setOpacity(idolStage, stageOp, "heroStageO");
+      }
+    }
+
+    if (backToTopBtn) {
+      backToTopBtn.classList.toggle("is-visible", y > 420);
+    }
+
     if (dockTargets.length > 0) {
       const docEl = document.documentElement;
       const nearBottom =
-        window.scrollY + window.innerHeight >= docEl.scrollHeight - 24;
+        y + window.innerHeight >= docEl.scrollHeight - 24;
       let nextActive = dockTargets[0].link;
 
       if (nearBottom) {
@@ -891,9 +921,6 @@
           }
         });
       }
-    }
-
-    if (prefersReducedMotion()) {
     }
   }
 
@@ -1192,6 +1219,432 @@
           if (shelfDots[prev]) shelfDots[prev].focus();
         }
       });
+    });
+
+    // Horizontal parallax shift on portfolio preview screenshots
+    if (!prefersReducedMotion()) {
+      const updateShelfParallax = () => {
+        const gridRect = projectsGrid.getBoundingClientRect();
+        const centerX = gridRect.left + gridRect.width * 0.5;
+        shelfSlides.forEach((slide) => {
+          const img = slide.querySelector(".browser-screen img");
+          if (!img) return;
+          const r = slide.getBoundingClientRect();
+          const distRatio = clamp((r.left + r.width * 0.5 - centerX) / Math.max(gridRect.width, 1), -1, 1);
+          img.style.setProperty("--parallax-x", `${(-distRatio * 14).toFixed(1)}px`);
+        });
+      };
+      updateShelfParallax();
+      let parallaxTick = false;
+      const scheduleParallax = () => {
+        if (parallaxTick) return;
+        parallaxTick = true;
+        window.requestAnimationFrame(() => {
+          parallaxTick = false;
+          updateShelfParallax();
+        });
+      };
+      projectsGrid.addEventListener("scroll", scheduleParallax, { passive: true });
+      window.addEventListener("resize", scheduleParallax, { passive: true });
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     14. Back-to-Top, 3D Avatar Drag Hint & Gentle Intro Rotation Nudge
+     ------------------------------------------------------------------------ */
+  if (backToTopBtn) {
+    backToTopBtn.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior: prefersReducedMotion() ? "auto" : "smooth",
+      });
+    });
+  }
+
+  const dragHintEl = document.getElementById("avatar-drag-hint");
+  let introCancelled = false;
+
+  const dismissDragHint = () => {
+    introCancelled = true;
+    if (dragHintEl && !dragHintEl.classList.contains("is-dismissed")) {
+      dragHintEl.classList.add("is-dismissed");
+    }
+  };
+
+  if (idolFigure) {
+    idolFigure.addEventListener("pointerdown", dismissDragHint, { once: true, passive: true });
+  }
+  if (idolStage) {
+    idolStage.addEventListener("keydown", dismissDragHint, { once: true });
+  }
+
+  // Subtle one-time rotation nudge so first-time visitors spot 360° spin
+  if (!prefersReducedMotion() && idolStage) {
+    window.setTimeout(() => {
+      if (introCancelled || isDragging) return;
+      const startDeg = yaw;
+      const steps = [
+        { delay: 0, deg: wrapDeg(startDeg + 42) },
+        { delay: 560, deg: wrapDeg(startDeg - 42) },
+        { delay: 1120, deg: wrapDeg(startDeg) },
+      ];
+      steps.forEach((s) => {
+        window.setTimeout(() => {
+          if (introCancelled || isDragging) return;
+          targetYaw = s.deg;
+        }, s.delay);
+      });
+    }, 650);
+  }
+
+  /* ------------------------------------------------------------------------
+     15. Desktop Hover 3D Tilt & Specular Sheen on Portfolio Cards
+     ------------------------------------------------------------------------ */
+  const finePointerQuery = window.matchMedia
+    ? window.matchMedia("(hover: hover) and (pointer: fine)")
+    : null;
+
+  if (finePointerQuery && finePointerQuery.matches && !prefersReducedMotion()) {
+    shelfSlides.forEach((card) => {
+      card.addEventListener("pointermove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const px = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+        const py = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+        const tiltY = (px - 0.5) * 6;
+        const tiltX = (0.5 - py) * 5;
+        card.classList.add("is-tilting");
+        card.style.setProperty("--tilt-x", `${tiltX.toFixed(2)}deg`);
+        card.style.setProperty("--tilt-y", `${tiltY.toFixed(2)}deg`);
+        card.style.setProperty("--sheen-x", `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty("--sheen-y", `${(py * 100).toFixed(1)}%`);
+      });
+
+      card.addEventListener("pointerleave", () => {
+        card.classList.remove("is-tilting");
+        card.style.setProperty("--tilt-x", "0deg");
+        card.style.setProperty("--tilt-y", "0deg");
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------------------
+     16. Project Case-Study Sheet (#project-modal)
+     ------------------------------------------------------------------------ */
+  const PROJECT_DATA = {
+    airdraw: {
+      kicker: "HAND-TRACKING AIR CANVAS · J.A.R.V.I.S. OPTICS",
+      title: "AirDraw Studio",
+      urlLabel: "ayan-mansuri-998.github.io/airdraw-studio",
+      image: "assets/airdraw-studio-preview.png",
+      alt: "AirDraw Studio Mark III Holographic Optics interface preview",
+      role: "Solo Builder",
+      category: "AI & 3D UI",
+      year: "2026",
+      desc: "An interactive camera web app that lets you draw in mid-air with your fingertip — no stylus, no screen touch, and zero video uploads. Reimagined with a sleek J.A.R.V.I.S. Mark III HUD, rotating Arc-Reactor reticle, biometric hand skeleton, and fully hands-free brush switching.",
+      highlights: [
+        "Mid-air Peace sign radial wheel (Brush, Chroma & Tools tabs)",
+        "Shaka wrist-twist beam size dial, 3-finger color cycle & thumbs weight step",
+        "Opt-in Web Speech voice commands & synthesized Web Audio SFX",
+        "8 textured brushes (Neon, Hard, Rainbow, Sparkle, Dotted, Chalk, Spray, Ribbon)",
+        "Auto-corrects closed strokes into Circle, Rectangle, Triangle & Heart",
+      ],
+      tech: ["HTML5 Canvas", "MediaPipe AI", "Web Speech API", "Web Audio SFX", "JavaScript"],
+      liveUrl: "https://ayan-mansuri-998.github.io/airdraw-studio/",
+      githubUrl: "https://github.com/ayan-mansuri-998/airdraw-studio",
+    },
+    akram: {
+      kicker: "EDUCATION PLATFORM · KORADI, NAGPUR",
+      title: "Akram's Genius Academy",
+      urlLabel: "genius-tuition-classes.vercel.app",
+      image: "assets/akram-genius-preview.png",
+      alt: "Akram's Genius Academy live website preview",
+      role: "Design & Full-Stack",
+      category: "Education Web App",
+      year: "2026",
+      desc: "Official website for Akram Sir's offline coaching institute in Koradi, Nagpur. Built to help parents and students explore batch schedules clearly, review academic results, and book a demo class straight over WhatsApp.",
+      highlights: [
+        "Structured batch tracks & interactive filters for Class 5th–12th",
+        "Faculty directory, 850+ student results & prelim milestones",
+        "One-tap WhatsApp demo-class admission inquiry & FAQ accordion",
+        "Dedicated admin portal for managing updates cleanly",
+      ],
+      tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind v4", "PostgreSQL"],
+      liveUrl: "https://genius-tuition-classes.vercel.app",
+      githubUrl: "https://github.com/ayan-mansuri-998/genius-tuition-classes",
+    },
+    aris: {
+      kicker: "AI STUDENT PLATFORM · CLASSES 5TH–12TH",
+      title: "ARIS Gurukul",
+      urlLabel: "arisgurukul.vercel.app",
+      image: "assets/aris-gurukul-preview.png",
+      alt: "ARIS Gurukul live website preview",
+      role: "Design & Frontend",
+      category: "AI Learning App",
+      year: "2026",
+      desc: "AI-powered Socratic learning platform built for Indian students preparing for School Boards, JEE, NEET, CA, CS & Olympiads — blending multilingual explanations with calm, focused exam tools.",
+      highlights: [
+        "Socratic AI tutor supporting English, हिंदी & Hinglish",
+        "Interactive Formula Vault simulator & timed exam speed drills",
+        "Real-time progress charts & student stress counselor companion",
+      ],
+      tech: ["Next.js 14", "React 18", "TypeScript", "Framer Motion", "Recharts"],
+      liveUrl: "https://arisgurukul.vercel.app",
+      githubUrl: "https://github.com/ayan-mansuri-998/aris-gurukul-ayan",
+    },
+    doctor: {
+      kicker: "HEALTHCARE CLINIC · MG ROAD, PUNE",
+      title: "Dr. Aarav Sharma Clinic",
+      urlLabel: "ayan-mansuri-998.github.io/doctor-website-exp",
+      image: "assets/doctor-website-preview.png",
+      alt: "Dr. Aarav Sharma Clinic live website preview",
+      role: "Design & Dev",
+      category: "Healthcare Web",
+      year: "2026",
+      desc: "Dynamic family medicine, diabetes, and heart care clinic website with an Apple-inspired UI, transparent pricing, and instant appointment inquiries.",
+      highlights: [
+        "Admin-editable transparent price chart persisted via localStorage",
+        "Live treatment search filter & quick BMI / health check calculator",
+        "Embedded Google Maps locator & direct WhatsApp booking",
+      ],
+      tech: ["HTML5", "CSS3", "JavaScript", "Google Maps", "localStorage"],
+      liveUrl: "https://ayan-mansuri-998.github.io/doctor-website-exp/",
+      githubUrl: "https://github.com/ayan-mansuri-998/doctor-website-exp",
+    },
+  };
+
+  let activeSheet = null;
+  let lastFocusedEl = null;
+
+  function openSheet(backdrop) {
+    if (!backdrop) return;
+    if (activeSheet && activeSheet !== backdrop) {
+      closeSheet(activeSheet, true);
+    }
+    lastFocusedEl = document.activeElement;
+    activeSheet = backdrop;
+    backdrop.hidden = false;
+    document.body.classList.add("modal-open");
+    window.requestAnimationFrame(() => {
+      backdrop.classList.add("is-open");
+    });
+  }
+
+  function closeSheet(backdrop, immediate = false) {
+    if (!backdrop) return;
+    backdrop.classList.remove("is-open");
+    if (activeSheet === backdrop) activeSheet = null;
+    if (!activeSheet) document.body.classList.remove("modal-open");
+    const finish = () => {
+      if (!backdrop.classList.contains("is-open")) backdrop.hidden = true;
+    };
+    if (immediate || prefersReducedMotion()) finish();
+    else window.setTimeout(finish, 260);
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
+      lastFocusedEl.focus();
+      lastFocusedEl = null;
+    }
+  }
+
+  // Wire backdrop click & mobile swipe-down close on all sheets
+  document.querySelectorAll(".sheet-backdrop").forEach((backdrop) => {
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) closeSheet(backdrop);
+    });
+    const panel = backdrop.querySelector(".sheet-panel");
+    if (panel) {
+      let sy = 0;
+      let draggingSheet = false;
+      panel.addEventListener("touchstart", (e) => {
+        if (panel.scrollTop <= 0 && e.touches.length === 1) {
+          sy = e.touches[0].clientY;
+          draggingSheet = true;
+        }
+      }, { passive: true });
+      panel.addEventListener("touchmove", (e) => {
+        if (!draggingSheet || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - sy;
+        if (dy > 90) {
+          draggingSheet = false;
+          closeSheet(backdrop);
+        }
+      }, { passive: true });
+      panel.addEventListener("touchend", () => {
+        draggingSheet = false;
+      }, { passive: true });
+    }
+  });
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && activeSheet) {
+      closeSheet(activeSheet);
+    }
+  });
+
+  const projectModal = document.getElementById("project-modal");
+  const sheetProjectClose = document.getElementById("sheet-project-close");
+  const sheetFields = {
+    kicker: document.getElementById("sheet-project-kicker"),
+    title: document.getElementById("sheet-project-title"),
+    url: document.getElementById("sheet-project-url"),
+    img: document.getElementById("sheet-project-img"),
+    role: document.getElementById("sheet-project-role"),
+    category: document.getElementById("sheet-project-category"),
+    year: document.getElementById("sheet-project-year"),
+    desc: document.getElementById("sheet-project-desc"),
+    highlights: document.getElementById("sheet-project-highlights"),
+    tech: document.getElementById("sheet-project-tech"),
+    live: document.getElementById("sheet-project-live"),
+    github: document.getElementById("sheet-project-github"),
+  };
+
+  function openProjectCaseStudy(id) {
+    const data = PROJECT_DATA[id];
+    if (!data || !projectModal) return;
+    sheetFields.kicker.textContent = data.kicker;
+    sheetFields.title.textContent = data.title;
+    sheetFields.url.textContent = data.urlLabel;
+    sheetFields.img.src = data.image;
+    sheetFields.img.alt = data.alt;
+    sheetFields.role.textContent = data.role;
+    sheetFields.category.textContent = data.category;
+    sheetFields.year.textContent = data.year;
+    sheetFields.desc.textContent = data.desc;
+
+    sheetFields.highlights.innerHTML = "";
+    data.highlights.forEach((h) => {
+      const li = document.createElement("li");
+      li.textContent = h;
+      sheetFields.highlights.appendChild(li);
+    });
+
+    sheetFields.tech.innerHTML = "";
+    data.tech.forEach((t) => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      sheetFields.tech.appendChild(li);
+    });
+
+    sheetFields.live.href = data.liveUrl;
+    sheetFields.github.href = data.githubUrl;
+    openSheet(projectModal);
+  }
+
+  document.querySelectorAll("[data-open-project]").forEach((btn) => {
+    btn.addEventListener("click", () => openProjectCaseStudy(btn.dataset.openProject));
+  });
+
+  shelfSlides.forEach((card) => {
+    const frame = card.querySelector(".browser-frame");
+    const pid = card.dataset.projectId;
+    if (frame && pid) {
+      frame.addEventListener("click", () => openProjectCaseStudy(pid));
+    }
+  });
+
+  if (sheetProjectClose) {
+    sheetProjectClose.addEventListener("click", () => closeSheet(projectModal));
+  }
+
+  /* ------------------------------------------------------------------------
+     17. Smart Contact Actions: WhatsApp Inquiry, vCard Download & Share
+     ------------------------------------------------------------------------ */
+  const inquiryModal = document.getElementById("inquiry-modal");
+  const btnOpenInquiry = document.getElementById("btn-open-inquiry");
+  const inquiryClose = document.getElementById("inquiry-close");
+  const inquiryForm = document.getElementById("inquiry-form");
+  const inquiryName = document.getElementById("inquiry-name");
+  const inquiryMessage = document.getElementById("inquiry-message");
+  const topicChips = Array.from(document.querySelectorAll("#inquiry-topics .topic-chip"));
+  let selectedTopic = "Website Build";
+
+  topicChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      selectedTopic = chip.dataset.topic || "Website Build";
+      topicChips.forEach((c) => {
+        const active = c === chip;
+        c.classList.toggle("is-selected", active);
+        c.setAttribute("aria-checked", String(active));
+      });
+    });
+  });
+
+  if (btnOpenInquiry && inquiryModal) {
+    btnOpenInquiry.addEventListener("click", () => openSheet(inquiryModal));
+  }
+  if (inquiryClose && inquiryModal) {
+    inquiryClose.addEventListener("click", () => closeSheet(inquiryModal));
+  }
+  if (inquiryForm) {
+    inquiryForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = (inquiryName?.value || "").trim() || "there";
+      const msg = (inquiryMessage?.value || "").trim();
+      const text = msg
+        ? `Hi Ayan! I'm ${name} (${selectedTopic}). ${msg}`
+        : `Hi Ayan! I'm interested in discussing: ${selectedTopic}.`;
+      const waUrl = `https://wa.me/919022878043?text=${encodeURIComponent(text)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+      closeSheet(inquiryModal);
+      showToast("Opening WhatsApp…");
+    });
+  }
+
+  const btnSaveVcard = document.getElementById("btn-save-vcard");
+  if (btnSaveVcard) {
+    btnSaveVcard.addEventListener("click", () => {
+      const vcard = [
+        "BEGIN:VCARD",
+        "VERSION:3.0",
+        "N:Mansuri;Ayan;;;",
+        "FN:Ayan Mansuri",
+        "TITLE:Creative Web Builder",
+        "TEL;TYPE=CELL:+919022878043",
+        "URL:https://ayan-mansuri-998.github.io/my-first-website/",
+        "NOTE:GitHub: ayan-mansuri-998 | Instagram: @ayan.mansuri.998",
+        "END:VCARD",
+      ].join("\r\n");
+
+      const blob = new Blob([vcard], { type: "text/vcard;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Ayan-Mansuri.vcf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast("Saved Ayan-Mansuri.vcf");
+    });
+  }
+
+  const btnShare = document.getElementById("btn-share-portfolio");
+  if (btnShare) {
+    btnShare.addEventListener("click", async () => {
+      const shareData = {
+        title: "AYAN MANSURI — Portfolio",
+        text: "Check out Ayan Mansuri's portfolio — 3D interfaces, AirDraw Studio, and web builds.",
+        url: window.location.href,
+      };
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          copied = true;
+        } catch {
+          copied = fallbackCopyText(window.location.href);
+        }
+      } else {
+        copied = fallbackCopyText(window.location.href);
+      }
+      showToast(copied ? "Portfolio link copied" : "Share ready — copy URL bar");
     });
   }
 })();

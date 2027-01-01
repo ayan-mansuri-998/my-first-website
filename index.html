@@ -169,12 +169,20 @@
         <div class="idol-shadow" id="idol-shadow" aria-hidden="true"></div>
         <div class="floor-ripple" id="floor-ripple" aria-hidden="true"></div>
       </div>
+
+      <div class="drag-hint" id="avatar-drag-hint" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-9-9" />
+          <polyline points="21 3 21 9 15 9" />
+        </svg>
+        <span>Drag to spin 360°</span>
+      </div>
     </section>
 
     <!-- 3. All Personal Details Directly Under the Avatar -->
     <section class="details-stack" id="profile-details" aria-label="Personal details and goal">
       <!-- Card 1: Goal, Status Pill & Highlights -->
-      <article class="detail-card goal-card">
+      <article class="detail-card goal-card reveal">
         <div class="card-head">
           <div class="card-head-left">
             <span class="app-squircle app-blue" aria-hidden="true">
@@ -193,7 +201,7 @@
         <dl class="goal-metrics" aria-label="Highlights">
           <div class="metric-item">
             <dt class="metric-label">Live Platforms</dt>
-            <dd class="metric-value">2</dd>
+            <dd class="metric-value">4</dd>
           </div>
           <div class="metric-item">
             <dt class="metric-label">3D &amp; Motion</dt>
@@ -207,7 +215,7 @@
       </article>
 
       <!-- Card 2: Direct Contacts & Handles with iOS App Squircle Icons -->
-      <article class="detail-card connect-card">
+      <article class="detail-card connect-card reveal">
         <p class="card-label">CONNECT &amp; DETAILS</p>
         <ul class="contact-list">
           <li>
@@ -270,10 +278,37 @@
             </a>
           </li>
         </ul>
+
+        <!-- Smart Contact Action Bar: WhatsApp Quick Inquiry, vCard, Share -->
+        <div class="quick-actions-row" role="group" aria-label="Quick contact actions">
+          <button type="button" class="action-pill action-pill-wa" id="btn-open-inquiry">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+            </svg>
+            <span>Message</span>
+          </button>
+          <button type="button" class="action-pill" id="btn-save-vcard">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+              <circle cx="8.5" cy="7" r="4" />
+              <line x1="20" y1="8" x2="20" y2="14" />
+              <line x1="23" y1="11" x2="17" y2="11" />
+            </svg>
+            <span>Save Card</span>
+          </button>
+          <button type="button" class="action-pill" id="btn-share-portfolio">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+              <polyline points="16 6 12 2 8 6" />
+              <line x1="12" y1="2" x2="12" y2="15" />
+            </svg>
+            <span>Share</span>
+          </button>
+        </div>
       </article>
 
       <!-- Card 3: Other Details -->
-      <article class="detail-card facts-card">
+      <article class="detail-card facts-card reveal">
         <p class="card-label">CURRENTLY</p>
         <dl class="facts-grid">
           <div class="fact-item">
@@ -305,7 +340,7 @@
     </section>
 
     <!-- Subtle editorial divider between personal card and portfolio work -->
-    <div class="section-divider" aria-hidden="true"><span></span></div>
+    <div class="section-divider reveal" aria-hidden="true"><span></span></div>
 
     <!-- 4. Featured Portfolio Section: AirDraw Studio, Akram's Genius Academy, ARIS Gurukul & Dr. Aarav Sharma Clinic (Side-by-Side Shelf) -->
     <section class="portfolio-section reveal" id="portfolio" aria-label="Featured portfolio work">
@@ -326,7 +361,7 @@
       </div>
 
       <div class="projects-grid" id="projects-grid" role="region" aria-label="Side-by-side featured projects">
-        <article class="detail-card project-showcase">
+        <article class="detail-card project-showcase" data-project-id="airdraw">
           <div class="browser-frame">
             <div class="browser-bar" aria-hidden="true">
               <div class="browser-dots">
@@ -375,11 +410,12 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >Visit Live Site ↗</a>
+              <button type="button" class="btn-secondary" data-open-project="airdraw">Case Study</button>
             </div>
           </div>
         </article>
 
-        <article class="detail-card project-showcase">
+        <article class="detail-card project-showcase" data-project-id="akram">
           <div class="browser-frame">
             <div class="browser-bar" aria-hidden="true">
               <div class="browser-dots">
@@ -428,11 +464,12 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >Visit Live Site ↗</a>
+              <button type="button" class="btn-secondary" data-open-project="akram">Case Study</button>
             </div>
           </div>
         </article>
 
-        <article class="detail-card project-showcase">
+        <article class="detail-card project-showcase" data-project-id="aris">
           <div class="browser-frame">
             <div class="browser-bar" aria-hidden="true">
               <div class="browser-dots">
@@ -481,11 +518,12 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >Visit Live Site ↗</a>
+              <button type="button" class="btn-secondary" data-open-project="aris">Case Study</button>
             </div>
           </div>
         </article>
 
-        <article class="detail-card project-showcase">
+        <article class="detail-card project-showcase" data-project-id="doctor">
           <div class="browser-frame">
             <div class="browser-bar" aria-hidden="true">
               <div class="browser-dots">
@@ -534,6 +572,7 @@
                 target="_blank"
                 rel="noopener noreferrer"
               >Visit Live Site ↗</a>
+              <button type="button" class="btn-secondary" data-open-project="doctor">Case Study</button>
             </div>
           </div>
         </article>
@@ -662,6 +701,147 @@
     <a class="dock-link" href="#portfolio">Portfolio</a>
     <a class="dock-link" href="#skills">Craft</a>
   </nav>
+
+  <!-- Frosted Back-to-Top button -->
+  <button
+    type="button"
+    class="back-to-top"
+    id="back-to-top"
+    aria-label="Scroll back to top"
+    title="Back to top"
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15" />
+    </svg>
+  </button>
+
+  <!-- Interactive Project Case-Study Sheet (#project-modal) -->
+  <div class="sheet-backdrop" id="project-modal" hidden>
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-project-title">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <p class="sheet-kicker" id="sheet-project-kicker">PROJECT</p>
+          <h2 class="sheet-title" id="sheet-project-title">Project Title</h2>
+        </div>
+        <button type="button" class="sheet-close" id="sheet-project-close" aria-label="Close case study">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="browser-frame sheet-preview">
+          <div class="browser-bar" aria-hidden="true">
+            <div class="browser-dots">
+              <span class="dot-red"></span>
+              <span class="dot-yellow"></span>
+              <span class="dot-green"></span>
+            </div>
+            <span class="browser-url" id="sheet-project-url">example.com</span>
+          </div>
+          <div class="browser-screen">
+            <img id="sheet-project-img" src="" alt="" width="1200" height="621" decoding="async">
+          </div>
+        </div>
+
+        <dl class="sheet-meta-row" aria-label="Project details">
+          <div class="sheet-meta-item">
+            <dt>Role</dt>
+            <dd id="sheet-project-role">Design &amp; Dev</dd>
+          </div>
+          <div class="sheet-meta-item">
+            <dt>Category</dt>
+            <dd id="sheet-project-category">Web App</dd>
+          </div>
+          <div class="sheet-meta-item">
+            <dt>Year</dt>
+            <dd id="sheet-project-year">2026</dd>
+          </div>
+        </dl>
+
+        <p class="sheet-overview" id="sheet-project-desc"></p>
+
+        <div class="sheet-section">
+          <p class="sheet-sublabel">KEY HIGHLIGHTS</p>
+          <ul class="project-highlights sheet-highlights" id="sheet-project-highlights"></ul>
+        </div>
+
+        <div class="sheet-section">
+          <p class="sheet-sublabel">TECH STACK</p>
+          <ul class="tech-list" id="sheet-project-tech"></ul>
+        </div>
+
+        <div class="sheet-actions">
+          <a
+            class="btn-solid"
+            id="sheet-project-live"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Visit Live Site ↗</a>
+          <a
+            class="btn-secondary"
+            id="sheet-project-github"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >GitHub Source ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Quick Inquiry Sheet (#inquiry-modal) -->
+  <div class="sheet-backdrop" id="inquiry-modal" hidden>
+    <div class="sheet-panel sheet-panel-sm" role="dialog" aria-modal="true" aria-labelledby="inquiry-title">
+      <div class="sheet-grabber" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <p class="sheet-kicker">DIRECT MESSAGE · WHATSAPP</p>
+          <h2 class="sheet-title" id="inquiry-title">Start a Conversation</h2>
+        </div>
+        <button type="button" class="sheet-close" id="inquiry-close" aria-label="Close message sheet">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <form class="sheet-body inquiry-form" id="inquiry-form" novalidate>
+        <div class="sheet-section">
+          <p class="sheet-sublabel">TOPIC</p>
+          <div class="topic-chips" id="inquiry-topics" role="radiogroup" aria-label="Inquiry topic">
+            <button type="button" class="topic-chip is-selected" data-topic="Website Build" role="radio" aria-checked="true">Website</button>
+            <button type="button" class="topic-chip" data-topic="3D & Interactive UI" role="radio" aria-checked="false">3D / Motion</button>
+            <button type="button" class="topic-chip" data-topic="Collaboration" role="radio" aria-checked="false">Collab</button>
+            <button type="button" class="topic-chip" data-topic="Quick Hello" role="radio" aria-checked="false">Say Hi</button>
+          </div>
+        </div>
+
+        <label class="field-group">
+          <span class="sheet-sublabel">YOUR NAME</span>
+          <input type="text" class="field-input" id="inquiry-name" name="name" placeholder="e.g. Rahul" maxlength="60" autocomplete="name">
+        </label>
+
+        <label class="field-group">
+          <span class="sheet-sublabel">MESSAGE</span>
+          <textarea class="field-input field-textarea" id="inquiry-message" name="message" rows="3" placeholder="Tell me about your idea or project…" maxlength="400"></textarea>
+        </label>
+
+        <button type="submit" class="btn-solid btn-whatsapp">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+          </svg>
+          <span>Send on WhatsApp ↗</span>
+        </button>
+        <p class="inquiry-note">Opens WhatsApp with your message pre-filled to +91 90228 78043.</p>
+      </form>
+    </div>
+  </div>
 
   <!-- Dynamic-Island-inspired copy notification toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
