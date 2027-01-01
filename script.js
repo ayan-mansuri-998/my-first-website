@@ -82,17 +82,25 @@
   }
 
   /* ------------------------------------------------------------------------
-     4. 8-Angle 360° Turntable State & Helpers
+     4. 16-Angle 360° Turntable State & Helpers
      ------------------------------------------------------------------------ */
   const ANGLES = [
     { name: "front", deg: 0 },
-    { name: "right", deg: 40 },
+    { name: "right", deg: 24 },
+    { name: "right-3q", deg: 50 },
+    { name: "right-near-side", deg: 72 },
     { name: "side-right", deg: 90 },
-    { name: "back-right", deg: 140 },
+    { name: "back-right-mid", deg: 114 },
+    { name: "back-right", deg: 138 },
+    { name: "back-right-far", deg: 160 },
     { name: "back", deg: 180 },
-    { name: "back-left", deg: 220 },
-    { name: "side-left", deg: 270 },
-    { name: "left", deg: 320 },
+    { name: "back-left-far", deg: 202 },
+    { name: "back-left", deg: 224 },
+    { name: "back-left-mid", deg: 248 },
+    { name: "left-near-side", deg: 278 },
+    { name: "side-left", deg: 296 },
+    { name: "left-3q", deg: 318 },
+    { name: "left", deg: 340 },
   ];
 
   let yaw = 0; // continuous 0..360°
