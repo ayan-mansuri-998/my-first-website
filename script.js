@@ -112,6 +112,12 @@
     "48, 176, 199",  // Apple Teal
     "110, 110, 115", // Soft Cool Slate
   ];
+  const STARK_PARTICLE_RGB = [
+    "0, 229, 255",   // Arc Reactor Cyan
+    "178, 244, 255", // Holographic Ice
+    "255, 184, 77",  // Stark Amber Gold
+  ];
+  const isStarkMode = () => document.documentElement.dataset.theme === "stark";
 
   let dustMotes = [];
   let canvasWidth = 0;
@@ -201,8 +207,12 @@
       if (m.x > canvasWidth + 10) m.x = -10;
 
       const twinkle = 0.65 + 0.35 * Math.sin(m.phase);
-      const alpha = clamp(m.alpha * twinkle, 0.12, 0.28);
-      const rgb = APPLE_PARTICLE_RGB[m.colorIndex] || APPLE_PARTICLE_RGB[0];
+      const starkActive = isStarkMode();
+      const alpha = starkActive
+        ? clamp(m.alpha * twinkle * 2.1, 0.22, 0.62)
+        : clamp(m.alpha * twinkle, 0.12, 0.28);
+      const palette = starkActive ? STARK_PARTICLE_RGB : APPLE_PARTICLE_RGB;
+      const rgb = palette[m.colorIndex] || palette[0];
 
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
@@ -1358,5 +1368,70 @@
       }
       showToast(copied ? "Portfolio link copied" : "Share ready — copy URL bar");
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     17. Stark HUD Mode Toggle (STUDIO ↔ MARK I) & Live IST Telemetry Clock
+     ------------------------------------------------------------------------ */
+  const starkToggleBtn = document.getElementById("stark-toggle");
+  const starkToggleLabel = document.getElementById("stark-toggle-label");
+
+  const syncStarkToggleUI = (active) => {
+    if (!starkToggleBtn) return;
+    starkToggleBtn.setAttribute("aria-pressed", String(active));
+    if (starkToggleLabel) {
+      starkToggleLabel.textContent = active ? "STUDIO" : "MARK I";
+    }
+    starkToggleBtn.setAttribute(
+      "aria-label",
+      active ? "Switch back to Pearl Studio light mode" : "Activate Stark MARK I HUD dark mode"
+    );
+  };
+
+  syncStarkToggleUI(isStarkMode());
+
+  if (starkToggleBtn) {
+    starkToggleBtn.addEventListener("click", () => {
+      const nextStark = !isStarkMode();
+      if (nextStark) {
+        document.documentElement.dataset.theme = "stark";
+      } else {
+        delete document.documentElement.dataset.theme;
+      }
+      try {
+        localStorage.setItem("ayan-theme", nextStark ? "stark" : "studio");
+      } catch {
+        // Ignore storage restrictions.
+      }
+      syncStarkToggleUI(nextStark);
+      showToast(nextStark ? "MARK I HUD ONLINE" : "STUDIO MODE RESTORED");
+    });
+  }
+
+  const istClockEl = document.getElementById("ist-clock");
+  if (istClockEl) {
+    let istFormatter = null;
+    try {
+      istFormatter = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      });
+    } catch {
+      istFormatter = null;
+    }
+
+    const updateIstClock = () => {
+      const now = new Date();
+      const timeStr = istFormatter
+        ? istFormatter.format(now)
+        : now.toTimeString().slice(0, 8);
+      istClockEl.textContent = `${timeStr} IST`;
+    };
+
+    updateIstClock();
+    window.setInterval(updateIstClock, 1000);
   }
 })();
