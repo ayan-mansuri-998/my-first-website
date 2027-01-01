@@ -13,7 +13,7 @@ A clean, Apple-inspired personal showcase built with plain HTML, CSS, and vanill
   - **ARIS Gurukul** (`https://arisgurukul.vercel.app`) — Next.js 14, React 18, TypeScript, Framer Motion, Recharts
   - **Dr. Aarav Sharma Clinic** (`https://ayan-mansuri-998.github.io/doctor-website-exp/`) — HTML5, CSS3, JavaScript, Google Maps, localStorage
 - **Craft & Capabilities (`#capabilities`):** Apple-colored animated progress bars, 2×2 iOS squircle capability tiles, a `2px` scroll progress hairline, Dynamic-Island-inspired copy toast, and a frosted quick-jump dock (`Avatar · Details · Portfolio · Craft`).
-- **Stark `MARK I` HUD Mode:** Toggle the top-right `MARK I` pill to switch between **Apple Pearl Studio** and a **Dark Obsidian + Arc-Reactor Cyan (`#00E5FF`) / Gold** HUD theme (`localStorage`-persisted). Features a precision counter-rotating **Arc Reactor SVG core** behind the static front-facing avatar, corner target brackets (`⌜ ⌝ ⌞ ⌟`), a live `IST` telemetry strip, and a **blueprint wireframe hover scan** (`DEPLOYED · LIVE` + `LAUNCH ↗`) across all four project previews.
+- **Stark `MARK I` HUD Mode:** Toggle the top-right `MARK I` pill to switch between **Apple Pearl Studio** and a **Dark Obsidian + Arc-Cyan (`#00E5FF`) / Gold** HUD theme (`localStorage`-persisted). Features corner target brackets (`⌜ ⌝ ⌞ ⌟`), a live `IST` telemetry strip, a **blueprint wireframe hover scan** (`DEPLOYED · LIVE` + `LAUNCH ↗`) across all four project previews, and an interactive **Hologram Case-Study screen** (`01 OVERVIEW` · `02 SYSTEMS` · `03 STACK`) with scan-beam open FX, `‹` / `›` file switcher, copy-link, and direct inquiry jump.
 
 ## Files
 
