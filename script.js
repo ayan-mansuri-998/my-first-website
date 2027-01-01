@@ -1,7 +1,7 @@
 /* ==========================================================================
    AYAN MANSURI — Clean Single-Page Idol Card (script.js)
    Phase 13: Locked-60fps traveling liquid water-wave name, living top-center
-   3D avatar with direct 8-angle 360° finger rotation & inertia spin, Apple
+   3D front-facing avatar with gentle breathing float & tap ripple, Apple
    dust motes, side-by-side portfolio shelf, scroll progress, skill bars,
    quick-jump dock, and one-tap copy toast.
    Zero dependencies, pure ES6 IIFE, strict mode, all DOM queries guarded.
@@ -29,11 +29,6 @@
 
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
   const lerp = (a, b, t) => a + (b - a) * t;
-  const wrapDeg = (deg) => ((deg % 360) + 360) % 360;
-  const shortestDeltaDeg = (from, to) => {
-    const diff = wrapDeg(to - from);
-    return diff > 180 ? diff - 360 : diff;
-  };
 
   // Cache last written strings so unchanged frames skip DOM writes completely.
   const styleCache = Object.create(null);
@@ -61,15 +56,11 @@
   const idolStage = document.getElementById("idol-stage");
   const idolRig = document.getElementById("idol-rig");
   const idolFigure = document.getElementById("idol-figure");
-  const idolImgs = Array.from(
-    document.querySelectorAll(".idol-img[data-angle]")
-  );
   const idolShadow =
     document.getElementById("idol-shadow") ||
     document.querySelector(".idol-shadow");
   const idolCastShadow = document.getElementById("idol-cast-shadow");
   const stageHalo = document.getElementById("stage-halo");
-  const pedestalDial = document.getElementById("pedestal-dial");
   const floorRipple = document.getElementById("floor-ripple");
 
   const particlesCanvas = document.getElementById("stage-particles");
@@ -80,76 +71,6 @@
      ------------------------------------------------------------------------ */
   if (footerYearEl) {
     footerYearEl.textContent = String(new Date().getFullYear());
-  }
-
-  /* ------------------------------------------------------------------------
-     4. 16-Angle 360° Turntable State & Helpers
-     ------------------------------------------------------------------------ */
-  const ANGLES = [
-    { name: "front", deg: 0 },
-    { name: "right", deg: 24 },
-    { name: "right-3q", deg: 50 },
-    { name: "right-near-side", deg: 72 },
-    { name: "side-right", deg: 90 },
-    { name: "back-right-mid", deg: 114 },
-    { name: "back-right", deg: 138 },
-    { name: "back-right-far", deg: 160 },
-    { name: "back", deg: 180 },
-    { name: "back-left-far", deg: 202 },
-    { name: "back-left", deg: 224 },
-    { name: "back-left-mid", deg: 248 },
-    { name: "left-near-side", deg: 278 },
-    { name: "side-left", deg: 296 },
-    { name: "left-3q", deg: 318 },
-    { name: "left", deg: 340 },
-  ];
-
-  let yaw = 0; // continuous 0..360°
-  let yawVel = 0; // deg per 60Hz frame
-  let targetYaw = null; // shortest-arc spring target for keyboard arrow stepping
-  let activeAngleName = "";
-  let isDragging = false;
-
-  function findNearestAngle(deg) {
-    const wrapped = wrapDeg(deg);
-    let best = ANGLES[0];
-    let bestDist = Infinity;
-    for (let i = 0; i < ANGLES.length; i += 1) {
-      const dist = Math.abs(shortestDeltaDeg(wrapped, ANGLES[i].deg));
-      if (dist < bestDist) {
-        bestDist = dist;
-        best = ANGLES[i];
-      }
-    }
-    return best;
-  }
-
-  function syncActiveAngle(force = false) {
-    if (idolImgs.length === 0) return;
-    const nearest = findNearestAngle(yaw);
-    if (!force && nearest.name === activeAngleName) return;
-
-    activeAngleName = nearest.name;
-    idolImgs.forEach((img) => {
-      img.classList.toggle("is-active", img.dataset.angle === nearest.name);
-    });
-  }
-
-  function stepAngle(delta) {
-    yawVel = 0;
-    const base = targetYaw !== null ? targetYaw : yaw;
-    const current = findNearestAngle(base);
-    const idx = ANGLES.findIndex((a) => a.name === current.name);
-    const nextIdx = (idx + delta + ANGLES.length * 4) % ANGLES.length;
-    const nextDeg = ANGLES[nextIdx].deg;
-
-    if (prefersReducedMotion()) {
-      yaw = nextDeg;
-      targetYaw = null;
-      syncActiveAngle(true);
-    } else {
-      targetYaw = nextDeg;
-    }
   }
 
   /* ------------------------------------------------------------------------
@@ -191,6 +112,12 @@
     "48, 176, 199",  // Apple Teal
     "110, 110, 115", // Soft Cool Slate
   ];
+  const STARK_PARTICLE_RGB = [
+    "0, 229, 255",   // Arc Reactor Cyan
+    "178, 244, 255", // Holographic Ice
+    "255, 184, 77",  // Stark Amber Gold
+  ];
+  const isStarkMode = () => document.documentElement.dataset.theme === "stark";
 
   let dustMotes = [];
   let canvasWidth = 0;
@@ -280,8 +207,12 @@
       if (m.x > canvasWidth + 10) m.x = -10;
 
       const twinkle = 0.65 + 0.35 * Math.sin(m.phase);
-      const alpha = clamp(m.alpha * twinkle, 0.12, 0.28);
-      const rgb = APPLE_PARTICLE_RGB[m.colorIndex] || APPLE_PARTICLE_RGB[0];
+      const starkActive = isStarkMode();
+      const alpha = starkActive
+        ? clamp(m.alpha * twinkle * 2.1, 0.22, 0.62)
+        : clamp(m.alpha * twinkle, 0.12, 0.28);
+      const palette = starkActive ? STARK_PARTICLE_RGB : APPLE_PARTICLE_RGB;
+      const rgb = palette[m.colorIndex] || palette[0];
 
       ctx.beginPath();
       ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
@@ -292,16 +223,12 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Direct 1:1 Finger Drag Rotation, Inertia Spin & Tap Ripple
+     7. Gentle Upright Parallax & Tap Ripple (No Rotation)
      ------------------------------------------------------------------------ */
-  let leanTargetX = 0; // px, clamped to ±22
-  let leanTargetY = 0; // px, clamped to ±14
+  let leanTargetX = 0; // px, clamped to ±10
+  let leanTargetY = 0; // px, clamped to ±7
   let leanX = 0;
   let leanY = 0;
-  let tiltTargetX = 0; // deg, clamped to ±10
-  let tiltTargetY = 0; // deg, clamped to ±12
-  let tiltX = 0;
-  let tiltY = 0;
 
   let hopY = 0;
   let hopVel = 0;
@@ -333,38 +260,25 @@
   function resetLeanTargets() {
     leanTargetX = 0;
     leanTargetY = 0;
-    tiltTargetX = 0;
-    tiltTargetY = 0;
     lightTargetX = -0.32;
     lightTargetY = -0.28;
   }
 
-  function setDraggingClasses(active) {
-    if (idolStage) idolStage.classList.toggle("is-dragging", active);
-    if (idolFigure) idolFigure.classList.toggle("is-dragging", active);
-  }
-
-  // Gentle desktop mouse-move parallax (never overwrites active finger drag!)
+  // Gentle desktop mouse-move parallax for softbox halo and subtle position shift (no rotation)
   window.addEventListener(
     "pointermove",
     (event) => {
       pointerX = event.clientX;
       pointerY = event.clientY;
 
-      if (
-        event.pointerType === "mouse" &&
-        !isDragging &&
-        !prefersReducedMotion()
-      ) {
+      if (event.pointerType === "mouse" && !prefersReducedMotion()) {
         const vw = Math.max(1, window.innerWidth);
         const vh = Math.max(1, window.innerHeight);
         const nx = clamp((event.clientX / vw) * 2 - 1, -1, 1);
         const ny = clamp((event.clientY / vh) * 2 - 1, -1, 1);
 
-        leanTargetX = nx * 10;
-        leanTargetY = ny * 7;
-        tiltTargetY = nx * 8;
-        tiltTargetX = -ny * 6.5;
+        leanTargetX = nx * 8;
+        leanTargetY = ny * 5;
         lightTargetX = nx * 0.85;
         lightTargetY = ny * 0.75;
       }
@@ -375,148 +289,12 @@
   document.addEventListener("pointerleave", () => {
     pointerX = null;
     pointerY = null;
-    if (!isDragging) {
-      resetLeanTargets();
-    }
+    resetLeanTargets();
   });
 
-  // Direct 360° finger drag rotation on #idol-figure
+  // Simple tap/click hop bounce with floor ripple
   if (idolFigure) {
-    let activePointerId = null;
-    let startX = 0;
-    let startY = 0;
-    let lastX = 0;
-    let startTime = 0;
-    let velocitySamples = [];
-
-    const pushVelocitySample = (x, now) => {
-      velocitySamples.push({ x, t: now });
-      const cutoff = now - 85;
-      while (velocitySamples.length > 2 && velocitySamples[0].t < cutoff) {
-        velocitySamples.shift();
-      }
-    };
-
-    const computeVelocityPxPerMs = (now) => {
-      const cutoff = now - 95;
-      const recent = velocitySamples.filter((s) => s.t >= cutoff);
-      if (recent.length < 2) return 0;
-      const first = recent[0];
-      const last = recent[recent.length - 1];
-      const dt = last.t - first.t;
-      return dt > 4 ? (last.x - first.x) / dt : 0;
-    };
-
-    const finishDrag = (event) => {
-      if (activePointerId === null || event.pointerId !== activePointerId) {
-        return;
-      }
-
-      if (idolFigure.hasPointerCapture) {
-        try {
-          if (idolFigure.hasPointerCapture(activePointerId)) {
-            idolFigure.releasePointerCapture(activePointerId);
-          }
-        } catch {
-          // Ignore release errors.
-        }
-      }
-
-      const isCancelled = event.type === "pointercancel";
-      const now = performance.now();
-      const totalDist = Math.hypot(
-        event.clientX - startX,
-        event.clientY - startY
-      );
-      const elapsed = now - startTime;
-      const wasTap = !isCancelled && totalDist < 10 && elapsed < 320;
-
-      if (!wasTap && !isCancelled && !prefersReducedMotion()) {
-        const vx = computeVelocityPxPerMs(now);
-        const degPerPx = window.innerWidth <= 860 ? 0.72 : 0.88;
-        // Positive right flick spins positively right (front -> right -> side-right -> back).
-        yawVel = clamp(vx * 16.67 * degPerPx, -15, 15);
-      }
-
-      activePointerId = null;
-      isDragging = false;
-      velocitySamples = [];
-      setDraggingClasses(false);
-      resetLeanTargets();
-
-      if (wasTap) {
-        triggerTapBounce();
-      }
-    };
-
-    idolFigure.addEventListener("pointerdown", (event) => {
-      if (event.isPrimary === false) return;
-      if (event.pointerType === "mouse" && event.button !== 0) return;
-
-      const now = performance.now();
-      activePointerId = event.pointerId;
-      startX = event.clientX;
-      startY = event.clientY;
-      lastX = event.clientX;
-      startTime = now;
-      velocitySamples = [{ x: event.clientX, t: now }];
-
-      yawVel = 0;
-      targetYaw = null;
-      isDragging = true;
-      setDraggingClasses(true);
-
-      try {
-        idolFigure.setPointerCapture(event.pointerId);
-      } catch {
-        // Ignore capture errors.
-      }
-    });
-
-    idolFigure.addEventListener("pointermove", (event) => {
-      if (activePointerId === null || event.pointerId !== activePointerId) {
-        return;
-      }
-
-      const now = performance.now();
-      const stepDx = event.clientX - lastX;
-      const totalDx = event.clientX - startX;
-      const totalDy = event.clientY - startY;
-      lastX = event.clientX;
-
-      const degPerPx = window.innerWidth <= 860 ? 0.72 : 0.88;
-      // Positive stepDx (drag right) spins positively right through ANGLES.
-      yaw = wrapDeg(yaw + stepDx * degPerPx);
-      pushVelocitySample(event.clientX, now);
-
-      leanTargetX = clamp(totalDx * 0.25, -22, 22);
-      leanTargetY = clamp(totalDy * 0.18, -14, 14);
-      tiltTargetY = clamp(totalDx * 0.18, -12, 12);
-      tiltTargetX = clamp(-totalDy * 0.14, -10, 10);
-
-      syncActiveAngle();
-      if (prefersReducedMotion()) {
-        }
-    });
-
-    idolFigure.addEventListener("pointerup", finishDrag);
-    idolFigure.addEventListener("pointercancel", finishDrag);
-  }
-
-  // Keyboard 360° rotation & tap bounce on focused #idol-stage
-  if (idolStage) {
-    idolStage.addEventListener("keydown", (event) => {
-      if (event.key === "ArrowRight") {
-        event.preventDefault();
-        stepAngle(1);
-      } else if (event.key === "ArrowLeft") {
-        event.preventDefault();
-        stepAngle(-1);
-      } else if (event.key === " " || event.key === "Enter") {
-        event.preventDefault();
-        triggerTapBounce();
-      }
-    });
+    idolFigure.addEventListener("click", triggerTapBounce);
   }
 
   /* ------------------------------------------------------------------------
@@ -538,7 +316,6 @@
         waterRibbonPath.setAttribute("d", flat);
       }
     }
-    syncActiveAngle(true);
     setTransform(idolRig, "translate3d(0px, 0px, 0)", "rig");
     setTransform(idolShadow, "translate3d(-50%, 0, 0) scale(1)", "shadowT");
     setOpacity(idolShadow, "0.68", "shadowO");
@@ -570,27 +347,7 @@
     lastTimestamp = timestamp;
     simTime += dtSec;
 
-    // 1. Continuous 360° turntable inertia & keyboard shortest-arc ease
-    if (!isDragging) {
-      if (targetYaw !== null) {
-        const diff = shortestDeltaDeg(yaw, targetYaw);
-        if (Math.abs(diff) < 0.25) {
-          yaw = wrapDeg(targetYaw);
-          targetYaw = null;
-        } else {
-          const ease = 1 - Math.pow(0.84, dtFrames);
-          yaw = wrapDeg(yaw + diff * ease);
-        }
-      } else if (Math.abs(yawVel) > 0.02) {
-        yaw = wrapDeg(yaw + yawVel * dtFrames);
-        yawVel *= Math.pow(0.94, dtFrames);
-      } else {
-        yawVel = 0;
-      }
-      syncActiveAngle();
-    }
-
-    // 2. Dual-harmonic liquid water wave across every letter of AYAN MANSURI
+    // 1. Dual-harmonic liquid water wave across every letter of AYAN MANSURI
     for (let i = 0; i < waveChars.length; i += 1) {
       const phase = simTime * 2.4 - i * 0.48;
       const waveY =
@@ -605,7 +362,7 @@
       );
     }
 
-    // 3. Smooth traveling SVG water ribbon beneath the name
+    // 2. Smooth traveling SVG water ribbon beneath the name
     if (waterRibbonPath) {
       const ribbonD = buildWaterRibbonPath(simTime);
       if (ribbonD !== lastRibbonPath) {
@@ -614,18 +371,16 @@
       }
     }
 
-    // 4. Instant 1:1 follow while dragging, silky spring return on release
-    const smooth = isDragging ? 0.88 : 1 - Math.pow(0.86, dtFrames);
+    // 3. Smooth spring follow for subtle hover shift & softbox lighting
+    const smooth = 1 - Math.pow(0.86, dtFrames);
     leanX = lerp(leanX, leanTargetX, smooth);
     leanY = lerp(leanY, leanTargetY, smooth);
-    tiltX = lerp(tiltX, tiltTargetX, smooth);
-    tiltY = lerp(tiltY, tiltTargetY, smooth);
 
     const lightSmooth = 1 - Math.pow(0.88, dtFrames);
     lightX = lerp(lightX, lightTargetX, lightSmooth);
     lightY = lerp(lightY, lightTargetY, lightSmooth);
 
-    // 5. Tap spring hop bounce
+    // 4. Tap spring hop bounce
     if (hopY !== 0 || hopVel !== 0) {
       const hopAcc = -140 * hopY - 14 * hopVel;
       hopVel += hopAcc * dtSec;
@@ -636,27 +391,22 @@
       }
     }
 
-    // 6. Continuous serene living avatar motion + spinning inertia lean
-    const idleFloatY = Math.sin(simTime * 1.45) * 5.5;
+    // 5. Serene upright breathing & vertical float (zero rotation or tilt)
+    const idleFloatY = Math.sin(simTime * 1.45) * 5.0;
     const breath = Math.sin(simTime * 1.45 - 0.5);
-    const scaleY = 1 + breath * 0.01;
+    const scaleY = 1 + breath * 0.009;
     const scaleX = 1 - breath * 0.004;
-    const idleRotZ = Math.sin(simTime * 0.9) * 1.3;
-    const idleRotY = Math.sin(simTime * 0.65) * 3.0;
 
-    const rigX = clamp(leanX, -22, 22);
-    const rigY = idleFloatY + clamp(leanY, -14, 14) + hopY;
-    const rotX = clamp(tiltX, -12, 12);
-    const rotY = clamp(idleRotY + tiltY + yawVel * 0.7, -18, 18);
-    const rotZ = clamp(idleRotZ + leanX * 0.1 + yawVel * 0.16, -7, 7);
+    const rigX = clamp(leanX, -10, 10);
+    const rigY = idleFloatY + clamp(leanY, -7, 7) + hopY;
 
     setTransform(
       idolRig,
-      `perspective(1000px) translate3d(${rigX.toFixed(2)}px, ${rigY.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`,
+      `translate3d(${rigX.toFixed(2)}px, ${rigY.toFixed(2)}px, 0) scale(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)})`,
       "rig"
     );
 
-    // 7. Real-time contact & directional cast shadow sync
+    // 6. Real-time contact & directional cast shadow sync
     const liftNorm = clamp(-rigY / 28, -0.5, 1.3);
     const contactScale = clamp(1 - liftNorm * 0.14, 0.72, 1.12);
     const contactOpacity = clamp(0.68 - liftNorm * 0.22, 0.24, 0.84);
@@ -677,7 +427,7 @@
     );
     setOpacity(idolCastShadow, castOpacity.toFixed(3), "castO");
 
-    // 8. Subtle GPU-translated softbox halo
+    // 7. Subtle GPU-translated softbox halo
     const haloShiftX = (lightX * 26).toFixed(1);
     const haloShiftY = (lightY * 20).toFixed(1);
     setTransform(
@@ -685,11 +435,8 @@
       `translate3d(calc(-50% + ${haloShiftX}px), calc(-50% + ${haloShiftY}px), 0)`,
       "halo"
     );
-    if (pedestalDial) {
-      setTransform(pedestalDial, `rotateZ(${(-yaw).toFixed(2)}deg)`, "pedDial");
-    }
 
-    // 9. Ambient floating dust motes
+    // 8. Ambient floating dust motes
     renderParticles(dtFrames);
 
     rafId = window.requestAnimationFrame(tick);
@@ -715,7 +462,6 @@
   /* ------------------------------------------------------------------------
      10. Init & Lifecycle Listeners
      ------------------------------------------------------------------------ */
-  syncActiveAngle(true);
   if (particlesCanvas) {
     resizeParticlesCanvas();
     let resizeTimer = null;
@@ -1262,7 +1008,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     14. Back-to-Top, 3D Avatar Drag Hint & Gentle Intro Rotation Nudge
+     14. Back-to-Top Action
      ------------------------------------------------------------------------ */
   if (backToTopBtn) {
     backToTopBtn.addEventListener("click", () => {
@@ -1271,42 +1017,6 @@
         behavior: prefersReducedMotion() ? "auto" : "smooth",
       });
     });
-  }
-
-  const dragHintEl = document.getElementById("avatar-drag-hint");
-  let introCancelled = false;
-
-  const dismissDragHint = () => {
-    introCancelled = true;
-    if (dragHintEl && !dragHintEl.classList.contains("is-dismissed")) {
-      dragHintEl.classList.add("is-dismissed");
-    }
-  };
-
-  if (idolFigure) {
-    idolFigure.addEventListener("pointerdown", dismissDragHint, { once: true, passive: true });
-  }
-  if (idolStage) {
-    idolStage.addEventListener("keydown", dismissDragHint, { once: true });
-  }
-
-  // Subtle one-time rotation nudge so first-time visitors spot 360° spin
-  if (!prefersReducedMotion() && idolStage) {
-    window.setTimeout(() => {
-      if (introCancelled || isDragging) return;
-      const startDeg = yaw;
-      const steps = [
-        { delay: 0, deg: wrapDeg(startDeg + 42) },
-        { delay: 560, deg: wrapDeg(startDeg - 42) },
-        { delay: 1120, deg: wrapDeg(startDeg) },
-      ];
-      steps.forEach((s) => {
-        window.setTimeout(() => {
-          if (introCancelled || isDragging) return;
-          targetYaw = s.deg;
-        }, s.delay);
-      });
-    }, 650);
   }
 
   /* ------------------------------------------------------------------------
@@ -1658,5 +1368,70 @@
       }
       showToast(copied ? "Portfolio link copied" : "Share ready — copy URL bar");
     });
+  }
+
+  /* ------------------------------------------------------------------------
+     17. Stark HUD Mode Toggle (STUDIO ↔ MARK I) & Live IST Telemetry Clock
+     ------------------------------------------------------------------------ */
+  const starkToggleBtn = document.getElementById("stark-toggle");
+  const starkToggleLabel = document.getElementById("stark-toggle-label");
+
+  const syncStarkToggleUI = (active) => {
+    if (!starkToggleBtn) return;
+    starkToggleBtn.setAttribute("aria-pressed", String(active));
+    if (starkToggleLabel) {
+      starkToggleLabel.textContent = active ? "STUDIO" : "MARK I";
+    }
+    starkToggleBtn.setAttribute(
+      "aria-label",
+      active ? "Switch back to Pearl Studio light mode" : "Activate Stark MARK I HUD dark mode"
+    );
+  };
+
+  syncStarkToggleUI(isStarkMode());
+
+  if (starkToggleBtn) {
+    starkToggleBtn.addEventListener("click", () => {
+      const nextStark = !isStarkMode();
+      if (nextStark) {
+        document.documentElement.dataset.theme = "stark";
+      } else {
+        delete document.documentElement.dataset.theme;
+      }
+      try {
+        localStorage.setItem("ayan-theme", nextStark ? "stark" : "studio");
+      } catch {
+        // Ignore storage restrictions.
+      }
+      syncStarkToggleUI(nextStark);
+      showToast(nextStark ? "MARK I HUD ONLINE" : "STUDIO MODE RESTORED");
+    });
+  }
+
+  const istClockEl = document.getElementById("ist-clock");
+  if (istClockEl) {
+    let istFormatter = null;
+    try {
+      istFormatter = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      });
+    } catch {
+      istFormatter = null;
+    }
+
+    const updateIstClock = () => {
+      const now = new Date();
+      const timeStr = istFormatter
+        ? istFormatter.format(now)
+        : now.toTimeString().slice(0, 8);
+      istClockEl.textContent = `${timeStr} IST`;
+    };
+
+    updateIstClock();
+    window.setInterval(updateIstClock, 1000);
   }
 })();
