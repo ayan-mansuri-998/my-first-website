@@ -1050,10 +1050,13 @@
   }
 
   /* ------------------------------------------------------------------------
-     16. Project Case-Study Sheet (#project-modal)
+     16. Hologram Case-Study Screen (#project-modal)
      ------------------------------------------------------------------------ */
+  const PROJECT_ORDER = ["airdraw", "akram", "aris", "doctor"];
   const PROJECT_DATA = {
     airdraw: {
+      fileId: "FILE // 01",
+      code: "AIRDRAW",
       kicker: "HAND-TRACKING AIR CANVAS · J.A.R.V.I.S. OPTICS",
       title: "AirDraw Studio",
       urlLabel: "ayan-mansuri-998.github.io/airdraw-studio",
@@ -1062,7 +1065,13 @@
       role: "Solo Builder",
       category: "AI & 3D UI",
       year: "2026",
-      desc: "An interactive camera web app that lets you draw in mid-air with your fingertip — no stylus, no screen touch, and zero video uploads. Reimagined with a sleek J.A.R.V.I.S. Mark III HUD, rotating Arc-Reactor reticle, biometric hand skeleton, and fully hands-free brush switching.",
+      stats: [
+        { value: "60 FPS", label: "Hand Tracking" },
+        { value: "8 Brushes", label: "Textures" },
+        { value: "0 Uploads", label: "On-Device AI" },
+      ],
+      objective: "Turn any phone or laptop webcam into a futuristic, zero-touch holographic drawing studio powered completely inside the browser — no downloads, no backend, no uploads.",
+      desc: "An interactive camera web app that lets you draw in mid-air with your fingertip — no stylus, no screen touch, and zero video uploads. Reimagined with a sleek J.A.R.V.I.S. Mark III HUD, rotating reticle optics, biometric hand skeleton, and fully hands-free brush switching.",
       highlights: [
         "Mid-air Peace sign radial wheel (Brush, Chroma & Tools tabs)",
         "Shaka wrist-twist beam size dial, 3-finger color cycle & thumbs weight step",
@@ -1070,11 +1079,18 @@
         "8 textured brushes (Neon, Hard, Rainbow, Sparkle, Dotted, Chalk, Spray, Ribbon)",
         "Auto-corrects closed strokes into Circle, Rectangle, Triangle & Heart",
       ],
+      arch: [
+        { layer: "INTERFACE", detail: "Mark III HUD canvas, glass controls & responsive touch simulator" },
+        { layer: "ENGINE / AI", detail: "MediaPipe Hands 21-point landmark tracking, Web Speech & Web Audio APIs" },
+        { layer: "DEPLOYMENT", detail: "Zero-build static site hosted on GitHub Pages with instant global CDN" },
+      ],
       tech: ["HTML5 Canvas", "MediaPipe AI", "Web Speech API", "Web Audio SFX", "JavaScript"],
       liveUrl: "https://ayan-mansuri-998.github.io/airdraw-studio/",
       githubUrl: "https://github.com/ayan-mansuri-998/airdraw-studio",
     },
     akram: {
+      fileId: "FILE // 02",
+      code: "ACADEMY",
       kicker: "EDUCATION PLATFORM · KORADI, NAGPUR",
       title: "Akram's Genius Academy",
       urlLabel: "genius-tuition-classes.vercel.app",
@@ -1083,6 +1099,12 @@
       role: "Design & Full-Stack",
       category: "Education Web App",
       year: "2026",
+      stats: [
+        { value: "5th–12th", label: "Class Tracks" },
+        { value: "850+", label: "Student Results" },
+        { value: "1-Tap", label: "WhatsApp Demo" },
+      ],
+      objective: "Give parents and students in Koradi, Nagpur a fast, trustworthy digital front door to explore classes, faculty, and prelim milestones — and book a demo seat straight from WhatsApp.",
       desc: "Official website for Akram Sir's offline coaching institute in Koradi, Nagpur. Built to help parents and students explore batch schedules clearly, review academic results, and book a demo class straight over WhatsApp.",
       highlights: [
         "Structured batch tracks & interactive filters for Class 5th–12th",
@@ -1090,11 +1112,18 @@
         "One-tap WhatsApp demo-class admission inquiry & FAQ accordion",
         "Dedicated admin portal for managing updates cleanly",
       ],
+      arch: [
+        { layer: "INTERFACE", detail: "Next.js 16 App Router, React 19 UI components & Tailwind CSS v4" },
+        { layer: "DATA / PORTAL", detail: "TypeScript-typed curriculum schema, PostgreSQL storage & admin views" },
+        { layer: "DEPLOYMENT", detail: "Production deployment on Vercel with edge caching & mobile optimization" },
+      ],
       tech: ["Next.js 16", "React 19", "TypeScript", "Tailwind v4", "PostgreSQL"],
       liveUrl: "https://genius-tuition-classes.vercel.app",
       githubUrl: "https://github.com/ayan-mansuri-998/genius-tuition-classes",
     },
     aris: {
+      fileId: "FILE // 03",
+      code: "ARIS AI",
       kicker: "AI STUDENT PLATFORM · CLASSES 5TH–12TH",
       title: "ARIS Gurukul",
       urlLabel: "arisgurukul.vercel.app",
@@ -1103,17 +1132,30 @@
       role: "Design & Frontend",
       category: "AI Learning App",
       year: "2026",
+      stats: [
+        { value: "3 Langs", label: "EN · हिंदी · Hinglish" },
+        { value: "6+ Exams", label: "Boards to JEE" },
+        { value: "Live", label: "Formula Vault" },
+      ],
+      objective: "Build a calm, multilingual study companion that guides Indian students through tough exam concepts using Socratic questioning rather than dumping raw answers.",
       desc: "AI-powered Socratic learning platform built for Indian students preparing for School Boards, JEE, NEET, CA, CS & Olympiads — blending multilingual explanations with calm, focused exam tools.",
       highlights: [
         "Socratic AI tutor supporting English, हिंदी & Hinglish",
         "Interactive Formula Vault simulator & timed exam speed drills",
         "Real-time progress charts & student stress counselor companion",
       ],
+      arch: [
+        { layer: "INTERFACE", detail: "Next.js 14 + Framer Motion micro-interactions & calm typography system" },
+        { layer: "VISUALIZATION", detail: "Recharts progress analytics, timed drill engines & multilingual UI state" },
+        { layer: "DEPLOYMENT", detail: "Hosted on Vercel with fast cold loads across Indian mobile networks" },
+      ],
       tech: ["Next.js 14", "React 18", "TypeScript", "Framer Motion", "Recharts"],
       liveUrl: "https://arisgurukul.vercel.app",
       githubUrl: "https://github.com/ayan-mansuri-998/aris-gurukul-ayan",
     },
     doctor: {
+      fileId: "FILE // 04",
+      code: "CLINIC",
       kicker: "HEALTHCARE CLINIC · MG ROAD, PUNE",
       title: "Dr. Aarav Sharma Clinic",
       urlLabel: "ayan-mansuri-998.github.io/doctor-website-exp",
@@ -1122,11 +1164,22 @@
       role: "Design & Dev",
       category: "Healthcare Web",
       year: "2026",
+      stats: [
+        { value: "Live", label: "Price Chart" },
+        { value: "BMI Tool", label: "Health Check" },
+        { value: "Instant", label: "Booking Flow" },
+      ],
+      objective: "Craft a clean, reassuring clinic website where patients can check transparent treatment pricing, locate the clinic on Google Maps, and book appointments effortlessly on mobile.",
       desc: "Dynamic family medicine, diabetes, and heart care clinic website with an Apple-inspired UI, transparent pricing, and instant appointment inquiries.",
       highlights: [
         "Admin-editable transparent price chart persisted via localStorage",
         "Live treatment search filter & quick BMI / health check calculator",
         "Embedded Google Maps locator & direct WhatsApp booking",
+      ],
+      arch: [
+        { layer: "INTERFACE", detail: "Clean semantic HTML5 & Apple-inspired vanilla CSS3 layout" },
+        { layer: "CLIENT LOGIC", detail: "Instant search filtering, BMI calculator & localStorage price persistence" },
+        { layer: "DEPLOYMENT", detail: "Static build served via GitHub Pages with embedded Google Maps" },
       ],
       tech: ["HTML5", "CSS3", "JavaScript", "Google Maps", "localStorage"],
       liveUrl: "https://ayan-mansuri-998.github.io/doctor-website-exp/",
@@ -1136,6 +1189,7 @@
 
   let activeSheet = null;
   let lastFocusedEl = null;
+  let activeProjectId = "airdraw";
 
   function openSheet(backdrop) {
     if (!backdrop) return;
@@ -1203,25 +1257,64 @@
   });
 
   const projectModal = document.getElementById("project-modal");
+  const holoPanel = projectModal ? projectModal.querySelector(".holo-panel") : null;
   const sheetProjectClose = document.getElementById("sheet-project-close");
+  const sheetProjectPrev = document.getElementById("sheet-project-prev");
+  const sheetProjectNext = document.getElementById("sheet-project-next");
+  const sheetProjectCopy = document.getElementById("sheet-project-copy");
+  const sheetProjectInquire = document.getElementById("sheet-project-inquire");
+  const holoTabs = Array.from(document.querySelectorAll("[data-holo-tab]"));
+  const holoPanels = Array.from(document.querySelectorAll("[data-holo-panel]"));
+
   const sheetFields = {
+    fileId: document.getElementById("sheet-project-fileid"),
+    code: document.getElementById("sheet-project-code"),
     kicker: document.getElementById("sheet-project-kicker"),
     title: document.getElementById("sheet-project-title"),
     url: document.getElementById("sheet-project-url"),
     img: document.getElementById("sheet-project-img"),
+    stats: document.getElementById("sheet-project-stats"),
     role: document.getElementById("sheet-project-role"),
     category: document.getElementById("sheet-project-category"),
     year: document.getElementById("sheet-project-year"),
     desc: document.getElementById("sheet-project-desc"),
+    objective: document.getElementById("sheet-project-objective"),
     highlights: document.getElementById("sheet-project-highlights"),
+    arch: document.getElementById("sheet-project-arch"),
     tech: document.getElementById("sheet-project-tech"),
     live: document.getElementById("sheet-project-live"),
     github: document.getElementById("sheet-project-github"),
   };
 
-  function openProjectCaseStudy(id) {
+  function setHoloTab(tabKey, focusTab = false) {
+    holoTabs.forEach((tab) => {
+      const isMatch = tab.dataset.holoTab === tabKey;
+      tab.classList.toggle("is-active", isMatch);
+      tab.setAttribute("aria-selected", String(isMatch));
+      tab.setAttribute("tabindex", isMatch ? "0" : "-1");
+      if (isMatch && focusTab) tab.focus();
+    });
+    holoPanels.forEach((panel) => {
+      const isMatch = panel.dataset.holoPanel === tabKey;
+      panel.classList.toggle("is-active", isMatch);
+      panel.hidden = !isMatch;
+    });
+  }
+
+  function replayHoloScan() {
+    if (!holoPanel || prefersReducedMotion()) return;
+    holoPanel.classList.remove("is-scanning");
+    void holoPanel.offsetWidth;
+    holoPanel.classList.add("is-scanning");
+  }
+
+  function populateProjectCaseStudy(id) {
     const data = PROJECT_DATA[id];
-    if (!data || !projectModal) return;
+    if (!data) return;
+    activeProjectId = id;
+
+    if (sheetFields.fileId) sheetFields.fileId.textContent = data.fileId;
+    if (sheetFields.code) sheetFields.code.textContent = data.code;
     sheetFields.kicker.textContent = data.kicker;
     sheetFields.title.textContent = data.title;
     sheetFields.url.textContent = data.urlLabel;
@@ -1231,13 +1324,52 @@
     sheetFields.category.textContent = data.category;
     sheetFields.year.textContent = data.year;
     sheetFields.desc.textContent = data.desc;
+    if (sheetFields.objective) sheetFields.objective.textContent = data.objective;
+
+    if (sheetFields.stats) {
+      sheetFields.stats.innerHTML = "";
+      data.stats.forEach((s) => {
+        const box = document.createElement("div");
+        box.className = "holo-stat-item";
+        const val = document.createElement("span");
+        val.className = "holo-stat-val";
+        val.textContent = s.value;
+        const lbl = document.createElement("span");
+        lbl.className = "holo-stat-lbl";
+        lbl.textContent = s.label;
+        box.append(val, lbl);
+        sheetFields.stats.appendChild(box);
+      });
+    }
 
     sheetFields.highlights.innerHTML = "";
-    data.highlights.forEach((h) => {
+    data.highlights.forEach((h, idx) => {
       const li = document.createElement("li");
-      li.textContent = h;
+      li.className = "holo-module-item";
+      const num = document.createElement("span");
+      num.className = "holo-mod-idx";
+      num.textContent = String(idx + 1).padStart(2, "0");
+      const txt = document.createElement("span");
+      txt.textContent = h;
+      li.append(num, txt);
       sheetFields.highlights.appendChild(li);
     });
+
+    if (sheetFields.arch) {
+      sheetFields.arch.innerHTML = "";
+      data.arch.forEach((a) => {
+        const row = document.createElement("div");
+        row.className = "holo-arch-row";
+        const key = document.createElement("span");
+        key.className = "holo-arch-layer";
+        key.textContent = a.layer;
+        const val = document.createElement("p");
+        val.className = "holo-arch-detail";
+        val.textContent = a.detail;
+        row.append(key, val);
+        sheetFields.arch.appendChild(row);
+      });
+    }
 
     sheetFields.tech.innerHTML = "";
     data.tech.forEach((t) => {
@@ -1248,7 +1380,75 @@
 
     sheetFields.live.href = data.liveUrl;
     sheetFields.github.href = data.githubUrl;
+  }
+
+  function openProjectCaseStudy(id) {
+    if (!PROJECT_DATA[id] || !projectModal) return;
+    populateProjectCaseStudy(id);
+    setHoloTab("overview");
     openSheet(projectModal);
+    replayHoloScan();
+  }
+
+  function cycleProjectCaseStudy(step) {
+    const idx = PROJECT_ORDER.indexOf(activeProjectId);
+    const nextIdx = (idx + step + PROJECT_ORDER.length) % PROJECT_ORDER.length;
+    populateProjectCaseStudy(PROJECT_ORDER[nextIdx]);
+    replayHoloScan();
+  }
+
+  holoTabs.forEach((tab, idx) => {
+    tab.addEventListener("click", () => setHoloTab(tab.dataset.holoTab));
+    tab.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        const next = holoTabs[(idx + 1) % holoTabs.length];
+        setHoloTab(next.dataset.holoTab, true);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        const prev = holoTabs[(idx - 1 + holoTabs.length) % holoTabs.length];
+        setHoloTab(prev.dataset.holoTab, true);
+      }
+    });
+  });
+
+  if (sheetProjectPrev) {
+    sheetProjectPrev.addEventListener("click", () => cycleProjectCaseStudy(-1));
+  }
+  if (sheetProjectNext) {
+    sheetProjectNext.addEventListener("click", () => cycleProjectCaseStudy(1));
+  }
+
+  if (sheetProjectCopy) {
+    sheetProjectCopy.addEventListener("click", async () => {
+      const data = PROJECT_DATA[activeProjectId];
+      if (!data) return;
+      let copied = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(data.liveUrl);
+          copied = true;
+        } catch {
+          copied = fallbackCopyText(data.liveUrl);
+        }
+      } else {
+        copied = fallbackCopyText(data.liveUrl);
+      }
+      showToast(copied ? `Copied ${data.code} link` : "Link ready in live button");
+    });
+  }
+
+  if (sheetProjectInquire) {
+    sheetProjectInquire.addEventListener("click", () => {
+      const data = PROJECT_DATA[activeProjectId];
+      const msgEl = document.getElementById("inquiry-message");
+      const inqModal = document.getElementById("inquiry-modal");
+      if (msgEl && data) {
+        msgEl.value = `I checked out ${data.title} and would love to discuss a similar build.`;
+      }
+      closeSheet(projectModal, true);
+      if (inqModal) openSheet(inqModal);
+    });
   }
 
   document.querySelectorAll("[data-open-project]").forEach((btn) => {

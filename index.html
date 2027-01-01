@@ -91,7 +91,7 @@
       </svg>
     </header>
 
-    <!-- 2. Top-Center 3D Character Avatar (Front-facing over Arc Reactor Pulse Core) -->
+    <!-- 2. Top-Center 3D Character Avatar (Front-facing) -->
     <section
       class="idol-stage hud-brackets"
       id="idol-stage"
@@ -101,21 +101,6 @@
       <div class="stage-rings" aria-hidden="true">
         <span class="spot-ring spot-ring-outer"></span>
         <span class="spot-ring spot-ring-inner"></span>
-        <svg class="arc-reactor-svg" viewBox="0 0 400 400" focusable="false">
-          <g class="arc-ring-slow">
-            <circle cx="200" cy="200" r="186" class="arc-stroke-thin" stroke-dasharray="6 10" />
-            <circle cx="200" cy="200" r="172" class="arc-stroke-gold" stroke-dasharray="24 62 12 44" />
-          </g>
-          <g class="arc-ring-counter">
-            <circle cx="200" cy="200" r="154" class="arc-stroke-segments" stroke-dasharray="22 10.6" />
-            <circle cx="200" cy="200" r="136" class="arc-stroke-tick" stroke-dasharray="2 15.8" />
-          </g>
-          <circle cx="200" cy="200" r="118" class="arc-stroke-core" />
-          <line x1="200" y1="6" x2="200" y2="24" class="arc-crosshair" />
-          <line x1="200" y1="376" x2="200" y2="394" class="arc-crosshair" />
-          <line x1="6" y1="200" x2="24" y2="200" class="arc-crosshair" />
-          <line x1="376" y1="200" x2="394" y2="200" class="arc-crosshair" />
-        </svg>
       </div>
 
       <div class="idol-rig" id="idol-rig">
@@ -709,81 +694,135 @@
     </svg>
   </button>
 
-  <!-- Interactive Project Case-Study Sheet (#project-modal) -->
-  <div class="sheet-backdrop" id="project-modal" hidden>
-    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-project-title">
+  <!-- Interactive Hologram Case-Study Screen (#project-modal) -->
+  <div class="sheet-backdrop holo-backdrop" id="project-modal" hidden>
+    <div class="sheet-panel holo-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-project-title">
+      <div class="holo-scan-fx" aria-hidden="true"></div>
+      <div class="holo-grid-bg" aria-hidden="true"></div>
       <div class="sheet-grabber" aria-hidden="true"></div>
-      <div class="sheet-header">
+
+      <!-- Top Hologram Telemetry Bar -->
+      <div class="holo-topbar" aria-live="polite">
+        <div class="holo-status-group">
+          <span class="holo-file-id" id="sheet-project-fileid">FILE // 01</span>
+          <span class="holo-sep" aria-hidden="true">·</span>
+          <span class="holo-live-pill"><span class="holo-live-dot" aria-hidden="true"></span>DEPLOYED</span>
+          <span class="holo-code-tag" id="sheet-project-code">AIRDRAW</span>
+        </div>
+        <div class="holo-nav-controls">
+          <button type="button" class="holo-icon-btn" id="sheet-project-prev" aria-label="Previous project case study" title="Previous project">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="holo-icon-btn" id="sheet-project-next" aria-label="Next project case study" title="Next project">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button type="button" class="sheet-close holo-close" id="sheet-project-close" aria-label="Close case study">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sheet-header holo-header">
         <div>
           <p class="sheet-kicker" id="sheet-project-kicker">PROJECT</p>
           <h2 class="sheet-title" id="sheet-project-title">Project Title</h2>
         </div>
-        <button type="button" class="sheet-close" id="sheet-project-close" aria-label="Close case study">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
+      </div>
+
+      <!-- Hologram Tab Switcher -->
+      <div class="holo-tabs" role="tablist" aria-label="Case study sections">
+        <button type="button" class="holo-tab is-active" role="tab" id="holo-tab-overview" aria-selected="true" aria-controls="holo-panel-overview" data-holo-tab="overview">
+          <span>01</span> OVERVIEW
+        </button>
+        <button type="button" class="holo-tab" role="tab" id="holo-tab-systems" aria-selected="false" aria-controls="holo-panel-systems" data-holo-tab="systems">
+          <span>02</span> SYSTEMS
+        </button>
+        <button type="button" class="holo-tab" role="tab" id="holo-tab-stack" aria-selected="false" aria-controls="holo-panel-stack" data-holo-tab="stack">
+          <span>03</span> STACK
         </button>
       </div>
 
-      <div class="sheet-body">
-        <div class="browser-frame sheet-preview">
-          <div class="browser-bar" aria-hidden="true">
-            <div class="browser-dots">
-              <span class="dot-red"></span>
-              <span class="dot-yellow"></span>
-              <span class="dot-green"></span>
+      <div class="sheet-body holo-body">
+        <!-- Tab 1: Overview -->
+        <div class="holo-tabpanel is-active" role="tabpanel" id="holo-panel-overview" aria-labelledby="holo-tab-overview" data-holo-panel="overview">
+          <div class="browser-frame sheet-preview holo-preview">
+            <div class="browser-bar" aria-hidden="true">
+              <div class="browser-dots">
+                <span class="dot-red"></span>
+                <span class="dot-yellow"></span>
+                <span class="dot-green"></span>
+              </div>
+              <span class="browser-url" id="sheet-project-url">example.com</span>
             </div>
-            <span class="browser-url" id="sheet-project-url">example.com</span>
+            <div class="browser-screen">
+              <img id="sheet-project-img" src="" alt="" width="1200" height="621" decoding="async">
+              <div class="holo-preview-frame" aria-hidden="true">
+                <span class="holo-preview-tag">LIVE SNAPSHOT</span>
+              </div>
+            </div>
           </div>
-          <div class="browser-screen">
-            <img id="sheet-project-img" src="" alt="" width="1200" height="621" decoding="async">
-          </div>
+
+          <div class="holo-stats" id="sheet-project-stats" aria-label="Project metrics"></div>
+
+          <dl class="sheet-meta-row" aria-label="Project details">
+            <div class="sheet-meta-item">
+              <dt>Role</dt>
+              <dd id="sheet-project-role">Design &amp; Dev</dd>
+            </div>
+            <div class="sheet-meta-item">
+              <dt>Category</dt>
+              <dd id="sheet-project-category">Web App</dd>
+            </div>
+            <div class="sheet-meta-item">
+              <dt>Year</dt>
+              <dd id="sheet-project-year">2026</dd>
+            </div>
+          </dl>
+
+          <p class="sheet-overview" id="sheet-project-desc"></p>
         </div>
 
-        <dl class="sheet-meta-row" aria-label="Project details">
-          <div class="sheet-meta-item">
-            <dt>Role</dt>
-            <dd id="sheet-project-role">Design &amp; Dev</dd>
+        <!-- Tab 2: Systems / Key Features -->
+        <div class="holo-tabpanel" role="tabpanel" id="holo-panel-systems" aria-labelledby="holo-tab-systems" data-holo-panel="systems" hidden>
+          <div class="holo-objective-box">
+            <p class="sheet-sublabel">MISSION BRIEF</p>
+            <p class="holo-objective-text" id="sheet-project-objective"></p>
           </div>
-          <div class="sheet-meta-item">
-            <dt>Category</dt>
-            <dd id="sheet-project-category">Web App</dd>
-          </div>
-          <div class="sheet-meta-item">
-            <dt>Year</dt>
-            <dd id="sheet-project-year">2026</dd>
-          </div>
-        </dl>
-
-        <p class="sheet-overview" id="sheet-project-desc"></p>
-
-        <div class="sheet-section">
-          <p class="sheet-sublabel">KEY HIGHLIGHTS</p>
-          <ul class="project-highlights sheet-highlights" id="sheet-project-highlights"></ul>
+          <p class="sheet-sublabel">CORE MODULES</p>
+          <ol class="holo-module-list" id="sheet-project-highlights"></ol>
         </div>
 
-        <div class="sheet-section">
-          <p class="sheet-sublabel">TECH STACK</p>
-          <ul class="tech-list" id="sheet-project-tech"></ul>
+        <!-- Tab 3: Tech Stack & Architecture -->
+        <div class="holo-tabpanel" role="tabpanel" id="holo-panel-stack" aria-labelledby="holo-tab-stack" data-holo-panel="stack" hidden>
+          <div class="holo-arch-grid" id="sheet-project-arch"></div>
+          <div class="sheet-section">
+            <p class="sheet-sublabel">ALL TECHNOLOGIES</p>
+            <ul class="tech-list holo-tech-list" id="sheet-project-tech"></ul>
+          </div>
         </div>
+      </div>
 
-        <div class="sheet-actions">
-          <a
-            class="btn-solid"
-            id="sheet-project-live"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-          >Visit Live Site ↗</a>
-          <a
-            class="btn-secondary"
-            id="sheet-project-github"
-            href="#"
-            target="_blank"
-            rel="noopener noreferrer"
-          >GitHub Source ↗</a>
-        </div>
+      <!-- Pinned Hologram Actions Footer -->
+      <div class="sheet-actions holo-actions">
+        <a
+          class="btn-solid"
+          id="sheet-project-live"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Visit Live Site ↗</a>
+        <a
+          class="btn-secondary"
+          id="sheet-project-github"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Source ↗</a>
+        <button type="button" class="btn-secondary holo-util-btn" id="sheet-project-copy" title="Copy live link">Copy Link</button>
+        <button type="button" class="btn-secondary holo-util-btn" id="sheet-project-inquire">Inquire</button>
       </div>
     </div>
   </div>
