@@ -9,7 +9,7 @@
    3. Full-viewport luminous Apple studio cyclorama & particles
    4. Top scroll progress hairline & centered page shell
    5. Floating water-wave name header (above idol)
-   6. Top-center 3D character idol (8-angle 360° finger turntable)
+   6. Top-center 3D character idol (front-facing on frosted 3D pedestal)
    7. Details stack under the avatar (Goal, Apple squircle Connect, Facts)
    8. Editorial divider & section headings
    9. Featured Portfolio showcase (light macOS Safari window frame)
@@ -375,7 +375,7 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   6. Top-Center 3D Character Idol (16-Angle 360° Finger Turntable)
+   6. Top-Center 3D Character Idol (Front-Facing on Frosted 3D Pedestal)
    -------------------------------------------------------------------------- */
 
 .idol-stage {
@@ -449,7 +449,6 @@ a {
   z-index: 1;
   width: clamp(210px, 56vw, 290px);
   transform-origin: 50% 60%;
-  transform: perspective(1000px);
   will-change: transform;
 }
 
@@ -464,18 +463,13 @@ a {
   z-index: 2;
   width: 100%;
   aspect-ratio: 3 / 4;
-  touch-action: none;
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
-  cursor: grab;
+  cursor: pointer;
 }
 
-.idol-stage.is-dragging .idol-figure,
-.idol-figure.is-dragging {
-  cursor: grabbing;
-}
-
-/* Stacked 16-angle RGBA cutouts — zero drop-shadow filter, zero bounding-box seam */
+/* Front-facing RGBA cutout — zero drop-shadow filter, zero bounding-box seam */
 .idol-img {
   position: absolute;
   inset: 0;
@@ -493,7 +487,7 @@ a {
   opacity: 1;
 }
 
-/* Sculptural 3D Circular Turntable Pedestal Disc & Glowing Rim Ring */
+/* Sculptural 3D Circular Pedestal Disc & Glowing Rim Ring */
 .idol-pedestal {
   position: absolute;
   left: 50%;
@@ -544,21 +538,6 @@ a {
   border-radius: 50%;
   border: 1.5px solid rgba(0, 122, 255, 0.24);
   box-shadow: 0 0 18px rgba(48, 176, 199, 0.22), inset 0 0 12px rgba(255, 255, 255, 0.8);
-}
-
-/* Live yaw-synced outer degree tick dial */
-.pedestal-dial {
-  position: absolute;
-  inset: -4%;
-  border-radius: 50%;
-  background: repeating-conic-gradient(
-    from -1.2deg,
-    rgba(0, 122, 255, 0.55) 0deg 2.4deg,
-    transparent 2.4deg 22.5deg
-  );
-  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-  mask: radial-gradient(farthest-side, transparent calc(100% - 7px), #000 calc(100% - 6px));
-  will-change: transform;
 }
 
 /* Soft natural light-studio shadows underneath matte-black sneakers */
@@ -641,7 +620,7 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
-  margin-top: 1.65rem;
+  margin-top: 2.6rem;
 }
 
 .detail-card {
@@ -1679,47 +1658,6 @@ body.modal-open {
 .wave-header,
 .idol-stage {
   will-change: transform, opacity;
-}
-
-/* Subtle 360° Avatar Drag Hint */
-.drag-hint {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.36rem;
-  margin-top: 2.35rem;
-  padding: 0.36rem 0.84rem;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(14px) saturate(180%);
-  -webkit-backdrop-filter: blur(14px) saturate(180%);
-  box-shadow: 0 6px 18px rgba(15, 32, 66, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  color: var(--ink-muted);
-  font-family: var(--font-body);
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  pointer-events: none;
-  transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out);
-  animation: hint-float 3.2s ease-in-out infinite;
-}
-
-.drag-hint svg {
-  color: var(--apple-blue);
-  flex-shrink: 0;
-}
-
-.drag-hint.is-dismissed {
-  opacity: 0;
-  transform: translateY(6px) scale(0.95);
-  animation: none;
-}
-
-@keyframes hint-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-3px); }
 }
 
 /* Smart Contact Action Bar */
