@@ -9,7 +9,7 @@
    3. Full-viewport luminous Apple studio cyclorama & particles
    4. Top scroll progress hairline & centered page shell
    5. Floating water-wave name header (above idol)
-   6. Top-center 3D character idol (front-facing on frosted 3D pedestal)
+   6. Top-center 3D character idol (front-facing studio cutout)
    7. Details stack under the avatar (Goal, Apple squircle Connect, Facts)
    8. Editorial divider & section headings
    9. Featured Portfolio showcase (light macOS Safari window frame)
@@ -375,7 +375,7 @@ a {
 }
 
 /* --------------------------------------------------------------------------
-   6. Top-Center 3D Character Idol (Front-Facing on Frosted 3D Pedestal)
+   6. Top-Center 3D Character Idol (Front-Facing Studio Cutout)
    -------------------------------------------------------------------------- */
 
 .idol-stage {
@@ -487,59 +487,6 @@ a {
   opacity: 1;
 }
 
-/* Sculptural 3D Circular Pedestal Disc & Glowing Rim Ring */
-.idol-pedestal {
-  position: absolute;
-  left: 50%;
-  bottom: -4.2%;
-  z-index: 0;
-  width: 96%;
-  aspect-ratio: 1;
-  transform: translate3d(-50%, 34%, 0) perspective(680px) rotateX(75deg);
-  transform-style: preserve-3d;
-  pointer-events: none;
-}
-
-.pedestal-glow {
-  position: absolute;
-  inset: -6%;
-  border-radius: 50%;
-  background: conic-gradient(
-    from 0deg,
-    rgba(0, 122, 255, 0.34),
-    rgba(48, 176, 199, 0.28),
-    rgba(255, 255, 255, 0.12),
-    rgba(94, 92, 230, 0.26),
-    rgba(0, 122, 255, 0.34)
-  );
-  filter: blur(18px);
-  opacity: 0.72;
-  animation: ring-slow-spin 14s linear infinite;
-}
-
-.pedestal-disc {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 46% 36%, rgba(255, 255, 255, 0.96) 0%, rgba(235, 241, 250, 0.86) 56%, rgba(206, 218, 236, 0.92) 100%);
-  border: 2px solid rgba(255, 255, 255, 0.95);
-  box-shadow:
-    0 22px 44px rgba(15, 32, 66, 0.16),
-    0 6px 0 rgba(196, 208, 228, 0.88),
-    0 11px 0 rgba(176, 190, 214, 0.56),
-    inset 0 2px 12px rgba(255, 255, 255, 0.95),
-    inset 0 -8px 18px rgba(0, 92, 196, 0.1);
-}
-
-.pedestal-bevel {
-  position: absolute;
-  inset: 11%;
-  border-radius: 50%;
-  border: 1.5px solid rgba(0, 122, 255, 0.24);
-  box-shadow: 0 0 18px rgba(48, 176, 199, 0.22), inset 0 0 12px rgba(255, 255, 255, 0.8);
-}
-
 /* Soft natural light-studio shadows underneath matte-black sneakers */
 .idol-cast-shadow {
   position: absolute;
@@ -620,7 +567,7 @@ a {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
-  margin-top: 2.6rem;
+  margin-top: 1.35rem;
 }
 
 .detail-card {
