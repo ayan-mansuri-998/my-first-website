@@ -3310,3 +3310,553 @@ html[data-theme="stark"] .holo-arch-layer {
     animation: none !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   17. Clean Neumorphic Design System (Soft UI Light & Dark Modes)
+   Unified matte clay surface with dual opposing light/shadow elevation.
+   -------------------------------------------------------------------------- */
+
+:root {
+  --neu-surface: #e6ecf4;
+  --neu-light: rgba(255, 255, 255, 0.94);
+  --neu-dark: rgba(163, 177, 198, 0.56);
+  --neu-dark-soft: rgba(163, 177, 198, 0.42);
+  --neu-rim: rgba(255, 255, 255, 0.52);
+
+  --neu-out-lg: 12px 12px 26px var(--neu-dark), -12px -12px 26px var(--neu-light);
+  --neu-out: 8px 8px 18px var(--neu-dark), -8px -8px 18px var(--neu-light);
+  --neu-out-sm: 4px 4px 10px var(--neu-dark), -4px -4px 10px var(--neu-light);
+  --neu-out-xs: 3px 3px 7px var(--neu-dark-soft), -3px -3px 7px var(--neu-light);
+  --neu-in: inset 4px 4px 9px var(--neu-dark-soft), inset -4px -4px 9px var(--neu-light);
+  --neu-in-sm: inset 2.5px 2.5px 6px var(--neu-dark-soft), inset -2.5px -2.5px 6px var(--neu-light);
+
+  --bg-ground: var(--neu-surface);
+  --bg-top: var(--neu-surface);
+  --bg-floor: #dfe6f0;
+  --card-bg: var(--neu-surface);
+  --card-inner: var(--neu-surface);
+  --card-hover: var(--neu-surface);
+  --card-border: rgba(255, 255, 255, 0.45);
+  --card-border-strong: rgba(163, 177, 198, 0.35);
+  --divider: rgba(163, 177, 198, 0.32);
+
+  --ink: #1e293b;
+  --ink-muted: #516178;
+  --ink-subtle: #64748b;
+  --card-shadow: var(--neu-out);
+}
+
+/* Unified matte porcelain backdrop — soft shadows take center stage */
+.studio-cyclorama {
+  background: var(--neu-surface);
+}
+
+.aurora-orb {
+  opacity: 0.14;
+  filter: blur(90px);
+}
+
+.cyclo-grid {
+  opacity: 0.16;
+  background-image: radial-gradient(rgba(81, 97, 120, 0.14) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.cyclo-floor {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(214, 223, 236, 0.42) 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* Clean soft sculpted concentric avatar halo */
+.stage-halo {
+  background: radial-gradient(
+    circle closest-side at 50% 48%,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(230, 236, 244, 0.28) 54%,
+    transparent 76%
+  );
+}
+
+.spot-ring {
+  background: var(--neu-surface);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  box-shadow: var(--neu-out-lg);
+}
+
+.spot-ring-outer {
+  inset: 2%;
+  border-style: solid;
+  border-color: rgba(255, 255, 255, 0.55);
+  animation: none;
+  box-shadow: var(--neu-out-lg);
+}
+
+.spot-ring-inner {
+  inset: 14%;
+  background: var(--neu-surface);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: var(--neu-in);
+}
+
+/* Hide corner HUD brackets in clean light neumorphic mode for pure Soft UI */
+.idol-stage.hud-brackets::before,
+.detail-card::after {
+  opacity: 0;
+}
+
+.detail-card:hover::after {
+  opacity: 0;
+}
+
+/* Crisp slate-to-blue wave headline */
+.wave-char {
+  background: linear-gradient(180deg, #1e293b 15%, #334155 62%, #0066cc 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Extruded raised soft surfaces */
+.role-kicker,
+.telemetry-strip,
+.stark-toggle {
+  background: var(--neu-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--neu-rim);
+  box-shadow: var(--neu-out-sm);
+}
+
+.stark-toggle:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--neu-out);
+  border-color: rgba(0, 122, 255, 0.3);
+}
+
+.stark-toggle:active {
+  transform: translateY(0);
+  box-shadow: var(--neu-in-sm);
+}
+
+.detail-card {
+  background: var(--neu-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--neu-rim);
+  box-shadow: var(--neu-out);
+  transition: transform 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+}
+
+.detail-card:hover {
+  box-shadow: var(--neu-out-lg);
+}
+
+/* Carved recessed inner wells */
+.metric-item,
+.fact-item,
+.cap-item,
+.contact-row,
+.sheet-meta-item,
+.holo-stat-item,
+.holo-objective-box,
+.holo-module-item,
+.holo-arch-row {
+  background: var(--neu-surface);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: var(--neu-in-sm);
+}
+
+.contact-row:hover,
+.contact-row:focus-visible {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-out-xs);
+  transform: translateY(-1px);
+}
+
+.contact-row:active {
+  box-shadow: var(--neu-in);
+  transform: translateY(0);
+}
+
+.tech-list li {
+  background: var(--neu-surface);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: var(--neu-out-xs);
+  color: var(--ink-muted);
+}
+
+/* Soft recessed Safari mockup frame */
+.browser-frame {
+  background: var(--neu-surface);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: var(--neu-in-sm);
+  padding: 5px;
+}
+
+.browser-bar {
+  background: var(--neu-surface);
+  border-bottom: 1px solid var(--divider);
+  border-radius: 11px 11px 0 0;
+}
+
+.browser-url {
+  background: var(--neu-surface);
+  border: none;
+  box-shadow: var(--neu-in-sm);
+  color: var(--ink-muted);
+}
+
+.browser-screen {
+  border-radius: 0 0 10px 10px;
+}
+
+/* Raised tactile pills, arrows, copy chips & status badge */
+.status-pill {
+  background: var(--neu-surface);
+  border: 1px solid rgba(52, 199, 89, 0.25);
+  box-shadow: var(--neu-out-xs);
+}
+
+.copy-chip,
+.btn-secondary,
+.action-pill,
+.shelf-arrow,
+.back-to-top,
+.topic-chip,
+.holo-icon-btn,
+.holo-close,
+.sheet-close {
+  background: var(--neu-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--neu-rim);
+  box-shadow: var(--neu-out-xs);
+  color: var(--ink);
+  transition: transform 160ms var(--ease-out), box-shadow 180ms ease, color 160ms ease;
+}
+
+.copy-chip:hover,
+.copy-chip:focus-visible,
+.btn-secondary:hover,
+.action-pill:hover,
+.shelf-arrow:hover:not(:disabled),
+.back-to-top:hover,
+.topic-chip:hover,
+.holo-icon-btn:hover,
+.holo-close:hover,
+.sheet-close:hover {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-out-sm);
+  color: var(--apple-blue-text);
+  transform: translateY(-1px);
+}
+
+.copy-chip:active,
+.btn-secondary:active,
+.action-pill:active,
+.shelf-arrow:active:not(:disabled),
+.back-to-top:active,
+.topic-chip.is-selected,
+.holo-icon-btn:active,
+.holo-close:active,
+.sheet-close:active {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in-sm);
+  transform: translateY(0);
+}
+
+.shelf-arrow:disabled {
+  box-shadow: var(--neu-in-sm);
+  opacity: 0.45;
+}
+
+.action-pill-wa {
+  color: #169c46;
+  border-color: rgba(52, 199, 89, 0.28);
+}
+
+.action-pill-wa:hover {
+  color: #15803d;
+}
+
+/* Raised vivid primary buttons that press inward on tap */
+.btn-solid {
+  background: linear-gradient(145deg, #218dfa 0%, #0066e0 100%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 5px 5px 12px rgba(0, 92, 196, 0.32), -4px -4px 10px var(--neu-light);
+  color: #ffffff;
+}
+
+.btn-solid:hover,
+.btn-solid:focus-visible {
+  background: linear-gradient(145deg, #3399ff 0%, #0058c4 100%);
+  box-shadow: 6px 6px 15px rgba(0, 92, 196, 0.4), -5px -5px 12px var(--neu-light);
+  transform: translateY(-1px);
+}
+
+.btn-solid:active {
+  box-shadow: inset 3px 3px 7px rgba(0, 48, 120, 0.42), inset -2px -2px 5px rgba(255, 255, 255, 0.22);
+  transform: translateY(0);
+}
+
+.btn-whatsapp {
+  background: linear-gradient(145deg, #34d058 0%, #1ea844 100%);
+  box-shadow: 5px 5px 12px rgba(22, 156, 70, 0.3), -4px -4px 10px var(--neu-light);
+}
+
+/* Recessed skill tracks & glowing raised bars */
+.skill-track {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in-sm);
+  border-radius: 999px;
+}
+
+/* Floating neumorphic quick-jump dock */
+.quick-dock {
+  background: var(--neu-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid var(--neu-rim);
+  box-shadow: var(--neu-out);
+}
+
+.dock-link {
+  color: var(--ink-muted);
+}
+
+.dock-link.is-active {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in-sm);
+  color: var(--apple-blue-text);
+  font-weight: 600;
+}
+
+/* Clean soft carousel dots */
+.shelf-dot {
+  background: var(--neu-surface);
+  box-shadow: var(--neu-in-sm);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+}
+
+.shelf-dot.is-active {
+  background: linear-gradient(135deg, #218dfa, #0066e0);
+  box-shadow: 2px 2px 6px rgba(0, 92, 196, 0.35), -1px -1px 4px var(--neu-light);
+  border-color: transparent;
+}
+
+/* Soft neumorphic app icon squircles */
+.app-squircle {
+  box-shadow: 4px 4px 9px rgba(163, 177, 198, 0.42), -3px -3px 8px rgba(255, 255, 255, 0.85);
+}
+
+/* Clean neumorphic sheets & Hologram Case-Study tab screen */
+.sheet-panel,
+.holo-panel {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-rim);
+  box-shadow: var(--neu-out-lg);
+}
+
+.holo-panel::before {
+  --hb: rgba(0, 122, 255, 0.32);
+}
+
+.holo-grid-bg {
+  opacity: 0.14;
+}
+
+.holo-tabs {
+  background: var(--neu-surface);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: var(--neu-in-sm);
+}
+
+.holo-tab.is-active {
+  background: var(--neu-surface);
+  border: 1px solid var(--neu-rim);
+  box-shadow: var(--neu-out-xs);
+  color: var(--apple-blue-text);
+}
+
+.field-input,
+.sheet-panel input,
+.sheet-panel textarea {
+  background: var(--neu-surface);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: var(--neu-in-sm);
+  color: var(--ink);
+}
+
+.field-input:focus,
+.sheet-panel input:focus,
+.sheet-panel textarea:focus {
+  outline: none;
+  box-shadow: var(--neu-in-sm), 0 0 0 2px rgba(0, 122, 255, 0.28);
+}
+
+.toast {
+  background: var(--neu-surface);
+  color: var(--ink);
+  border: 1px solid var(--neu-rim);
+  box-shadow: var(--neu-out);
+}
+
+/* --------------------------------------------------------------------------
+   Dark Neumorphic Mode (MARK I Stark HUD Toggle)
+   Matte obsidian clay with subtle cool rim highlights & cyan/gold micro glow
+   -------------------------------------------------------------------------- */
+html[data-theme="stark"] {
+  --neu-surface: #141a24;
+  --neu-light: rgba(34, 45, 64, 0.72);
+  --neu-dark: rgba(4, 7, 13, 0.9);
+  --neu-dark-soft: rgba(4, 7, 13, 0.74);
+  --neu-rim: rgba(0, 229, 255, 0.16);
+
+  --neu-out-lg: 12px 12px 26px var(--neu-dark), -10px -10px 22px var(--neu-light);
+  --neu-out: 8px 8px 18px var(--neu-dark), -7px -7px 16px var(--neu-light);
+  --neu-out-sm: 4px 4px 10px var(--neu-dark), -4px -4px 9px var(--neu-light);
+  --neu-out-xs: 3px 3px 7px var(--neu-dark-soft), -2.5px -2.5px 6px var(--neu-light);
+  --neu-in: inset 4px 4px 10px var(--neu-dark-soft), inset -4px -4px 9px var(--neu-light);
+  --neu-in-sm: inset 2.5px 2.5px 6px var(--neu-dark-soft), inset -2.5px -2.5px 6px var(--neu-light);
+
+  --bg-ground: var(--neu-surface);
+  --bg-top: var(--neu-surface);
+  --bg-floor: #10151e;
+  --card-bg: var(--neu-surface);
+  --card-inner: var(--neu-surface);
+  --card-hover: var(--neu-surface);
+  --card-border: rgba(0, 229, 255, 0.14);
+  --divider: rgba(148, 179, 204, 0.12);
+  --ink: #ecf5ff;
+  --ink-muted: #93b0c9;
+  --ink-subtle: #6f8da8;
+}
+
+html[data-theme="stark"] .studio-cyclorama {
+  background: var(--neu-surface);
+}
+
+html[data-theme="stark"] .aurora-orb {
+  opacity: 0.22;
+  filter: blur(96px);
+}
+
+html[data-theme="stark"] .cyclo-grid {
+  opacity: 0.35;
+}
+
+html[data-theme="stark"] .cyclo-floor {
+  background: linear-gradient(180deg, rgba(24, 34, 50, 0.3) 0%, rgba(10, 14, 22, 0.55) 100%);
+  border-top: 1px solid rgba(0, 229, 255, 0.12);
+}
+
+html[data-theme="stark"] .spot-ring {
+  background: var(--neu-surface);
+  border-color: rgba(0, 229, 255, 0.16);
+  box-shadow: var(--neu-out-lg);
+}
+
+html[data-theme="stark"] .spot-ring-outer {
+  border-color: rgba(0, 229, 255, 0.2);
+}
+
+html[data-theme="stark"] .spot-ring-inner {
+  background: var(--neu-surface);
+  border-color: rgba(255, 184, 77, 0.18);
+  box-shadow: var(--neu-in);
+}
+
+html[data-theme="stark"] .idol-stage.hud-brackets::before,
+html[data-theme="stark"] .detail-card::after {
+  opacity: 0.58;
+}
+
+html[data-theme="stark"] .detail-card:hover::after {
+  opacity: 0.92;
+}
+
+html[data-theme="stark"] .detail-card,
+html[data-theme="stark"] .role-kicker,
+html[data-theme="stark"] .telemetry-strip,
+html[data-theme="stark"] .stark-toggle,
+html[data-theme="stark"] .quick-dock,
+html[data-theme="stark"] .shelf-arrow,
+html[data-theme="stark"] .back-to-top,
+html[data-theme="stark"] .sheet-panel,
+html[data-theme="stark"] .holo-panel {
+  background: var(--neu-surface);
+  border-color: rgba(0, 229, 255, 0.16);
+  box-shadow: var(--neu-out);
+}
+
+html[data-theme="stark"] .metric-item,
+html[data-theme="stark"] .fact-item,
+html[data-theme="stark"] .cap-item,
+html[data-theme="stark"] .contact-row,
+html[data-theme="stark"] .browser-frame,
+html[data-theme="stark"] .browser-bar,
+html[data-theme="stark"] .browser-url,
+html[data-theme="stark"] .sheet-meta-item,
+html[data-theme="stark"] .holo-tabs,
+html[data-theme="stark"] .holo-stat-item,
+html[data-theme="stark"] .holo-objective-box,
+html[data-theme="stark"] .holo-module-item,
+html[data-theme="stark"] .holo-arch-row,
+html[data-theme="stark"] .skill-track,
+html[data-theme="stark"] .dock-link.is-active,
+html[data-theme="stark"] .field-input,
+html[data-theme="stark"] .sheet-panel input,
+html[data-theme="stark"] .sheet-panel textarea {
+  background: var(--neu-surface);
+  border-color: rgba(0, 229, 255, 0.12);
+  box-shadow: var(--neu-in-sm);
+}
+
+html[data-theme="stark"] .tech-list li,
+html[data-theme="stark"] .copy-chip,
+html[data-theme="stark"] .btn-secondary,
+html[data-theme="stark"] .action-pill,
+html[data-theme="stark"] .status-pill,
+html[data-theme="stark"] .holo-tab.is-active,
+html[data-theme="stark"] .holo-icon-btn,
+html[data-theme="stark"] .holo-close,
+html[data-theme="stark"] .sheet-close {
+  background: var(--neu-surface);
+  border-color: rgba(0, 229, 255, 0.24);
+  box-shadow: var(--neu-out-xs);
+}
+
+html[data-theme="stark"] .btn-solid {
+  background: linear-gradient(145deg, #00d2ff 0%, #0084ff 100%);
+  box-shadow: 5px 5px 14px rgba(0, 0, 0, 0.65), -3px -3px 10px rgba(0, 229, 255, 0.18);
+  color: #03101d;
+}
+
+html[data-theme="stark"] .app-squircle {
+  box-shadow: 4px 4px 10px rgba(4, 7, 13, 0.72), -3px -3px 8px rgba(34, 45, 64, 0.62);
+}
+
+html[data-theme="stark"] .toast {
+  background: var(--neu-surface);
+  border-color: rgba(0, 229, 255, 0.36);
+  box-shadow: var(--neu-out);
+  color: #8df4ff;
+}
+
+html[data-theme="stark"] .holo-panel::before {
+  --hb: rgba(0, 229, 255, 0.85);
+}
+
+html[data-theme="stark"] .holo-grid-bg {
+  opacity: 0.42;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-card,
+  .copy-chip,
+  .btn-secondary,
+  .action-pill,
+  .stark-toggle {
+    transition: none !important;
+  }
+}
